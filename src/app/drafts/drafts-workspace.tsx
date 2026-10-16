@@ -39,6 +39,7 @@ import {
 } from "@/app/recipient-bucket-navigation";
 import { hasResumeAttachmentClaim } from "@/application/resumes/attachment-claims";
 import { NetworkNavigation } from "@/app/network-command-shell";
+import { Icon } from "@/app/ui/glyph";
 import styles from "./drafts-workspace.module.css";
 import transactionStyles from "@/app/transactional-surface.module.css";
 import {
@@ -867,6 +868,7 @@ export function DraftsWorkspace({
                             ? "Review needed"
                             : stateLabels[draft.state]}
                         </i>
+                        <span className={styles.queueOpen} aria-hidden="true"><Icon name="chevron" /></span>
                       </button>
                     ))}
                   </section>

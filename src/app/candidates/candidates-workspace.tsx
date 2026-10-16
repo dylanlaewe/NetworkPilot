@@ -28,6 +28,7 @@ import {
   useDismissibleLayer,
   useOwnedScrollState,
 } from "@/app/use-transactional-surface";
+import { Icon } from "@/app/ui/glyph";
 
 export type CandidateWorkspaceRow = ReserveCandidate & {
   companyTrustReview?: { commandId: string; reviewedAt: string };
@@ -950,6 +951,7 @@ export function CandidatesWorkspace({
                       : stageLabel[candidate.stage]}
                   </em>
                 </span>
+                <span className={styles.rowOpen} aria-hidden="true"><Icon name="chevron" /></span>
               </button>
             ))}
           </div>

@@ -1,47 +1,57 @@
 ---
-name: NetworkPilot
-description: A calm conversational workbench for thoughtful professional networking.
+name: NetworkPilot Signal Ledger
+description: A private correspondence ledger where relationships move visibly from candidate to conversation.
 colors:
-  ink: "#20211f"
-  muted: "#6f706c"
-  canvas: "#f7f7f5"
-  paper: "#ffffff"
-  sidebar: "#efefec"
-  soft: "#e8e8e4"
-  accent: "#315c52"
-  accentHover: "#284b43"
-  accentSoft: "#e1ece8"
-  line: "#dfdfda"
-  warning: "#9a641d"
-  warningSoft: "#fbf1df"
-  danger: "#9d4037"
-  success: "#2f6b50"
+  ink: "#17152b"
+  muted-ink: "#6f6a77"
+  canvas: "#f1ece3"
+  paper: "#fffdf8"
+  ledger-plane: "#e9e2d8"
+  registration-line: "#d8cfc2"
+  coral: "#e65e50"
+  coral-soft: "#f8ddd6"
+  signal-blue: "#617cf3"
+  signal-blue-soft: "#e5e9ff"
+  completion-green: "#34785f"
+  review-amber: "#94611e"
+  review-amber-soft: "#f6ead2"
+  danger-red: "#a6433a"
 typography:
-  pageTitle:
-    fontFamily: "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
-    fontSize: "2rem"
-    fontWeight: 620
-    lineHeight: 1.14
-    letterSpacing: "-0.035em"
-  person:
-    fontFamily: "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
+  page-title:
+    fontFamily: "Avenir Next, Avenir, Segoe UI, sans-serif"
+    fontSize: "clamp(3rem, 5vw, 4.5rem)"
+    fontWeight: 690
+    lineHeight: 0.92
+    letterSpacing: "-0.04em"
+  headline:
+    fontFamily: "Avenir Next, Avenir, Segoe UI, sans-serif"
+    fontSize: "clamp(2rem, 3.5vw, 3.125rem)"
+    fontWeight: 690
+    lineHeight: 1.03
+    letterSpacing: "-0.045em"
+  title:
+    fontFamily: "Avenir Next, Avenir, Segoe UI, sans-serif"
     fontSize: "1.25rem"
-    fontWeight: 620
+    fontWeight: 680
     lineHeight: 1.25
+    letterSpacing: "-0.02em"
   body:
-    fontFamily: "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
+    fontFamily: "Avenir Next, Avenir, Segoe UI, sans-serif"
     fontSize: "0.9375rem"
     fontWeight: 400
-    lineHeight: 1.62
-  metadata:
-    fontFamily: "Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
-    fontSize: "0.75rem"
-    fontWeight: 500
-    lineHeight: 1.4
+    lineHeight: 1.7
+  ledger-label:
+    fontFamily: "Avenir Next, Avenir, Segoe UI, sans-serif"
+    fontSize: "0.6875rem"
+    fontWeight: 750
+    lineHeight: 1.2
+    letterSpacing: "0.07em"
 rounded:
-  control: "10px"
-  surface: "14px"
-  overlay: "18px"
+  structural: "0px"
+  field: "8px"
+  status: "10px"
+  overlay: "14px"
+  contained-panel: "16px"
   pill: "999px"
 spacing:
   xxs: "4px"
@@ -49,147 +59,232 @@ spacing:
   sm: "12px"
   md: "16px"
   lg: "24px"
-  xl: "32px"
+  xl: "34px"
   xxl: "48px"
 components:
-  buttonPrimary:
+  primary-action:
     backgroundColor: "{colors.ink}"
     textColor: "{colors.paper}"
-    rounded: "{rounded.control}"
-    padding: "10px 16px"
-    height: "44px"
-  buttonSecondary:
-    backgroundColor: "{colors.paper}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.control}"
-    padding: "10px 14px"
-    height: "44px"
+    typography: "{typography.body}"
+    rounded: "{rounded.pill}"
+    padding: "12px 24px"
+    height: "50px"
+  editorial-action:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.paper}"
+    typography: "{typography.body}"
+    rounded: "{rounded.structural}"
+    padding: "12px 24px"
+    height: "50px"
   field:
     backgroundColor: "{colors.paper}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.control}"
-    padding: "11px 12px"
+    typography: "{typography.body}"
+    rounded: "{rounded.field}"
+    padding: "10px 12px"
     height: "44px"
+  instrument-route:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.paper}"
+    typography: "{typography.ledger-label}"
+    rounded: "{rounded.structural}"
+    padding: "8px 4px"
+    height: "72px"
+  scope-tab:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.structural}"
+    padding: "8px 13px"
+    height: "44px"
+  register-row:
+    backgroundColor: "{colors.ledger-plane}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.structural}"
+    padding: "15px 20px 15px 31px"
+    height: "92px"
+  status-panel:
+    backgroundColor: "{colors.signal-blue-soft}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.status}"
+    padding: "12px 14px"
+  overlay:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.overlay}"
+    padding: "24px"
 ---
 
-# Design System: NetworkPilot
+# Design System: NetworkPilot Signal Ledger
 
-## North star: The Familiar CRM Workbench
+## Overview
 
-NetworkPilot is a quiet personal CRM: Candidates is the people list, Drafts is the writing workspace, and Sent is relationship history. The shell recedes; the selected person or message occupies the center. The product borrows ChatGPT's calm hierarchy, progressive disclosure, and immediate acknowledgement without replacing familiar list-and-editor navigation.
+**Creative North Star: "Signal Ledger"**
 
-The distinguishing move is the **next-move thread**: every CRM surface ends its active context with one plain-language state and one stable next action. Success, partial completion, and blockers replace that action in place rather than appearing as distant status machinery. In Sent, one consistent lifecycle glyph lets each relationship quietly settle into sent, replied, bounced, or needs-review state, with recovery immediately adjacent.
+Signal Ledger treats NetworkPilot as a private correspondence runbook: a compact instrument rail frames warm ledger paper, and every relationship is registered as a deliberate human move. The world is editorial, exact, and quietly kinetic—more working record than software dashboard.
 
-## Shell
+Flat planes, registration rules, and stage spines make continuity visible from candidate through draft, send, and reply. Coral marks the active human decision, blue carries work in motion, and green closes the loop; infrastructure recedes until it needs attention.
 
-- Desktop uses one 224px quiet left sidebar and one flexible content surface. No permanent third column.
-- Primary navigation is exactly Today, Drafts, Candidates, and Sent. Resumes and Settings sit below a divider.
-- Recipient buckets are compact page-local tabs or a single mobile select; they never expand in global navigation.
-- The active work surface is centered at a maximum width of 1120px. Reading and message copy stop near 68ch.
-- At 760px and below, the sidebar becomes a 56px top bar plus a four-item bottom navigation. The content remains a single focused column.
+**Key Characteristics:**
+
+- A 112px ink instrument rail anchors desktop navigation.
+- Warm canvas and crisp paper replace the pale CRM card field.
+- Oversized editorial titles establish place before dense list-detail work begins.
+- Flat registers, active markers, and lifecycle nodes show selection and progress.
+- Mobile recomposes into a focused single pane with persistent top and bottom navigation.
+
+## Colors
+
+The palette pairs aubergine ink with warm paper, then uses three scarce signals—coral for attention, blue for motion, and green for completion.
+
+### Primary
+
+- **Ledger Ink** (`ink`, #17152b): the instrument rail, high-contrast structural panels, and primary action fill.
+- **Active Coral** (`coral`, #e65e50): the current route, selected node, active underline, and decisive hover—not general decoration.
+
+### Secondary
+
+- **In-Progress Blue** (`signal-blue`, #617cf3): work in motion, links, focus, and selected workflow options.
+- **Completion Green** (`completion-green`, #34785f): completed lifecycle nodes and confirmed outcomes.
+
+### Tertiary
+
+- **Review Amber** (`review-amber`, #94611e): evidence requiring care or review.
+- **Danger Red** (`danger-red`, #a6433a): failed, destructive, bounced, and blocked outcomes.
+
+### Neutral
+
+- **Warm Canvas** (`canvas`, #f1ece3): the application field and intentional gutters between registers.
+- **Ivory Paper** (`paper`, #fffdf8): writing, inspection, and readable control surfaces.
+- **Ledger Plane** (`ledger-plane`, #e9e2d8): queues, hover fields, dividers, and subordinate planes.
+- **Registration Line** (`registration-line`, #d8cfc2): one-pixel structure between contiguous regions.
+- **Muted Ink** (`muted-ink`, #6f6a77): supporting facts and labels; never the only carrier of a critical decision.
+
+**The Three Signals Rule.** Coral identifies the active human move, blue means work is in progress, and green means the relationship step is complete; do not interchange them.
+
+**The Scarce Coral Rule.** Coral should occupy only the active marker, selected node, or decisive state on a screen. Its rarity creates authority.
 
 ## Typography
 
-- Page title: 32px / 1.14 / 620, tracking -0.035em. Mobile: 27px.
-- Person or recipient name: 20px / 1.25 / 620.
-- Message subject: 17px / 1.35 / 600.
-- Body and editable message: 15px / 1.62 / 400, maximum 68ch.
-- Metadata: 12px / 1.4 / 500. It never carries decision-critical content.
-- Use the system sans stack. Monospace is reserved for System diagnostics and never appears in normal daily work.
+**Display Font:** Avenir Next (with Avenir, Segoe UI, and sans-serif fallbacks)
+**Body Font:** Avenir Next (with Avenir, Segoe UI, and sans-serif fallbacks)
+**Label Font:** Avenir Next (with the same system fallbacks)
 
-## Spacing
+**Character:** One humanist sans family carries both the editorial scale and the operational detail. Contrast comes from size, compression, weight, and tracking rather than from mixing typefaces.
 
-Use one rhythm: 4, 8, 12, 16, 24, 32, 48px. Daily surfaces use 24–32px section gaps; related controls use 8–12px. Do not invent intermediate gaps to patch composition.
+### Hierarchy
 
-## Color and depth
+- **Page Title** (690, 48–72px, 0.92 line-height): desktop route names; Today may expand to 82px when it is the sole first-viewport headline.
+- **Headline** (690, 32–50px, 1.03 line-height): the active move, person, or high-value decision.
+- **Title** (680, 20px, 1.25 line-height): panel headings, message subjects, and major register labels.
+- **Body** (400, 15px, 1.7 line-height): correspondence and explanations, generally constrained to about 58–68 characters per line.
+- **Ledger Label** (750, 11px, 0.07em tracking): uppercase structural labels such as ROUTE, QUEUE, ACTIVE MOVE, and register headings.
 
-- The canvas is soft neutral `#f7f7f5`; the sidebar is `#efefec`; writing surfaces are white.
-- Primary text is graphite `#20211f`. The deep teal accent `#315c52` is reserved for selected context, links, and recoverable progress—not every button.
-- The primary button is graphite, so the work remains human and editorial rather than status-green.
-- Amber and red are semantic only. Unverified employer uses amber; destructive or failed states use red.
-- Borders organize fixed regions. Shadows appear only on drawers, dialogs, and transient feedback.
+**The Editorial Scale Rule.** Desktop page titles are visibly larger than application chrome; never collapse them back to dashboard-sized 32px headings.
 
-## Controls and states
+**The Label Restraint Rule.** Uppercase microtype labels structure the ledger but never carry instructions, warnings, or the primary action alone.
 
-- Primary button: graphite fill, white text, 44px minimum height, 10px radius. Hover lightens by one tonal step; pressed translates 1px; pending keeps width and replaces its label with an inline progress mark.
-- Secondary button: paper background, graphite text, one-pixel neutral border. It may never compete with the primary action.
-- Text action: no container; underline appears on hover. Use for Details, Back, and low-risk navigation.
-- Selected navigation: tinted surface plus an inset accent marker; never color alone.
-- Focus: 3px `#8eb5aa` outline with 2px offset on every interactive control.
-- Success: update the action region immediately, announce through `role=status`, and keep the next action adjacent.
-- Blocked: keep the action region and replace the action with a clear label, one-sentence reason, and best recovery control.
-- Disabled controls are used only when the reason is visible beside them. Otherwise render explanatory text instead.
+## Layout
 
-## Shared transactional components
+Desktop begins with a fixed 112px instrument rail. Major pages use the remaining viewport rather than a centered card stack: a 34px working gutter leads into full-width headers and contiguous register planes. Page headers are typically 126–138px tall, leaving a clear editorial threshold before operational density begins.
 
-- Find people, Create drafts, and final Send confirmation use the same compact dialog/panel grammar: one 20px/1.25 heading, 15px/1.6 body, 12px/1.4 labels and helper text, 44px controls, 12px control gaps, 16px grouped spacing, and 24px section spacing.
-- Primary and secondary actions remain visually distinct and keep their geometry while pending. Errors and help wrap in the content column; they never sit beneath an action button.
-- Internal container width, not outer viewport width, determines stacking. Form rows stack before labels, values, or actions collide. Long names, titles, employers, filenames, and provider-safe explanations wrap without shrinking type.
-- Dialog content owns its scroll. A quiet one-pixel boundary appears beneath a sticky header or above a sticky action footer only after content has scrolled behind it. The final content line, Cancel, and confirm action remain keyboard- and pointer-reachable.
-- Compact bucket, filter, and overflow menus constrain to the viewport, reposition near edges, use the same 44px interaction height, and return focus to their trigger on dismissal.
-- Escape closes only the active local surface. It never submits sourcing, draft creation, or sending, and it never creates nested-modal behavior.
+Candidates, Drafts, Sent, and Resumes use list-detail registers. The queue occupies roughly 340–390px; the detail or writing plane flexes, separated by a six-pixel canvas gutter where a hard correspondence split is useful. Today uses a large active-move sheet beside an ink queue. System reads as an operating sheet with a dark index plane and a continuous record.
 
-## Density and progressive disclosure
+At 760px and below, the rail becomes a 58px top bar and a 64px bottom route bar, two-pane workspaces become one focused pane, and page titles resolve to 38px. At 390px, dense grids collapse further. Every interactive target is at least 44px, fixed bottom actions honor the safe-area inset, and primary actions remain visible without relying on hover.
 
-Permanent visibility is limited to identity, role/company, lifecycle state when it changes the action, the message, the selected resume, and the current next action.
+**The Contiguous Plane Rule.** Desktop structure is created by adjacent planes, one-pixel registration rules, and canvas gutters—not floating rounded cards.
 
-Why-this-person evidence, employer trust evidence, classification detail, provider provenance, and diagnostics live behind Details or in System. Internal IDs, hashes, algorithms, catalog versions, evidence paths, and repetitive safe-state badges never appear in the normal work surface.
+**The Local Scroll Rule.** Each queue, editor, dialog, or detail plane owns its scroll; sticky context may gain a quiet boundary only after content moves beneath it.
 
-## Surface rules
+## Elevation & Depth
 
-### Today
+Signal Ledger is flat by default. Canvas gutters, ink reversals, tonal planes, one-pixel registration rules, and lifecycle nodes establish depth. Shadows are reserved for transient layers: command palettes, menus, dialogs, and focused overlays may lift above the ledger; permanent desktop work surfaces do not.
 
-Today answers only “What should I do next?” It leads with a greeting, one sentence describing the highest-value task, one primary Continue action, and a short task list. No dashboard cards, charts, or healthy infrastructure content.
+### Shadow Vocabulary
 
-### Drafts
+- **Menu Lift** (`0 18px 44px #17152b24`): compact menus and anchored transient controls.
+- **Dialog Lift** (`0 24px 68px #17152b3b`): consequential confirmation and reconciliation dialogs.
+- **Command Lift** (`0 30px 80px #08071073`): the dark command palette over its blurred ink scrim.
+- **Scrolled Boundary** (`0 8px 16px -16px #20211f99`): a subtle local-scroll seam, visible only while content passes beneath sticky context.
 
-Desktop is two regions: a 280px people queue and a flexible message workspace. The message, subject, resume, and lifecycle action dominate. Details opens on demand as an overlay or inline disclosure. Mobile shows the active draft first with the queue behind a single People control.
+**The Flat Ledger Rule.** Never shadow a permanent register, editor, inspector, or page header on desktop.
 
-The visible lifecycle is edit message → Send → confirm recipient, exact message, and attachment → Sent. Immutable approval snapshots and Gmail-draft creation remain internal safety steps. Only the final explicit confirmation may begin the external sequence; failed or uncertain provider activity stops safely without automatic resend.
+**The Earned Elevation Rule.** Elevation signals temporary spatial interruption, not visual importance.
 
-### Candidates
+## Shapes
 
-Candidate rows show name, role/company, and one useful state. The page has one obvious sourcing action: Find people, with its possible Apollo-credit consequence stated before confirmation. The selected candidate may offer the optional Create draft action, plus Open draft, Skip, Don't show again, Already contacted, or Available in N days as appropriate.
+The dominant silhouette is square and registered. Structural headers, tabs, rails, page planes, desktop lists, and primary Today actions use zero-radius joins. Fields and compact inline controls use restrained 8px corners; status callouts sit around 10px; overlays use 12–14px; occasional contained mobile panels may reach 16px.
 
-Find people populates the Candidates list; it never creates drafts automatically. Unverified employer trust or missing detailed responsibility evidence is advisory in optional Details when the identity and title support a truthful introduction. Known recruiting/staffing services and real contact-policy blockers remain explicit.
+Pills are reserved for discrete actions and compact status controls where the implementation uses them. Lifecycle nodes, avatars, and small progress markers may be circular. Rounded containers must not soften the page into a field of cards.
 
-Candidate rows display the retained provider-supported title verbatim or a clear unavailable state; they never substitute a bucket label or fabricate a combined leadership title. Mixed practitioner sourcing interleaves suitable approved role families before paid enrichment while keeping explicit user filters authoritative.
+**The Square Structure Rule.** Geometry that defines page architecture stays flat and square, even when its children use softer controls.
 
-### Sent
+**The Purposeful Pill Rule.** Use full pills for actionable controls and compact status capsules, never as a default container style.
 
-Sent reads as relationship history: person, company, date, message, outcome, and one quiet Gmail-sync state. Exact sent evidence, replies, permanent bounces, and uncertain activity share the same lifecycle glyph family; provider identifiers remain hidden. Desktop rows disclose their open affordance on hover/focus. On touch, a short left swipe reveals the safe, reversible Open action, while an ordinary tap and keyboard activation remain equivalent.
+## Components
 
-## Create drafts feedback contract
+### Instrument Rail
 
-Create drafts uses existing candidates only, supports 5, 10, or custom 1–20, respects the selected bucket or explicitly selected people, and adds work without replacing edits, attachments, or ordering. Every invocation updates within the existing action region:
+- **Shape:** a fixed 112px square-edged ink strip on desktop; a 58px top bar and 64px bottom route bar on mobile.
+- **Items:** desktop route targets are 72px tall with icons, compact labels, and stage indices.
+- **Active:** an ink-lifted field plus a four-pixel coral edge marker; the stage index also warms to coral.
+- **State:** hover changes the tonal plane and text color; focus uses the shared blue focus ring.
 
-- Success: “3 drafts created” and the queue updates immediately.
-- Partial: “2 of 5 drafts created” plus the highest-value reason supply stopped.
-- Zero: “No drafts could be created” plus grouped reasons and one best CTA. When no candidates exist: “No candidates yet. Find people first.” with a direct Candidates link.
+### Buttons
 
-The feedback is announced and persists until Dylan acts or dismisses it. Navigation may follow only after the result is visible and understandable.
+- **Primary Action:** a 50px ink-filled pill with bold body type for Create draft, Send, upload, and similar local actions.
+- **Editorial Action:** a 50px square ink control with uppercase tracking on the Today active-move sheet; hover may turn coral.
+- **Secondary / Ghost:** quiet pills or uncontained text actions, using the ledger plane on hover.
+- **Pressed / Focus:** pressed controls translate one pixel; keyboard focus uses a 3px blue ring with a 3px offset.
 
-## Motion
+### Fields
 
-- State transitions run 140–180ms with standard easing.
-- The next-move thread may cross-fade and move up 2px when state changes; no entrance choreography.
-- Press feedback appears within one frame when safe.
-- Respect `prefers-reduced-motion`; state remains fully legible without animation.
-- Scroll response is structural, not decorative: sticky local headers and action regions gain a subtle boundary only while content moves behind them. No parallax, scroll hijacking, or animation-dependent control state.
+- **Style:** ivory paper, a one-pixel registration border, 8px corners, 44px minimum height, and ink text.
+- **Writing Fields:** subject and message fields can become borderless editorial areas inside the paper plane; body copy runs at 16px / 1.72.
+- **Focus:** border and ring shift to signal blue; error meaning remains visible in adjacent text, not color alone.
 
-## Responsive behavior
+### Scope Tabs
 
-- Test 1440×900, 1280×800, 390×844, and 360×800.
-- At 920px, queue widths contract and secondary copy hides before controls wrap.
-- At 760px, the shell becomes mobile; two-pane surfaces become one active pane with a deliberate back/people control.
-- Touch targets are at least 44px. Bottom actions include safe-area inset. No workflow relies on hover.
+- **Style:** a contiguous 44px tab row with square corners and no filled selected pill.
+- **Active:** stronger ink text and a three-pixel coral underline.
+- **Mobile:** replace the scrollable row with one 44px select when space becomes constrained.
 
-## Explicitly rejected patterns
+### Register Rows
 
-- Cards around every statistic or sentence.
-- Giant page headers, permanent inspectors, dense filter bars, and expanded bucket trees.
-- Gradients, AI sparkles, decorative charts, glass effects, and neon accents.
-- Tiny uppercase metadata, operator-console language, or badges for healthy default state.
-- Hiding blocked actions or silently returning zero results.
-- A unified Review destination, swipe cards, automatic review carousel, forced person-by-person progression, or automatic draft creation after sourcing.
-- Requiring employer certification or responsibility research before a truthful title-based personal introduction.
+- **Shape:** contiguous, square list rows, typically 88–98px tall, separated by registration lines.
+- **Default:** a warm ledger plane with identity first and metadata subordinate.
+- **Selected:** ivory paper plus a coral active node or marker; never a detached card.
+- **Hover / Focus:** the plane deepens slightly and directional affordances become visible.
+
+### Lifecycle Spine
+
+- **Structure:** small circular nodes sit on a one-pixel vertical rule; labels describe candidate, draft, sent, and reply stages.
+- **State:** neutral nodes are muted, the live node is coral with a soft halo, in-progress events are blue, and completed events are green.
+- **Behavior:** state changes use restrained 140–180ms transitions and become instantaneous under reduced motion.
+
+### Overlays and Command Palette
+
+- **Shape:** 12–14px corners over a darkened ink scrim; the command palette itself uses an ink tonal plane.
+- **Depth:** use the matching transient shadow, never a permanent page shadow.
+- **Behavior:** focus enters the overlay, Escape closes only the active local surface, and focus returns to the trigger.
+
+## Do's and Don'ts
+
+### Do:
+
+- **Do** use the 112px ink rail and oversized 48–72px page titles to make desktop routes unmistakable.
+- **Do** build list-detail workflows from contiguous ledger planes, registration rules, and deliberate canvas gutters.
+- **Do** reserve coral for the active human move, blue for in-progress work, and green for completion.
+- **Do** keep touch targets at least 44px and recompose the shell at 760px into a focused mobile pane.
+- **Do** respect reduced motion and keep state legible when transitions are removed.
+
+### Don't:
+
+- **Don't** restore the rejected pale CRM world, 224px sidebar, Inter typography, or green-as-general-accent treatment.
+- **Don't** wrap every section, statistic, or sentence in a rounded card.
+- **Don't** use pills for structural planes, navigation shells, or every available control.
+- **Don't** use shadows on permanent desktop registers, editors, inspectors, or headers.
+- **Don't** add gradients, glass effects, neon accents, decorative charts, or animation-dependent state.

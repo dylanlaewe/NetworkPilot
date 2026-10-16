@@ -40,12 +40,15 @@ async function renderTodayPage(){
   const hasWork=tasks.length>0;
   const primary=tasks[0];
   const later=tasks.slice(1);
+  const lifecycle=["Candidate","Draft","Sent","Reply"] as const;
+  const lifecycleIndex=!primary?3:primary.href==="/candidates"?0:primary.href==="/drafts"?1:primary.href==="/sent"?3:1;
   return <NetworkCommandShell current="today" status={health}>
     <div className={styles.today}>
       <section className={styles.now}>
         <header><p>{date}</p><h1>{hasWork?"Today":"All caught up"}</h1><span>{hasWork?"One clear next step.":"No prepared work needs attention."}</span></header>
         {primary?<article className={styles.primaryTask}>
           <div><span>{primary.count}</span><div><h2>{primary.title}</h2><p>{primary.detail}</p></div></div>
+          <ol className={styles.journey} aria-label="Relationship lifecycle">{lifecycle.map((label,index)=><li key={label} data-state={index<lifecycleIndex?"complete":index===lifecycleIndex?"active":"upcoming"}><i aria-hidden="true"/><span>{label}</span></li>)}</ol>
           <Link href={primary.href}>{primary.actionLabel??"Continue"}</Link>
         </article>:null}
         {later.length?<section className={styles.later}><h2>After that</h2>{later.map(task=><Link key={`${task.href}-${task.title}`} href={task.href}><span><strong>{task.title}</strong><small>{task.detail}</small></span><b>{task.count}</b></Link>)}</section>:null}

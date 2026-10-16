@@ -13,6 +13,12 @@ const primaryDestinations = [
   { id: "candidates", label: "Candidates" },
   { id: "sent", label: "Sent" },
 ] as const;
+const routeSteps: Record<(typeof primaryDestinations)[number]["id"], string> = {
+  today: "NOW",
+  drafts: "WRITE",
+  candidates: "FIND",
+  sent: "TRACK",
+};
 const secondaryDestinations = [
   { id: "resumes", label: "Resumes" },
   { id: "system", label: "Settings" },
@@ -27,7 +33,7 @@ export function NetworkNavigation({ current, status }: { current: NetworkDestina
     <aside className={styles.sidebar} aria-label="NetworkPilot navigation">
       <Link className={styles.brand} href="/today"><span className={styles.brandMark} aria-hidden="true"><i /><i /></span><strong>NetworkPilot</strong></Link>
       <nav className={styles.primaryNav} aria-label="Primary navigation">
-        {primaryDestinations.map(({ id, label }) => <Link key={id} href={`/${id}`} aria-current={current === id ? "page" : undefined}><NetworkIcon name={id} /><span>{label}</span></Link>)}
+        {primaryDestinations.map(({ id, label }) => <Link key={id} href={`/${id}`} aria-current={current === id ? "page" : undefined}><span className={styles.routeNode} aria-hidden="true">{routeSteps[id]}</span><NetworkIcon name={id} /><span>{label}</span></Link>)}
       </nav>
       <nav className={styles.secondaryNav} aria-label="Supporting navigation">
         {secondaryDestinations.map(({ id, label }) => <Link key={id} href={id === "system" ? "/" : `/${id}`} aria-current={current === id ? "page" : undefined}><NetworkIcon name={id} /><span>{label}</span></Link>)}
