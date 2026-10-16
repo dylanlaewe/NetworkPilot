@@ -14,6 +14,7 @@ import {openRuntimeRepository} from "@/infrastructure/sqlite/runtime";
 import {resolveManualOutreachDatabaseSelection} from "@/infrastructure/sqlite/manual-outreach-operator";
 import {readApolloConfig} from "@/infrastructure/providers/apollo/config";
 import {loadSourcingUsage} from "@/infrastructure/sqlite/sourcing-limits";
+import {Icon} from "@/app/ui/glyph";
 
 export const dynamic="force-dynamic";
 export const metadata = { title: "Today" };
@@ -44,14 +45,18 @@ async function renderTodayPage(){
   const lifecycleIndex=!primary?3:primary.href==="/candidates"?0:primary.href==="/drafts"?1:primary.href==="/sent"?3:1;
   return <NetworkCommandShell current="today" status={health}>
     <div className={styles.today}>
-      <section className={styles.now}>
-        <header><p>{date}</p><h1>{hasWork?"Today":"All caught up"}</h1><span>{hasWork?"One clear next step.":"No prepared work needs attention."}</span></header>
+      <header className={styles.topbar}><strong>Today</strong><span>{date}</span></header>
+      <section className={styles.conversation}>
+        <header className={styles.welcome}>
+          <span className={styles.assistantMark} aria-hidden="true">N</span>
+          <div><h1>{hasWork?"Ready when you are, Dylan":"You’re all caught up"}</h1><p>{hasWork?"One clear next step. Chosen from your networking workflow.":"There’s no prepared work waiting for your attention."}</p></div>
+        </header>
         {primary?<article className={styles.primaryTask}>
-          <div><span>{primary.count}</span><div><h2>{primary.title}</h2><p>{primary.detail}</p></div></div>
-          <ol className={styles.journey} aria-label="Relationship lifecycle">{lifecycle.map((label,index)=><li key={label} data-state={index<lifecycleIndex?"complete":index===lifecycleIndex?"active":"upcoming"}><i aria-hidden="true"/><span>{label}</span></li>)}</ol>
-          <Link href={primary.href}>{primary.actionLabel??"Continue"}</Link>
-        </article>:null}
-        {later.length?<section className={styles.later}><h2>After that</h2>{later.map(task=><Link key={`${task.href}-${task.title}`} href={task.href}><span><strong>{task.title}</strong><small>{task.detail}</small></span><b>{task.count}</b></Link>)}</section>:null}
+          <div className={styles.taskCopy}><span className={styles.taskLabel}>Recommended next</span><h2>{primary.title}</h2><p>{primary.detail}</p></div>
+          <div className={styles.taskMeta}><span><b>{primary.count}</b> waiting</span><ol className={styles.journey} aria-label="Relationship lifecycle">{lifecycle.map((label,index)=><li key={label} data-state={index<lifecycleIndex?"complete":index===lifecycleIndex?"active":"upcoming"}><i aria-hidden="true"/><span>{label}</span></li>)}</ol></div>
+          <Link className={styles.continueAction} href={primary.href}><span>{primary.actionLabel??"Continue"}</span><Icon name="chevron" /></Link>
+        </article>:<div className={styles.clearState}><Icon name="check"/><span>Nothing needs a decision right now.</span></div>}
+        {later.length?<section className={styles.later}><div className={styles.sectionHeading}><h2>Also on your radar</h2><span>{later.length} {later.length===1?"item":"items"}</span></div>{later.map(task=><Link key={`${task.href}-${task.title}`} href={task.href}><b>{task.count}</b><span><strong>{task.title}</strong><small>{task.detail}</small></span><Icon name="chevron" /></Link>)}</section>:null}
       </section>
       {uncertain>0||!gmailReady?<details className={styles.live}>
         <summary>{uncertain>0||!gmailReady?"System attention required":"Systems healthy"}</summary>

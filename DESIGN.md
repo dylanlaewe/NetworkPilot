@@ -1,57 +1,56 @@
 ---
-name: NetworkPilot Quiet Ledger
-description: A calm correspondence workspace where relationships move visibly from candidate to conversation.
+name: NetworkPilot Conversational Workspace
+description: A quiet personal networking workbench with familiar navigation, centered work, and one clear next action.
 colors:
-  ink: "#25302d"
-  muted-ink: "#69736f"
-  canvas: "#f6f7f5"
+  ink: "#202123"
+  muted-ink: "#6b6c70"
+  canvas: "#ffffff"
   paper: "#ffffff"
-  ledger-plane: "#eef1ef"
-  registration-line: "#dfe4e1"
-  sage: "#718f86"
-  sage-soft: "#e6eeeb"
-  signal-blue: "#738b9a"
-  signal-blue-soft: "#e9eff2"
-  completion-green: "#5e8374"
-  review-amber: "#8a6d43"
-  review-amber-soft: "#f5f0e7"
-  danger-red: "#9a5954"
+  sidebar: "#f7f7f8"
+  soft: "#f1f1f2"
+  soft-hover: "#ececee"
+  line: "#e5e5e7"
+  evergreen: "#2f7568"
+  evergreen-hover: "#28665b"
+  evergreen-soft: "#e7f0ed"
+  signal: "#527c88"
+  signal-soft: "#eaf1f3"
+  warning: "#8a641f"
+  warning-soft: "#f8f1df"
+  danger: "#a44d47"
 typography:
-  page-title:
-    fontFamily: "Avenir Next, Avenir, Segoe UI, sans-serif"
-    fontSize: "clamp(2.75rem, 4vw, 3.5rem)"
-    fontWeight: 610
-    lineHeight: 1
-    letterSpacing: "-0.035em"
   headline:
-    fontFamily: "Avenir Next, Avenir, Segoe UI, sans-serif"
-    fontSize: "clamp(1.75rem, 3vw, 2.5rem)"
-    fontWeight: 610
-    lineHeight: 1.08
-    letterSpacing: "-0.032em"
-  title:
-    fontFamily: "Avenir Next, Avenir, Segoe UI, sans-serif"
-    fontSize: "1.25rem"
-    fontWeight: 610
+    fontFamily: "ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
+    fontSize: "26px"
+    fontWeight: 620
     lineHeight: 1.25
+    letterSpacing: "-0.025em"
+  title:
+    fontFamily: "ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
+    fontSize: "21px"
+    fontWeight: 620
+    lineHeight: 1.3
     letterSpacing: "-0.02em"
   body:
-    fontFamily: "Avenir Next, Avenir, Segoe UI, sans-serif"
-    fontSize: "0.9375rem"
+    fontFamily: "ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
+    fontSize: "15px"
     fontWeight: 400
-    lineHeight: 1.7
-  ledger-label:
-    fontFamily: "Avenir Next, Avenir, Segoe UI, sans-serif"
-    fontSize: "0.6875rem"
-    fontWeight: 650
+    lineHeight: 1.5
+  supporting:
+    fontFamily: "ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
+    fontSize: "14px"
+    fontWeight: 400
+    lineHeight: 1.6
+  label:
+    fontFamily: "ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
+    fontSize: "12px"
+    fontWeight: 620
     lineHeight: 1.2
-    letterSpacing: "0.07em"
 rounded:
-  structural: "0px"
-  field: "8px"
-  status: "10px"
-  overlay: "14px"
-  contained-panel: "16px"
+  sm: "8px"
+  control: "10px"
+  panel: "14px"
+  focal: "16px"
   pill: "999px"
 spacing:
   xxs: "4px"
@@ -59,232 +58,223 @@ spacing:
   sm: "12px"
   md: "16px"
   lg: "24px"
-  xl: "34px"
+  xl: "30px"
   xxl: "48px"
 components:
   primary-action:
-    backgroundColor: "#34413d"
+    backgroundColor: "{colors.ink}"
     textColor: "{colors.paper}"
-    typography: "{typography.body}"
-    rounded: "{rounded.field}"
-    padding: "10px 20px"
-    height: "46px"
-  editorial-action:
-    backgroundColor: "#34413d"
-    textColor: "{colors.paper}"
-    typography: "{typography.body}"
-    rounded: "{rounded.field}"
-    padding: "10px 20px"
-    height: "46px"
+    typography: "{typography.label}"
+    rounded: "{rounded.control}"
+    padding: "9px 15px"
+    height: "42px"
+  neutral-action:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    typography: "{typography.label}"
+    rounded: "{rounded.control}"
+    padding: "9px 11px"
+    height: "44px"
   field:
-    backgroundColor: "{colors.paper}"
+    backgroundColor: "{colors.sidebar}"
     textColor: "{colors.ink}"
-    typography: "{typography.body}"
-    rounded: "{rounded.field}"
-    padding: "10px 12px"
+    typography: "{typography.supporting}"
+    rounded: "{rounded.control}"
+    padding: "10px 14px"
     height: "44px"
-  instrument-route:
+  navigation-item:
+    backgroundColor: "transparent"
+    textColor: "#4d4e52"
+    typography: "{typography.supporting}"
+    rounded: "{rounded.sm}"
+    padding: "8px 10px"
+    height: "42px"
+  navigation-item-active:
+    backgroundColor: "#e9e9eb"
+    textColor: "{colors.ink}"
+    typography: "{typography.supporting}"
+    rounded: "{rounded.sm}"
+    padding: "8px 10px"
+    height: "42px"
+  focal-task:
     backgroundColor: "{colors.paper}"
     textColor: "{colors.ink}"
-    typography: "{typography.ledger-label}"
-    rounded: "{rounded.structural}"
-    padding: "8px 4px"
-    height: "72px"
-  scope-tab:
-    backgroundColor: "{colors.paper}"
-    textColor: "{colors.ink}"
-    typography: "{typography.body}"
-    rounded: "{rounded.structural}"
-    padding: "8px 13px"
-    height: "44px"
-  register-row:
-    backgroundColor: "#f1f3f1"
-    textColor: "{colors.ink}"
-    typography: "{typography.body}"
-    rounded: "{rounded.structural}"
-    padding: "15px 20px 15px 31px"
-    height: "92px"
-  status-panel:
-    backgroundColor: "{colors.signal-blue-soft}"
-    textColor: "{colors.ink}"
-    typography: "{typography.body}"
-    rounded: "{rounded.status}"
-    padding: "12px 14px"
-  overlay:
-    backgroundColor: "{colors.paper}"
-    textColor: "{colors.ink}"
-    typography: "{typography.body}"
-    rounded: "{rounded.overlay}"
+    rounded: "{rounded.focal}"
     padding: "24px"
+  segmented-filter:
+    backgroundColor: "{colors.sidebar}"
+    textColor: "{colors.muted-ink}"
+    rounded: "{rounded.control}"
+    padding: "2px"
+    height: "42px"
 ---
 
-# Design System: NetworkPilot Quiet Ledger
+# Design System: NetworkPilot Conversational Workspace
 
 ## Overview
 
-**Creative North Star: "Quiet Ledger"**
+**Creative North Star: "The Quiet Conversation"**
 
-Quiet Ledger treats NetworkPilot as a calm correspondence workspace: a compact instrument rail frames clean paper-like surfaces, and every relationship is registered as a deliberate human move. The world is precise, spacious, and discreet—more focused working environment than software dashboard.
+NetworkPilot feels like a private conversation with a capable networking assistant. A persistent neutral sidebar keeps the product familiar, while the main canvas gives one decision room to breathe. The interface is direct, low-noise, and premium through proportion and restraint rather than decoration.
 
-Flat planes, hairline rules, and stage spines make continuity visible from candidate through draft, send, and reply. Muted sage marks selection, soft blue-gray carries work in motion, and restrained green closes the loop; infrastructure recedes until it needs attention.
+The product retains its own identity through charcoal ink, paper-white work surfaces, mist-gray navigation, and a restrained evergreen signal. Correspondence, people, and the next useful action lead; pipeline machinery and healthy infrastructure recede. Familiar conversational-workspace structure is a usability model, never permission to copy another product's logo, assets, or brand identity.
 
 **Key Characteristics:**
 
-- A 112px light instrument rail anchors desktop navigation without dominating it.
-- Mineral canvas and clean white paper keep long work sessions calm.
-- Moderately scaled titles establish place without overpowering the work.
-- Flat registers, active markers, and lifecycle nodes show selection and progress.
-- Mobile recomposes into a focused single pane with persistent top and bottom navigation.
+- A 248px mist-gray sidebar anchors the desktop workspace; it compacts to 218px before becoming mobile chrome.
+- Centered reading and writing surfaces keep the active relationship decision dominant.
+- Moderate type, short labels, line icons, and ordinary controls make the interface feel immediately legible.
+- White and near-white planes carry nearly the entire interface; evergreen appears only for selection, progress, focus, and healthy status.
+- Mobile uses a 56px top bar and a 64px labeled bottom navigation instead of shrinking the desktop sidebar.
 
 ## Colors
 
-The palette pairs charcoal-green ink with mineral neutrals, then uses three quiet signals—sage for selection, blue-gray for motion, and green for completion.
+The palette is deliberately near-monochrome: charcoal and cool grays establish the workspace, with evergreen as the single brand signal and muted semantic colors reserved for system state.
 
 ### Primary
 
-- **Ledger Ink** (`ink`, #25302d): primary text and the small number of decisive action fills.
-- **Muted Sage** (`sage`, #718f86): the current route, selected node, and active underline—not general decoration.
+- **Evergreen Signal** (`evergreen`): active lifecycle nodes, selected-row rails, healthy state, links that advance the workflow, and the text caret.
+- **Deep Evergreen** (`evergreen-hover`): stronger evergreen interaction states where the default signal needs clear hover contrast.
+- **Evergreen Wash** (`evergreen-soft`): the halo or soft field behind an evergreen state, never a large decorative surface.
 
 ### Secondary
 
-- **In-Progress Blue-Gray** (`signal-blue`, #738b9a): work in motion, links, focus, and selected workflow options.
-- **Completion Green** (`completion-green`, #5e8374): completed lifecycle nodes and confirmed outcomes.
+- **Quiet Signal Blue** (`signal`): in-progress provider or delivery state when it must remain distinct from selection and success.
+- **Signal Mist** (`signal-soft`): a supporting field for in-progress information.
 
 ### Tertiary
 
-- **Review Amber** (`review-amber`, #8a6d43): evidence requiring care or review.
-- **Danger Red** (`danger-red`, #9a5954): failed, destructive, bounced, and blocked outcomes.
+- **Review Ochre** (`warning`) and **Review Wash** (`warning-soft`): conditions that need attention without implying failure.
+- **Failure Red** (`danger`): bounced, blocked, destructive, or unhealthy outcomes.
 
 ### Neutral
 
-- **Mineral Canvas** (`canvas`, #f6f7f5): the application field and intentional gutters between registers.
-- **Clean Paper** (`paper`, #ffffff): writing, inspection, and readable control surfaces.
-- **Ledger Plane** (`ledger-plane`, #eef1ef): queues, hover fields, dividers, and subordinate planes.
-- **Registration Line** (`registration-line`, #dfe4e1): one-pixel structure between contiguous regions.
-- **Muted Ink** (`muted-ink`, #69736f): supporting facts and labels; never the only carrier of a critical decision.
+- **Charcoal Ink** (`ink`): primary text, brand marks, and decisive action fills.
+- **Muted Ink** (`muted-ink`): supporting copy, metadata, timestamps, and inactive control text.
+- **Paper Canvas** (`canvas`, `paper`): the workspace and readable working surfaces.
+- **Mist Sidebar** (`sidebar`): persistent navigation, grouped controls, and low-priority panels.
+- **Soft Gray** (`soft`) and **Hover Gray** (`soft-hover`): selected segments, quiet count tiles, and interaction feedback.
+- **Hairline** (`line`): one-pixel boundaries between durable regions.
 
-**The Three Signals Rule.** Sage identifies the active human move, blue-gray means work is in progress, and green means the relationship step is complete; do not interchange them.
+**The One Accent Rule.** Evergreen carries selection, progress, focus, and healthy state; it is not a decorative fill and should remain visually scarce.
 
-**The Scarce Accent Rule.** Sage should occupy only the active marker, selected node, or decisive state on a screen. Its rarity creates authority.
+**The Semantic Exception Rule.** Blue, ochre, and red appear only when state meaning requires them. They do not compete with evergreen as brand colors.
 
 ## Typography
 
-**Display Font:** Avenir Next (with Avenir, Segoe UI, and sans-serif fallbacks)
-**Body Font:** Avenir Next (with Avenir, Segoe UI, and sans-serif fallbacks)
-**Label Font:** Avenir Next (with the same system fallbacks)
+**Display Font:** the native UI sans stack (ui-sans-serif with Apple system, BlinkMacSystemFont, Segoe UI, and sans-serif fallbacks)
+**Body Font:** the same native UI sans stack
+**Label Font:** the same native UI sans stack
 
-**Character:** One humanist sans family carries both the editorial scale and the operational detail. Contrast comes from size, compression, weight, and tracking rather than from mixing typefaces.
+**Character:** One familiar system family keeps the interface fast, crisp, and application-like. Hierarchy comes from measured size, compact weights, spacing, and color rather than a display face or ornamental typography.
 
 ### Hierarchy
 
-- **Page Title** (610, 44–56px, 1.0 line-height): desktop route names; Today stays within the same restrained scale.
-- **Headline** (610, 28–40px, 1.08 line-height): the active move, person, or high-value decision.
-- **Title** (610, 20px, 1.25 line-height): panel headings, message subjects, and major register labels.
-- **Body** (400, 15px, 1.7 line-height): correspondence and explanations, generally constrained to about 58–68 characters per line.
-- **Ledger Label** (650, 11px, 0.05em tracking): uppercase structural labels such as ROUTE, QUEUE, ACTIVE MOVE, and register headings.
+- **Headline** (620, 26px, 1.25 line-height): route titles and the Today greeting; mobile may reduce the greeting to 23px.
+- **Title** (620, 21px, 1.3 line-height): the recommended task or comparable focused decision.
+- **Body** (400, 15px, 1.5 line-height): primary application copy and familiar control text.
+- **Supporting** (400, 14px, 1.6 line-height): explanations and task context, generally constrained to 62–72 characters per line.
+- **Label** (590–620, 12–13px): compact actions, metadata, and status language. Structural group labels may step down to 11px without uppercase tracking.
 
-**The Quiet Scale Rule.** Desktop page titles remain clearly larger than application chrome but never dominate the task beneath them.
+**The Moderate Scale Rule.** Application headings establish place without behaving like marketing headlines; the normal desktop ceiling is 26px.
 
-**The Label Restraint Rule.** Uppercase microtype labels structure the ledger but never carry instructions, warnings, or the primary action alone.
+**The Sentence-Case Rule.** Navigation, actions, and structural labels read like ordinary interface language. Do not introduce tracked uppercase kickers as visual decoration.
 
 ## Layout
 
-Desktop begins with a fixed 112px instrument rail. Major pages use the remaining viewport rather than a centered card stack: a 34px working gutter leads into full-width headers and contiguous register planes. Page headers are typically 126–138px tall, leaving a clear editorial threshold before operational density begins.
+Desktop uses a fixed 248px sidebar and a white workspace; from 761–900px the sidebar narrows to 218px. Primary work begins with compact 26px route headers, then uses either a centered column or a list-detail composition. Today centers an 820px conversation column. Candidates can expand to 1240px with a responsive list/detail split; Drafts, Sent, and Resumes pair a roughly 330–340px queue with a flexible detail or writing plane.
 
-Candidates, Drafts, Sent, and Resumes use list-detail registers. The queue occupies roughly 340–390px; the detail or writing plane flexes, separated by a six-pixel canvas gutter where a hard correspondence split is useful. Today uses a large active-move sheet beside a soft mineral queue. System reads as a continuous operating sheet with a quiet index plane.
+The spacing rhythm is compact and even: 8–12px inside controls, 16–24px inside content groups, and 24–30px around desktop page regions. Durable panels align to their neighboring content instead of forming a tiled dashboard. Long-form copy stays near 62–72ch.
 
-At 760px and below, the rail becomes a 58px top bar and a 64px bottom route bar, two-pane workspaces become one focused pane, and page titles resolve to 38px. At 390px, dense grids collapse further. Every interactive target is at least 44px, fixed bottom actions honor the safe-area inset, and primary actions remain visible without relying on hover.
+At 760px and below, the sidebar disappears. A fixed 56px header and 64px labeled bottom navigation frame one focused column; list-detail screens show one pane at a time. At 390px, lifecycle labels remain visible at 8px with shortened connectors. Controls and mobile navigation retain at least a 44px interaction target where applicable.
 
-**The Contiguous Plane Rule.** Desktop structure is created by adjacent planes, one-pixel registration rules, and canvas gutters—not floating rounded cards.
+**The One Work Surface Rule.** Every route presents one dominant decision, editor, list-detail pair, or briefing—not a grid of equal-weight widgets.
 
-**The Local Scroll Rule.** Each queue, editor, dialog, or detail plane owns its scroll; sticky context may gain a quiet boundary only after content moves beneath it.
+**The Responsive Recomposition Rule.** Mobile preserves labels and hierarchy by changing composition; it is never a scaled-down desktop layout.
 
 ## Elevation & Depth
 
-Quiet Ledger is flat by default. Canvas gutters, tonal planes, one-pixel registration rules, and lifecycle nodes establish depth. Shadows are faint and reserved for transient layers or the outermost working surface; permanent internal registers remain flat.
+The permanent application is almost flat. White, mist gray, selection rails, and one-pixel hairlines create durable hierarchy. A focal Today task may use a barely visible two-part ambient shadow; menus, filters, and dialogs use stronger but still diffuse lift because they temporarily sit above the workspace.
 
 ### Shadow Vocabulary
 
-- **Menu Lift** (`0 18px 44px rgba(37,48,45,.12)`): compact menus and anchored transient controls.
-- **Dialog Lift** (`0 24px 68px rgba(37,48,45,.18)`): consequential confirmation and reconciliation dialogs.
-- **Command Lift** (`0 26px 72px rgba(37,48,45,.18)`): the light command palette over a translucent mineral scrim.
-- **Scrolled Boundary** (`0 8px 16px -16px #20211f99`): a subtle local-scroll seam, visible only while content passes beneath sticky context.
+- **Hairline Lift** (`0 1px 2px rgba(0,0,0,.07)`): selected segments and tiny hover acknowledgement.
+- **Focal Whisper** (`0 1px 2px rgba(0,0,0,.04), 0 10px 30px rgba(0,0,0,.03)`): the single recommended task on Today.
+- **Menu Lift** (`0 18px 46px rgba(32,33,35,.13)`): anchored filter and upload surfaces.
+- **Dialog Lift** (`0 24px 70px rgba(0,0,0,.18)`): command and confirmation dialogs over a dim scrim.
 
-**The Flat Ledger Rule.** Never shadow a permanent register, editor, inspector, or page header on desktop.
+**The Flat Workspace Rule.** Permanent queues, inspectors, headers, and editors stay unshadowed; use plane contrast, hairlines, and selection rails instead.
 
-**The Earned Elevation Rule.** Elevation signals temporary spatial interruption, not visual importance.
+**The Temporary Lift Rule.** Strong elevation is reserved for a transient layer that interrupts the current task.
 
 ## Shapes
 
-The dominant silhouette is square and registered. Structural headers, tabs, rails, page planes, desktop lists, and primary Today actions use zero-radius joins. Fields and compact inline controls use restrained 8px corners; status callouts sit around 10px; overlays use 12–14px; occasional contained mobile panels may reach 16px.
+Small controls and navigation use compact 8–10px corners. List-detail workspaces and calm containers use 14px corners, while the singular Today task may reach 16px. Circles belong to avatars, brand marks, status nodes, and small identity cues. Full pills are limited to compact identity or status badges; they are not the default shape for buttons or navigation.
 
-Pills are reserved for discrete actions and compact status controls where the implementation uses them. Lifecycle nodes, avatars, and small progress markers may be circular. Rounded containers must not soften the page into a field of cards.
+**The Quiet Corner Rule.** Corners soften the workspace without turning every region into a card: 8–10px for controls, 14px for panels, and 16px only for a focal surface.
 
-**The Square Structure Rule.** Geometry that defines page architecture stays flat and square, even when its children use softer controls.
-
-**The Purposeful Pill Rule.** Use full pills for actionable controls and compact status capsules, never as a default container style.
+**The Functional Circle Rule.** Circular geometry communicates identity or state, never ornament.
 
 ## Components
 
-### Instrument Rail
+### Sidebar Navigation
 
-- **Shape:** a fixed 112px square-edged ink strip on desktop; a 58px top bar and 64px bottom route bar on mobile.
-- **Items:** desktop route targets are 72px tall with icons, compact labels, and stage indices.
-- **Active:** a pale sage field plus a two-pixel muted-sage edge marker; the stage index deepens to sage.
-- **State:** hover changes the tonal plane and text color; focus uses the shared blue-gray focus ring.
+- **Shell:** a 248px mist-gray rail with a one-pixel right boundary, 10px side padding, and grouped Workspace and Library destinations.
+- **Items:** 42px rows pair 19px line icons with 14px sentence-case labels inside 8px corners.
+- **Active:** a quiet gray fill and stronger ink; evergreen is reserved for narrower selection or progress marks elsewhere.
+- **Utility:** New outreach is a bordered 44px action near the top; the profile occupies the bottom of the rail.
 
 ### Buttons
 
-- **Primary Action:** a 46–50px charcoal control with medium body type for Create draft, Send, upload, and similar local actions.
-- **Editorial Action:** a 46px softly rounded charcoal control in sentence case on the Today active-move sheet.
-- **Secondary / Ghost:** quiet pills or uncontained text actions, using the ledger plane on hover.
-- **Pressed / Focus:** pressed controls translate one pixel; keyboard focus uses a 3px blue-gray ring with a 3px offset.
+- **Primary:** charcoal fill, white text, 10px corners, 42–48px height, and compact sentence-case labels.
+- **Secondary / Ghost:** white or transparent with a neutral hairline; hover uses mist gray.
+- **Pressed / Focus:** press scales to 98.5%; keyboard focus uses a three-pixel desaturated evergreen outline with a two-pixel offset.
+- **Disabled:** neutral gray fill and muted text keep the control visible without suggesting availability.
 
-### Fields
+### Segmented Filters
 
-- **Style:** ivory paper, a one-pixel registration border, 8px corners, 44px minimum height, and ink text.
-- **Writing Fields:** subject and message fields can become borderless editorial areas inside the paper plane; body copy runs at 16px / 1.72.
-- **Focus:** border and ring shift to blue-gray; error meaning remains visible in adjacent text, not color alone.
+- **Style:** a mist-gray 10px container with two-pixel padding and 8px child segments.
+- **Active:** the selected segment becomes white with a hairline lift; it does not receive a loud accent fill.
+- **Mobile:** when width is constrained, replace the segment row with a labeled 44px select.
 
-### Scope Tabs
+### Cards / Containers
 
-- **Style:** a contiguous 44px tab row with square corners and no filled selected pill.
-- **Active:** stronger ink text and a two-pixel muted-sage underline.
-- **Mobile:** replace the scrollable row with one 44px select when space becomes constrained.
+- **Focal Task:** the only softly lifted permanent card, using a 16px corner, a neutral hairline, and 24px padding.
+- **List-Detail Workspace:** a 14px bordered frame containing a mist-gray queue and white detail plane; selection is shown by a three-pixel evergreen inset rail.
+- **Quiet State Panel:** a 14px soft-gray surface for empty or caught-up feedback.
 
-### Register Rows
+### Inputs / Fields
 
-- **Shape:** contiguous, square list rows, typically 88–98px tall, separated by registration lines.
-- **Default:** a warm ledger plane with identity first and metadata subordinate.
-- **Selected:** clean paper plus a muted-sage active node or marker; never a detached card.
-- **Hover / Focus:** the plane deepens slightly and directional affordances become visible.
+- **Style:** white or mist-gray background, neutral hairline, 10px corners, 44px minimum height, and 14px text.
+- **Focus:** shift to the shared three-pixel evergreen focus outline; caret uses evergreen.
+- **Error / Disabled:** pair semantic color with explicit nearby text; do not rely on color alone.
 
-### Lifecycle Spine
+### Lifecycle Stepper
 
-- **Structure:** small circular nodes sit on a one-pixel vertical rule; labels describe candidate, draft, sent, and reply stages.
-- **State:** neutral nodes are muted, the live node is sage with a soft halo, in-progress events are blue-gray, and completed events are green.
-- **Behavior:** state changes use restrained 140–180ms transitions and become instantaneous under reduced motion.
+- **Structure:** short horizontal connectors join seven-pixel circular nodes with persistent text labels.
+- **State:** completed and active stages use evergreen; upcoming stages use neutral gray.
+- **Compact:** at 390px labels remain visible at 8px and connectors shorten to seven pixels.
 
-### Overlays and Command Palette
+### Command Palette
 
-- **Shape:** 12–14px corners over a translucent mineral scrim; the command palette itself uses a clean paper plane.
-- **Depth:** use the matching transient shadow, never a permanent page shadow.
-- **Behavior:** focus enters the overlay, Escape closes only the active local surface, and focus returns to the trigger.
+- **Trigger:** a quiet sidebar utility row near the profile.
+- **Overlay:** a 16px white dialog over a translucent black scrim, with a 58px search row and 10px results.
+- **Selection:** mist gray plus a narrow evergreen inset rail; focus follows the shared outline treatment.
 
 ## Do's and Don'ts
 
 ### Do:
 
-- **Do** use the 112px light rail and restrained 44–56px page titles to keep desktop routes clear but unobtrusive.
-- **Do** build list-detail workflows from contiguous ledger planes, registration rules, and deliberate canvas gutters.
-- **Do** reserve muted sage for the active human move, blue-gray for in-progress work, and green for completion.
-- **Do** keep touch targets at least 44px and recompose the shell at 760px into a focused mobile pane.
-- **Do** respect reduced motion and keep state legible when transitions are removed.
+- **Do** use the persistent neutral sidebar, centered work, and ordinary icon-led controls to make navigation immediately familiar.
+- **Do** keep one dominant task or relationship decision in view and let healthy infrastructure recede.
+- **Do** reserve evergreen for selection, progress, focus, and healthy status.
+- **Do** use 8–16px corners intentionally and keep permanent work surfaces nearly flat.
+- **Do** preserve visible labels, 44px touch targets, keyboard focus, and reduced-motion behavior on compact screens.
 
 ### Don't:
 
-- **Don't** restore the rejected 224px sidebar, generic card dashboard, or saturated multi-accent treatment.
-- **Don't** wrap every section, statistic, or sentence in a rounded card.
-- **Don't** use pills for structural planes, navigation shells, or every available control.
-- **Don't** use shadows on permanent desktop registers, editors, inspectors, or headers.
-- **Don't** add gradients, glass effects, neon accents, decorative charts, or animation-dependent state.
+- **Don't** copy another company's logo, assets, brand marks, or proprietary visual identity; borrow only the familiar conversational-workspace topology.
+- **Don't** restore oversized editorial headings, stage rails, command-center decoration, or a generic card dashboard.
+- **Don't** flood the canvas with evergreen, semantic colors, gradients, glass, or ornamental effects.
+- **Don't** turn every section into a floating rounded card or give permanent panels dialog-level shadows.
+- **Don't** hide lifecycle meaning, primary actions, or navigation labels to make a compact viewport fit.

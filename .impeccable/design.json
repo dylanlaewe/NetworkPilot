@@ -1,115 +1,47 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-16T22:58:05Z",
-  "title": "Design System: NetworkPilot Quiet Ledger",
+  "generatedAt": "2026-10-16T23:41:27Z",
+  "title": "Design System: NetworkPilot Conversational Workspace",
   "extensions": {
     "colorMeta": {
-      "ink": {
-        "role": "neutral",
-        "displayName": "Charcoal Ink",
-        "canonical": "#25302d",
-        "tonalRamp": ["oklch(15% 0.025 165)", "oklch(27% 0.025 165)", "oklch(39% 0.025 165)", "oklch(51% 0.025 165)", "oklch(63% 0.025 165)", "oklch(75% 0.025 165)", "oklch(87% 0.025 165)", "oklch(95% 0.025 165)"]
-      },
-      "muted-ink": {
-        "role": "neutral",
-        "displayName": "Muted Ink",
-        "canonical": "#69736f",
-        "tonalRamp": ["oklch(15% 0.018 165)", "oklch(27% 0.018 165)", "oklch(39% 0.018 165)", "oklch(51% 0.018 165)", "oklch(63% 0.018 165)", "oklch(75% 0.018 165)", "oklch(87% 0.018 165)", "oklch(95% 0.018 165)"]
-      },
-      "canvas": {
-        "role": "neutral",
-        "displayName": "Mineral Canvas",
-        "canonical": "#f6f7f5",
-        "tonalRamp": ["oklch(15% 0.01 160)", "oklch(27% 0.01 160)", "oklch(39% 0.01 160)", "oklch(51% 0.01 160)", "oklch(63% 0.01 160)", "oklch(75% 0.01 160)", "oklch(87% 0.01 160)", "oklch(95% 0.01 160)"]
-      },
-      "paper": {
-        "role": "neutral",
-        "displayName": "Clean Paper",
-        "canonical": "#ffffff",
-        "tonalRamp": ["oklch(15% 0.02 85)", "oklch(27% 0.02 85)", "oklch(39% 0.02 85)", "oklch(51% 0.02 85)", "oklch(63% 0.02 85)", "oklch(75% 0.02 85)", "oklch(87% 0.02 85)", "oklch(95% 0.02 85)"]
-      },
-      "ledger-plane": {
-        "role": "neutral",
-        "displayName": "Ledger Plane",
-        "canonical": "#eef1ef",
-        "tonalRamp": ["oklch(15% 0.025 80)", "oklch(27% 0.025 80)", "oklch(39% 0.025 80)", "oklch(51% 0.025 80)", "oklch(63% 0.025 80)", "oklch(75% 0.025 80)", "oklch(87% 0.025 80)", "oklch(95% 0.025 80)"]
-      },
-      "registration-line": {
-        "role": "neutral",
-        "displayName": "Registration Line",
-        "canonical": "#dfe4e1",
-        "tonalRamp": ["oklch(15% 0.025 75)", "oklch(27% 0.025 75)", "oklch(39% 0.025 75)", "oklch(51% 0.025 75)", "oklch(63% 0.025 75)", "oklch(75% 0.025 75)", "oklch(87% 0.025 75)", "oklch(95% 0.025 75)"]
-      },
-      "sage": {
-        "role": "primary",
-        "displayName": "Muted Sage",
-        "canonical": "#718f86",
-        "tonalRamp": ["oklch(15% 0.05 165)", "oklch(27% 0.05 165)", "oklch(39% 0.05 165)", "oklch(51% 0.05 165)", "oklch(63% 0.05 165)", "oklch(75% 0.05 165)", "oklch(87% 0.05 165)", "oklch(95% 0.05 165)"]
-      },
-      "sage-soft": {
-        "role": "primary",
-        "displayName": "Sage Wash",
-        "canonical": "#e6eeeb",
-        "tonalRamp": ["oklch(15% 0.02 165)", "oklch(27% 0.02 165)", "oklch(39% 0.02 165)", "oklch(51% 0.02 165)", "oklch(63% 0.02 165)", "oklch(75% 0.02 165)", "oklch(87% 0.02 165)", "oklch(95% 0.02 165)"]
-      },
-      "signal-blue": {
-        "role": "secondary",
-        "displayName": "In-Progress Blue-Gray",
-        "canonical": "#738b9a",
-        "tonalRamp": ["oklch(15% 0.16 270)", "oklch(27% 0.16 270)", "oklch(39% 0.16 270)", "oklch(51% 0.16 270)", "oklch(63% 0.16 270)", "oklch(75% 0.16 270)", "oklch(87% 0.16 270)", "oklch(95% 0.16 270)"]
-      },
-      "signal-blue-soft": {
-        "role": "secondary",
-        "displayName": "Blue Wash",
-        "canonical": "#e9eff2",
-        "tonalRamp": ["oklch(15% 0.04 270)", "oklch(27% 0.04 270)", "oklch(39% 0.04 270)", "oklch(51% 0.04 270)", "oklch(63% 0.04 270)", "oklch(75% 0.04 270)", "oklch(87% 0.04 270)", "oklch(95% 0.04 270)"]
-      },
-      "completion-green": {
-        "role": "tertiary",
-        "displayName": "Completion Green",
-        "canonical": "#5e8374",
-        "tonalRamp": ["oklch(15% 0.08 160)", "oklch(27% 0.08 160)", "oklch(39% 0.08 160)", "oklch(51% 0.08 160)", "oklch(63% 0.08 160)", "oklch(75% 0.08 160)", "oklch(87% 0.08 160)", "oklch(95% 0.08 160)"]
-      },
-      "review-amber": {
-        "role": "warning",
-        "displayName": "Review Amber",
-        "canonical": "#8a6d43",
-        "tonalRamp": ["oklch(15% 0.11 70)", "oklch(27% 0.11 70)", "oklch(39% 0.11 70)", "oklch(51% 0.11 70)", "oklch(63% 0.11 70)", "oklch(75% 0.11 70)", "oklch(87% 0.11 70)", "oklch(95% 0.11 70)"]
-      },
-      "review-amber-soft": {
-        "role": "warning",
-        "displayName": "Amber Wash",
-        "canonical": "#f5f0e7",
-        "tonalRamp": ["oklch(15% 0.045 80)", "oklch(27% 0.045 80)", "oklch(39% 0.045 80)", "oklch(51% 0.045 80)", "oklch(63% 0.045 80)", "oklch(75% 0.045 80)", "oklch(87% 0.045 80)", "oklch(95% 0.045 80)"]
-      },
-      "danger-red": {
-        "role": "danger",
-        "displayName": "Failure Red",
-        "canonical": "#9a5954",
-        "tonalRamp": ["oklch(15% 0.13 25)", "oklch(27% 0.13 25)", "oklch(39% 0.13 25)", "oklch(51% 0.13 25)", "oklch(63% 0.13 25)", "oklch(75% 0.13 25)", "oklch(87% 0.13 25)", "oklch(95% 0.13 25)"]
-      }
+      "ink": { "role": "neutral", "displayName": "Charcoal Ink", "canonical": "#202123", "tonalRamp": ["oklch(15% 0.004 285)", "oklch(27% 0.004 285)", "oklch(39% 0.004 285)", "oklch(51% 0.004 285)", "oklch(63% 0.004 285)", "oklch(75% 0.004 285)", "oklch(87% 0.004 285)", "oklch(95% 0.004 285)"] },
+      "muted-ink": { "role": "neutral", "displayName": "Muted Ink", "canonical": "#6b6c70", "tonalRamp": ["oklch(15% 0.006 270)", "oklch(27% 0.006 270)", "oklch(39% 0.006 270)", "oklch(51% 0.006 270)", "oklch(63% 0.006 270)", "oklch(75% 0.006 270)", "oklch(87% 0.006 270)", "oklch(95% 0.006 270)"] },
+      "canvas": { "role": "neutral", "displayName": "Paper Canvas", "canonical": "#ffffff", "tonalRamp": ["oklch(15% 0 0)", "oklch(27% 0 0)", "oklch(39% 0 0)", "oklch(51% 0 0)", "oklch(63% 0 0)", "oklch(75% 0 0)", "oklch(87% 0 0)", "oklch(95% 0 0)"] },
+      "paper": { "role": "neutral", "displayName": "Working Paper", "canonical": "#ffffff", "tonalRamp": ["oklch(15% 0 0)", "oklch(27% 0 0)", "oklch(39% 0 0)", "oklch(51% 0 0)", "oklch(63% 0 0)", "oklch(75% 0 0)", "oklch(87% 0 0)", "oklch(95% 0 0)"] },
+      "sidebar": { "role": "neutral", "displayName": "Mist Sidebar", "canonical": "#f7f7f8", "tonalRamp": ["oklch(15% 0.003 270)", "oklch(27% 0.003 270)", "oklch(39% 0.003 270)", "oklch(51% 0.003 270)", "oklch(63% 0.003 270)", "oklch(75% 0.003 270)", "oklch(87% 0.003 270)", "oklch(95% 0.003 270)"] },
+      "soft": { "role": "neutral", "displayName": "Soft Gray", "canonical": "#f1f1f2", "tonalRamp": ["oklch(15% 0.003 270)", "oklch(27% 0.003 270)", "oklch(39% 0.003 270)", "oklch(51% 0.003 270)", "oklch(63% 0.003 270)", "oklch(75% 0.003 270)", "oklch(87% 0.003 270)", "oklch(95% 0.003 270)"] },
+      "soft-hover": { "role": "neutral", "displayName": "Hover Gray", "canonical": "#ececee", "tonalRamp": ["oklch(15% 0.004 270)", "oklch(27% 0.004 270)", "oklch(39% 0.004 270)", "oklch(51% 0.004 270)", "oklch(63% 0.004 270)", "oklch(75% 0.004 270)", "oklch(87% 0.004 270)", "oklch(95% 0.004 270)"] },
+      "line": { "role": "neutral", "displayName": "Hairline", "canonical": "#e5e5e7", "tonalRamp": ["oklch(15% 0.004 270)", "oklch(27% 0.004 270)", "oklch(39% 0.004 270)", "oklch(51% 0.004 270)", "oklch(63% 0.004 270)", "oklch(75% 0.004 270)", "oklch(87% 0.004 270)", "oklch(95% 0.004 270)"] },
+      "evergreen": { "role": "primary", "displayName": "Evergreen Signal", "canonical": "#2f7568", "tonalRamp": ["oklch(15% 0.055 172)", "oklch(27% 0.055 172)", "oklch(39% 0.055 172)", "oklch(51% 0.055 172)", "oklch(63% 0.055 172)", "oklch(75% 0.055 172)", "oklch(87% 0.055 172)", "oklch(95% 0.055 172)"] },
+      "evergreen-hover": { "role": "primary", "displayName": "Deep Evergreen", "canonical": "#28665b", "tonalRamp": ["oklch(15% 0.06 172)", "oklch(27% 0.06 172)", "oklch(39% 0.06 172)", "oklch(51% 0.06 172)", "oklch(63% 0.06 172)", "oklch(75% 0.06 172)", "oklch(87% 0.06 172)", "oklch(95% 0.06 172)"] },
+      "evergreen-soft": { "role": "primary", "displayName": "Evergreen Wash", "canonical": "#e7f0ed", "tonalRamp": ["oklch(15% 0.02 172)", "oklch(27% 0.02 172)", "oklch(39% 0.02 172)", "oklch(51% 0.02 172)", "oklch(63% 0.02 172)", "oklch(75% 0.02 172)", "oklch(87% 0.02 172)", "oklch(95% 0.02 172)"] },
+      "signal": { "role": "secondary", "displayName": "Quiet Signal Blue", "canonical": "#527c88", "tonalRamp": ["oklch(15% 0.045 215)", "oklch(27% 0.045 215)", "oklch(39% 0.045 215)", "oklch(51% 0.045 215)", "oklch(63% 0.045 215)", "oklch(75% 0.045 215)", "oklch(87% 0.045 215)", "oklch(95% 0.045 215)"] },
+      "signal-soft": { "role": "secondary", "displayName": "Signal Mist", "canonical": "#eaf1f3", "tonalRamp": ["oklch(15% 0.018 215)", "oklch(27% 0.018 215)", "oklch(39% 0.018 215)", "oklch(51% 0.018 215)", "oklch(63% 0.018 215)", "oklch(75% 0.018 215)", "oklch(87% 0.018 215)", "oklch(95% 0.018 215)"] },
+      "warning": { "role": "warning", "displayName": "Review Ochre", "canonical": "#8a641f", "tonalRamp": ["oklch(15% 0.09 80)", "oklch(27% 0.09 80)", "oklch(39% 0.09 80)", "oklch(51% 0.09 80)", "oklch(63% 0.09 80)", "oklch(75% 0.09 80)", "oklch(87% 0.09 80)", "oklch(95% 0.09 80)"] },
+      "warning-soft": { "role": "warning", "displayName": "Review Wash", "canonical": "#f8f1df", "tonalRamp": ["oklch(15% 0.03 80)", "oklch(27% 0.03 80)", "oklch(39% 0.03 80)", "oklch(51% 0.03 80)", "oklch(63% 0.03 80)", "oklch(75% 0.03 80)", "oklch(87% 0.03 80)", "oklch(95% 0.03 80)"] },
+      "danger": { "role": "danger", "displayName": "Failure Red", "canonical": "#a44d47", "tonalRamp": ["oklch(15% 0.1 25)", "oklch(27% 0.1 25)", "oklch(39% 0.1 25)", "oklch(51% 0.1 25)", "oklch(63% 0.1 25)", "oklch(75% 0.1 25)", "oklch(87% 0.1 25)", "oklch(95% 0.1 25)"] }
     },
     "typographyMeta": {
-      "page-title": { "displayName": "Page Title", "purpose": "Establishes the route as an editorial section before operational detail begins." },
-      "headline": { "displayName": "Active Headline", "purpose": "Names the person, relationship, or next human move." },
-      "title": { "displayName": "Register Title", "purpose": "Labels messages, panels, and important record groups." },
-      "body": { "displayName": "Correspondence Body", "purpose": "Carries messages, explanations, and readable operational copy." },
-      "ledger-label": { "displayName": "Ledger Label", "purpose": "Registers routes, queues, stages, and structural metadata without carrying decisions alone." }
+      "headline": { "displayName": "Application Headline", "purpose": "Names the active route or opens the Today conversation without becoming a marketing display." },
+      "title": { "displayName": "Focused Task Title", "purpose": "Names the recommended action or the current high-value decision." },
+      "body": { "displayName": "Interface Body", "purpose": "Carries primary application copy and familiar control text." },
+      "supporting": { "displayName": "Supporting Copy", "purpose": "Explains why a task matters and carries readable correspondence context." },
+      "label": { "displayName": "Compact Label", "purpose": "Labels actions, metadata, status, and grouped navigation without ornamental tracking." }
     },
     "shadows": [
-      { "name": "menu-lift", "value": "0 18px 44px #25302d24", "purpose": "Compact menus and anchored transient controls." },
-      { "name": "dialog-lift", "value": "0 24px 68px #25302d3b", "purpose": "Consequential confirmation and reconciliation dialogs." },
-      { "name": "command-lift", "value": "0 26px 72px rgba(37,48,45,.18)", "purpose": "The light command palette over its translucent mineral scrim." },
-      { "name": "scrolled-boundary", "value": "0 8px 16px -16px #20211f99", "purpose": "A local-scroll seam visible only while content passes beneath sticky context." }
+      { "name": "hairline-lift", "value": "0 1px 2px rgba(0,0,0,.07)", "purpose": "Selected segments and tiny hover acknowledgement." },
+      { "name": "focal-whisper", "value": "0 1px 2px rgba(0,0,0,.04), 0 10px 30px rgba(0,0,0,.03)", "purpose": "The single recommended task on Today." },
+      { "name": "menu-lift", "value": "0 18px 46px rgba(32,33,35,.13)", "purpose": "Anchored filter and upload surfaces." },
+      { "name": "dialog-lift", "value": "0 24px 70px rgba(0,0,0,.18)", "purpose": "Command and confirmation dialogs over a dim scrim." }
     ],
     "motion": [
-      { "name": "state-fast", "value": "140ms ease", "purpose": "Selection, disclosure, and row affordance acknowledgement." },
-      { "name": "state-standard", "value": "180ms cubic-bezier(.16, 1, .3, 1)", "purpose": "Route, color, and tonal-plane transitions." },
-      { "name": "scroll-boundary", "value": "160ms ease-out", "purpose": "Reveals sticky local-scroll boundaries without decorative choreography." },
-      { "name": "reduced-motion", "value": "0.01ms", "purpose": "Effectively removes nonessential motion while preserving state." }
+      { "name": "state-fast", "value": "150ms ease-out", "purpose": "Navigation, row, and selection feedback." },
+      { "name": "state-standard", "value": "160ms ease-out", "purpose": "Buttons, borders, and tonal-plane changes." },
+      { "name": "pressed", "value": "scale(.985)", "purpose": "Tactile acknowledgement for enabled buttons." },
+      { "name": "reduced-motion", "value": ".01ms", "purpose": "Removes nonessential motion while preserving visible state." }
     ],
     "breakpoints": [
-      { "name": "compact-desktop", "value": "1000px" },
+      { "name": "compact-sidebar", "value": "900px" },
       { "name": "mobile-shell", "value": "760px" },
       { "name": "compact-mobile", "value": "390px" }
     ]
@@ -119,102 +51,107 @@
       "name": "Primary Action",
       "kind": "button",
       "refersTo": "primary-action",
-      "description": "The current local action, expressed as a restrained charcoal control.",
-      "html": "<button class=\"ds-primary-action\">Create draft</button>",
-      "css": ".ds-primary-action{min-height:46px;padding:10px 20px;border:1px solid #34413d;border-radius:10px;background:#34413d;color:#ffffff;font:620 15px/1.2 Avenir Next,Avenir,Segoe UI,sans-serif;cursor:pointer;transition:background-color 180ms cubic-bezier(.16,1,.3,1),transform 140ms ease}.ds-primary-action:hover{background:#465751}.ds-primary-action:active{transform:translateY(1px)}.ds-primary-action:focus-visible{outline:3px solid #87a79e;outline-offset:3px}"
+      "description": "The single decisive action for the current relationship step.",
+      "html": "<button class=\"ds-primary-action\">Continue</button>",
+      "css": ".ds-primary-action{min-height:42px;padding:9px 15px;border:0;border-radius:10px;background:#202123;color:#fff;font:590 13px/1.2 ui-sans-serif,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;cursor:pointer;transition:background-color 160ms ease-out,transform 160ms ease-out}.ds-primary-action:hover{background:#333438}.ds-primary-action:active{transform:scale(.985)}.ds-primary-action:focus-visible{outline:3px solid #76a99f;outline-offset:2px}"
     },
     {
-      "name": "Editorial Action",
+      "name": "Neutral Action",
       "kind": "button",
-      "refersTo": "editorial-action",
-      "description": "The softly rounded, sentence-case action used on the active move sheet.",
-      "html": "<button class=\"ds-editorial-action\">Continue to drafts</button>",
-      "css": ".ds-editorial-action{min-height:46px;padding:10px 20px;border:1px solid #34413d;border-radius:10px;background:#34413d;color:#ffffff;font:650 13px/1.2 Avenir Next,Avenir,Segoe UI,sans-serif;cursor:pointer;transition:background-color 170ms ease,border-color 170ms ease,transform 140ms ease}.ds-editorial-action:hover{border-color:#465751;background:#465751}.ds-editorial-action:active{transform:translateY(1px)}.ds-editorial-action:focus-visible{outline:3px solid #87a79e;outline-offset:3px}"
+      "refersTo": "neutral-action",
+      "description": "A bordered utility action that stays quieter than the current primary move.",
+      "html": "<button class=\"ds-neutral-action\">New outreach</button>",
+      "css": ".ds-neutral-action{min-height:44px;padding:9px 11px;border:1px solid #dedee0;border-radius:10px;background:#fff;color:#202123;font:560 13px/1.2 ui-sans-serif,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;cursor:pointer;transition:background-color 160ms ease-out,border-color 160ms ease-out,box-shadow 160ms ease-out}.ds-neutral-action:hover{border-color:#d2d2d5;background:#fbfbfc;box-shadow:0 1px 2px #0000000f}.ds-neutral-action:active{transform:scale(.985)}.ds-neutral-action:focus-visible{outline:3px solid #76a99f;outline-offset:2px}"
     },
     {
-      "name": "Ledger Field",
+      "name": "Workspace Field",
       "kind": "input",
       "refersTo": "field",
-      "description": "A warm, readable control for compact operational input.",
-      "html": "<label class=\"ds-field-label\">Subject<input class=\"ds-field\" value=\"A quick introduction\"></label>",
-      "css": ".ds-field-label{display:grid;gap:6px;color:#69736f;font:750 11px/1.2 Avenir Next,Avenir,Segoe UI,sans-serif;letter-spacing:.07em;text-transform:uppercase}.ds-field{width:100%;min-height:44px;padding:10px 12px;border:1px solid #dfe4e1;border-radius:8px;background:#ffffff;color:#25302d;font:400 15px/1.5 Avenir Next,Avenir,Segoe UI,sans-serif;transition:border-color 140ms ease}.ds-field:hover{border-color:#b9ad9f}.ds-field:focus-visible{border-color:#738b9a;outline:3px solid #738b9a;outline-offset:3px}"
+      "description": "A compact field that reads as part of the workspace rather than a form card.",
+      "html": "<label class=\"ds-field-label\">Search people<input class=\"ds-field\" placeholder=\"Name, title, or company\"></label>",
+      "css": ".ds-field-label{display:grid;gap:6px;color:#6b6c70;font:620 12px/1.2 ui-sans-serif,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif}.ds-field{width:100%;min-height:44px;padding:10px 14px;border:1px solid #dedee0;border-radius:10px;background:#f7f7f8;color:#202123;font:400 14px/1.5 ui-sans-serif,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;transition:border-color 160ms ease-out,background-color 160ms ease-out}.ds-field:hover{background:#fff}.ds-field:focus-visible{outline:3px solid #76a99f;outline-offset:2px}"
     },
     {
-      "name": "Instrument Route",
+      "name": "Sidebar Navigation Item",
       "kind": "nav",
-      "refersTo": "instrument-route",
-      "description": "A light desktop route target with a stage index and quiet sage active edge.",
-      "html": "<a class=\"ds-route\" href=\"#\" aria-current=\"page\"><span class=\"ds-route-icon\">✦</span><span class=\"ds-route-label\">Drafts</span><span class=\"ds-route-node\">02</span></a>",
-      "css": ".ds-route{position:relative;width:92px;min-height:72px;display:grid;place-items:center;align-content:center;gap:3px;padding:8px 4px;border-radius:0;background:#e9efec;color:#25302d;text-decoration:none;font-family:Avenir Next,Avenir,Segoe UI,sans-serif;transition:background-color 180ms cubic-bezier(.16,1,.3,1),color 180ms cubic-bezier(.16,1,.3,1)}.ds-route::before{content:\"\";position:absolute;left:0;top:10px;bottom:10px;width:2px;background:#718f86}.ds-route:hover{background:#eef1ef}.ds-route:focus-visible{outline:3px solid #87a79e;outline-offset:3px}.ds-route-icon{font-size:18px}.ds-route-label{font-size:11px;font-weight:600}.ds-route-node{color:#607b73;font-size:7px;font-weight:650;letter-spacing:.1em}"
+      "refersTo": "navigation-item-active",
+      "description": "A familiar icon-led destination in the persistent neutral sidebar.",
+      "html": "<a class=\"ds-nav-item\" href=\"#\" aria-current=\"page\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 5h16v14H4zM7 9h10M7 13h7\"/></svg><span>Today</span></a>",
+      "css": ".ds-nav-item{min-height:42px;display:grid;grid-template-columns:20px minmax(0,1fr);align-items:center;gap:11px;padding:8px 10px;border-radius:8px;background:#e9e9eb;color:#202123;font:590 14px/1.2 ui-sans-serif,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;text-decoration:none;transition:background-color 150ms ease-out,color 150ms ease-out}.ds-nav-item svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}.ds-nav-item:hover{background:#ececee}.ds-nav-item:focus-visible{outline:3px solid #76a99f;outline-offset:2px}"
     },
     {
-      "name": "Scope Tabs",
+      "name": "Segmented Filter",
       "kind": "nav",
-      "refersTo": "scope-tab",
-      "description": "A contiguous register index with a muted-sage active underline.",
-      "html": "<nav class=\"ds-tabs\" aria-label=\"Recipient scope\"><a class=\"ds-tab\" href=\"#\" aria-current=\"page\">Recruiters</a><a class=\"ds-tab\" href=\"#\">Peers</a><a class=\"ds-tab\" href=\"#\">Leaders</a></nav>",
-      "css": ".ds-tabs{display:flex;border-bottom:1px solid #dfe4e1;background:#ffffff}.ds-tab{position:relative;min-height:44px;display:flex;align-items:center;padding:8px 13px;border-radius:0;color:#69736f;font:400 13px/1.2 Avenir Next,Avenir,Segoe UI,sans-serif;text-decoration:none}.ds-tab:hover{background:#eef1ef;color:#25302d}.ds-tab[aria-current=\"page\"]{color:#25302d;font-weight:700}.ds-tab[aria-current=\"page\"]::after{content:\"\";position:absolute;left:12px;right:12px;bottom:-1px;height:3px;background:#718f86}.ds-tab:focus-visible{outline:3px solid #738b9a;outline-offset:3px}"
+      "refersTo": "segmented-filter",
+      "description": "A quiet local scope control with a white selected segment.",
+      "html": "<nav class=\"ds-segments\" aria-label=\"Relationship state\"><a class=\"ds-segment\" href=\"#\" aria-current=\"page\">All</a><a class=\"ds-segment\" href=\"#\">Replied</a><a class=\"ds-segment\" href=\"#\">Bounced</a></nav>",
+      "css": ".ds-segments{width:max-content;display:flex;gap:2px;padding:2px;border-radius:10px;background:#f7f7f8}.ds-segment{min-height:38px;display:flex;align-items:center;padding:7px 11px;border-radius:8px;color:#6b6c70;font:400 13px/1.2 ui-sans-serif,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;text-decoration:none}.ds-segment:hover{background:#ececee;color:#202123}.ds-segment[aria-current=\"page\"]{background:#fff;color:#202123;font-weight:590;box-shadow:0 1px 2px #00000012}.ds-segment:focus-visible{outline:3px solid #76a99f;outline-offset:2px}"
     },
     {
-      "name": "Selected Register Row",
-      "kind": "custom",
-      "refersTo": "register-row",
-      "description": "A contiguous person record whose sage node carries selection.",
-      "html": "<button class=\"ds-register-row\" aria-selected=\"true\"><span class=\"ds-register-node\"></span><span class=\"ds-register-copy\"><strong>Alex Morgan</strong><small>Data Platform Lead · Northstar</small><em>Draft ready</em></span><span class=\"ds-register-arrow\">›</span></button>",
-      "css": ".ds-register-row{width:100%;min-height:92px;display:grid;grid-template-columns:10px minmax(0,1fr) auto;align-items:start;gap:12px;padding:15px 16px 15px 12px;border:0;border-bottom:1px solid #dfe4e1;border-radius:0;background:#ffffff;color:#25302d;text-align:left;cursor:pointer;transition:background-color 140ms ease}.ds-register-row:hover{background:#e4ddd2}.ds-register-row:focus-visible{outline:3px solid #738b9a;outline-offset:-3px}.ds-register-node{width:8px;height:8px;margin-top:7px;border-radius:50%;background:#718f86;box-shadow:0 0 0 4px #e6eeeb}.ds-register-copy{min-width:0;display:grid;gap:3px;font-family:Avenir Next,Avenir,Segoe UI,sans-serif}.ds-register-copy strong{font-size:15px;font-weight:700}.ds-register-copy small{color:#69736f;font-size:12px}.ds-register-copy em{color:#4059c7;font-size:12px;font-style:normal}.ds-register-arrow{color:#8c8595;font-size:20px}"
-    },
-    {
-      "name": "Lifecycle Status",
-      "kind": "custom",
-      "refersTo": "status-panel",
-      "description": "A compact stage spine that makes relationship continuity visible.",
-      "html": "<ol class=\"ds-lifecycle\" tabindex=\"0\"><li class=\"ds-stage ds-stage-complete\"><i class=\"ds-stage-node\"></i><span>Candidate</span></li><li class=\"ds-stage ds-stage-active\"><i class=\"ds-stage-node\"></i><span>Draft</span></li><li class=\"ds-stage ds-stage-next\"><i class=\"ds-stage-node\"></i><span>Sent</span></li></ol>",
-      "css": ".ds-lifecycle{position:relative;display:grid;gap:22px;margin:0;padding:12px 14px;background:#e9eff2;color:#25302d;list-style:none;font:750 11px/1.2 Avenir Next,Avenir,Segoe UI,sans-serif;letter-spacing:.07em;text-transform:uppercase;transition:background-color 140ms ease}.ds-lifecycle::before{content:\"\";position:absolute;left:20px;top:20px;bottom:20px;width:1px;background:#dfe4e1}.ds-lifecycle:hover{background:#edf0ff}.ds-lifecycle:focus-visible{outline:3px solid #738b9a;outline-offset:3px}.ds-stage{position:relative;display:grid;grid-template-columns:14px 1fr;align-items:center;gap:9px}.ds-stage-node{position:relative;z-index:1;width:13px;height:13px;border:3px solid #e9eff2;border-radius:50%;background:#b8b0ba;box-shadow:0 0 0 1px #a49ba9}.ds-stage-complete{color:#5e8374}.ds-stage-complete .ds-stage-node{background:#5e8374;box-shadow:0 0 0 1px #5e8374}.ds-stage-active{color:#cc4d42}.ds-stage-active .ds-stage-node{background:#718f86;box-shadow:0 0 0 4px #e6eeeb}"
-    },
-    {
-      "name": "Confirmation Overlay",
+      "name": "Recommended Task",
       "kind": "card",
-      "refersTo": "overlay",
-      "description": "A lifted paper interruption for explicit, consequential confirmation.",
-      "html": "<section class=\"ds-overlay\" role=\"dialog\" aria-labelledby=\"ds-overlay-title\"><span class=\"ds-overlay-kicker\">Final check</span><h2 class=\"ds-overlay-title\" id=\"ds-overlay-title\">Send this message?</h2><p class=\"ds-overlay-copy\">Confirm the recipient, exact message, and attachment before sending.</p><div class=\"ds-overlay-actions\"><button class=\"ds-overlay-cancel\">Cancel</button><button class=\"ds-overlay-confirm\">Send</button></div></section>",
-      "css": ".ds-overlay{max-width:472px;padding:24px;border:1px solid #dfe4e1;border-radius:14px;background:#ffffff;color:#25302d;box-shadow:0 24px 68px #25302d3b;font-family:Avenir Next,Avenir,Segoe UI,sans-serif}.ds-overlay-kicker{color:#718f86;font-size:10px;font-weight:750;letter-spacing:.1em;text-transform:uppercase}.ds-overlay-title{margin:7px 0 8px;font-size:25px;line-height:1.1}.ds-overlay-copy{margin:0 0 22px;color:#69736f;font-size:15px;line-height:1.6}.ds-overlay-actions{display:flex;justify-content:flex-end;gap:8px}.ds-overlay-cancel,.ds-overlay-confirm{min-height:44px;padding:9px 16px;border:1px solid #dfe4e1;border-radius:999px;background:#ffffff;color:#25302d;font:700 14px/1.2 Avenir Next,Avenir,Segoe UI,sans-serif;cursor:pointer}.ds-overlay-confirm{border-color:#25302d;background:#25302d;color:#ffffff}.ds-overlay-cancel:hover{background:#eef1ef}.ds-overlay-confirm:hover{background:#34413d}.ds-overlay-cancel:focus-visible,.ds-overlay-confirm:focus-visible{outline:3px solid #738b9a;outline-offset:3px}"
+      "refersTo": "focal-task",
+      "description": "The singular softly lifted task that anchors the Today conversation.",
+      "html": "<article class=\"ds-task\"><span class=\"ds-task-label\">Recommended next</span><h2>Review the next draft</h2><p>One message is ready for your final check.</p><button>Continue</button></article>",
+      "css": ".ds-task{max-width:680px;padding:24px;border:1px solid #dedee0;border-radius:16px;background:#fff;color:#202123;box-shadow:0 1px 2px #0000000a,0 10px 30px #00000008;font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif}.ds-task-label{color:#2f7568;font-size:12px;font-weight:620}.ds-task h2{margin:8px 0 0;font-size:21px;font-weight:620;line-height:1.3;letter-spacing:-.02em}.ds-task p{margin:9px 0 20px;color:#6b6c70;font-size:14px;line-height:1.6}.ds-task button{min-height:42px;padding:9px 15px;border:0;border-radius:10px;background:#202123;color:#fff;font:590 13px/1.2 inherit;cursor:pointer}.ds-task button:hover{background:#333438}.ds-task button:focus-visible{outline:3px solid #76a99f;outline-offset:2px}"
+    },
+    {
+      "name": "Selected Relationship Row",
+      "kind": "custom",
+      "description": "A queue row whose narrow evergreen rail communicates selection without a filled accent card.",
+      "html": "<button class=\"ds-relationship-row\" aria-selected=\"true\"><span><strong>Alex Morgan</strong><small>Platform Lead · Northstar</small></span><em>Draft ready</em></button>",
+      "css": ".ds-relationship-row{width:100%;min-height:82px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 18px;border:0;border-bottom:1px solid #e5e5e7;background:#fff;color:#202123;text-align:left;box-shadow:inset 3px 0 #2f7568;cursor:pointer}.ds-relationship-row>span{display:grid;gap:3px}.ds-relationship-row strong{font:620 15px/1.25 ui-sans-serif,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif}.ds-relationship-row small{color:#6b6c70;font:400 12px/1.4 ui-sans-serif,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif}.ds-relationship-row em{color:#2f7568;font:400 12px/1.2 ui-sans-serif,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;font-style:normal}.ds-relationship-row:hover{background:#efeff0}.ds-relationship-row:focus-visible{outline:3px solid #76a99f;outline-offset:-3px}"
+    },
+    {
+      "name": "Lifecycle Stepper",
+      "kind": "custom",
+      "description": "A labeled compact path that keeps candidate, draft, sent, and reply meaning visible.",
+      "html": "<ol class=\"ds-journey\" aria-label=\"Relationship lifecycle\"><li class=\"ds-complete\"><i></i><span>Candidate</span></li><li class=\"ds-active\"><i></i><span>Draft</span></li><li><i></i><span>Sent</span></li><li><i></i><span>Reply</span></li></ol>",
+      "css": ".ds-journey{display:flex;align-items:center;margin:0;padding:0;color:#999a9e;font:400 10px/1.2 ui-sans-serif,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;list-style:none}.ds-journey li{display:flex;align-items:center;gap:6px}.ds-journey li:not(:last-child)::after{content:\"\";width:24px;height:1px;margin:0 8px;background:#dedee0}.ds-journey i{width:7px;height:7px;border-radius:50%;background:#c6c7ca}.ds-journey .ds-complete{color:#2f7568}.ds-journey .ds-complete i{background:#2f7568}.ds-journey .ds-active{color:#202123;font-weight:620}.ds-journey .ds-active i{background:#2f7568;box-shadow:0 0 0 4px #e7f0ed}.ds-journey:focus-visible{outline:3px solid #76a99f;outline-offset:2px}"
+    },
+    {
+      "name": "Command Palette",
+      "kind": "custom",
+      "description": "A transient search surface for direct navigation and actions.",
+      "html": "<section class=\"ds-command\" role=\"dialog\" aria-label=\"Command palette\"><label><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m16 16 4 4\"/></svg><input placeholder=\"Search commands\"></label><a href=\"#\" aria-selected=\"true\"><span><strong>New outreach</strong><small>Find a person and start a thoughtful message</small></span></a></section>",
+      "css": ".ds-command{width:min(560px,100%);overflow:hidden;border:1px solid #dedee0;border-radius:16px;background:#fff;color:#202123;box-shadow:0 24px 70px #0000002e;font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif}.ds-command label{min-height:58px;display:grid;grid-template-columns:20px minmax(0,1fr);align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid #e5e5e7}.ds-command svg{width:18px;height:18px;fill:none;stroke:#6b6c70;stroke-width:1.7;stroke-linecap:round}.ds-command input{width:100%;height:56px;border:0;outline:0;color:#202123;font-size:16px}.ds-command a{min-height:58px;display:flex;align-items:center;padding:9px 11px;background:#f1f1f2;color:#202123;text-decoration:none;box-shadow:inset 2px 0 #2f7568}.ds-command a span{display:grid;gap:2px}.ds-command a strong{font-size:14px}.ds-command a small{color:#6b6c70;font-size:12px}.ds-command a:hover{background:#ececee}.ds-command :is(input,a):focus-visible{outline:3px solid #76a99f;outline-offset:2px}"
     }
   ],
   "narrative": {
-    "northStar": "Quiet Ledger",
-    "overview": "Quiet Ledger treats NetworkPilot as a calm correspondence workspace: a compact instrument rail frames clean paper-like surfaces, and every relationship is registered as a deliberate human move. The world is precise, spacious, and discreet—more focused working environment than software dashboard.\n\nFlat planes, hairline rules, and stage spines make continuity visible from candidate through draft, send, and reply. Muted sage marks selection, soft blue-gray carries work in motion, and restrained green closes the loop; infrastructure recedes until it needs attention.",
+    "northStar": "The Quiet Conversation",
+    "overview": "NetworkPilot feels like a private conversation with a capable networking assistant. A persistent neutral sidebar keeps the product familiar, while the main canvas gives one decision room to breathe. The interface is direct, low-noise, and premium through proportion and restraint rather than decoration.\n\nThe product retains its own identity through charcoal ink, paper-white work surfaces, mist-gray navigation, and a restrained evergreen signal. Correspondence, people, and the next useful action lead; pipeline machinery and healthy infrastructure recede. Familiar conversational-workspace structure is a usability model, never permission to copy another product's logo, assets, or brand identity.",
     "keyCharacteristics": [
-      "A 112px light instrument rail anchors desktop navigation without dominating it.",
-      "Mineral canvas and clean white paper keep long work sessions calm.",
-      "Moderately scaled titles establish place without overpowering the work.",
-      "Flat registers, active markers, and lifecycle nodes show selection and progress.",
-      "Mobile recomposes into a focused single pane with persistent top and bottom navigation."
+      "A 248px mist-gray sidebar anchors the desktop workspace; it compacts to 218px before becoming mobile chrome.",
+      "Centered reading and writing surfaces keep the active relationship decision dominant.",
+      "Moderate type, short labels, line icons, and ordinary controls make the interface feel immediately legible.",
+      "White and near-white planes carry nearly the entire interface; evergreen appears only for selection, progress, focus, and healthy status.",
+      "Mobile uses a 56px top bar and a 64px labeled bottom navigation instead of shrinking the desktop sidebar."
     ],
     "rules": [
-      { "name": "The Three Signals Rule", "body": "Sage identifies the active human move, blue-gray means work is in progress, and green means the relationship step is complete; do not interchange them.", "section": "colors" },
-      { "name": "The Scarce Accent Rule", "body": "Sage should occupy only the active marker, selected node, or decisive state on a screen. Its rarity creates authority.", "section": "colors" },
-      { "name": "The Quiet Scale Rule", "body": "Desktop page titles remain clearly larger than application chrome but never dominate the task beneath them.", "section": "typography" },
-      { "name": "The Label Restraint Rule", "body": "Uppercase microtype labels structure the ledger but never carry instructions, warnings, or the primary action alone.", "section": "typography" },
-      { "name": "The Contiguous Plane Rule", "body": "Desktop structure is created by adjacent planes, one-pixel registration rules, and canvas gutters—not floating rounded cards.", "section": "layout" },
-      { "name": "The Local Scroll Rule", "body": "Each queue, editor, dialog, or detail plane owns its scroll; sticky context may gain a quiet boundary only after content moves beneath it.", "section": "layout" },
-      { "name": "The Flat Ledger Rule", "body": "Never shadow a permanent register, editor, inspector, or page header on desktop.", "section": "elevation" },
-      { "name": "The Earned Elevation Rule", "body": "Elevation signals temporary spatial interruption, not visual importance.", "section": "elevation" },
-      { "name": "The Square Structure Rule", "body": "Geometry that defines page architecture stays flat and square, even when its children use softer controls.", "section": "shapes" },
-      { "name": "The Purposeful Pill Rule", "body": "Use full pills for actionable controls and compact status capsules, never as a default container style.", "section": "shapes" }
+      { "name": "The One Accent Rule", "body": "Evergreen carries selection, progress, focus, and healthy state; it is not a decorative fill and should remain visually scarce.", "section": "colors" },
+      { "name": "The Semantic Exception Rule", "body": "Blue, ochre, and red appear only when state meaning requires them. They do not compete with evergreen as brand colors.", "section": "colors" },
+      { "name": "The Moderate Scale Rule", "body": "Application headings establish place without behaving like marketing headlines; the normal desktop ceiling is 26px.", "section": "typography" },
+      { "name": "The Sentence-Case Rule", "body": "Navigation, actions, and structural labels read like ordinary interface language. Do not introduce tracked uppercase kickers as visual decoration.", "section": "typography" },
+      { "name": "The One Work Surface Rule", "body": "Every route presents one dominant decision, editor, list-detail pair, or briefing—not a grid of equal-weight widgets.", "section": "layout" },
+      { "name": "The Responsive Recomposition Rule", "body": "Mobile preserves labels and hierarchy by changing composition; it is never a scaled-down desktop layout.", "section": "layout" },
+      { "name": "The Flat Workspace Rule", "body": "Permanent queues, inspectors, headers, and editors stay unshadowed; use plane contrast, hairlines, and selection rails instead.", "section": "elevation" },
+      { "name": "The Temporary Lift Rule", "body": "Strong elevation is reserved for a transient layer that interrupts the current task.", "section": "elevation" },
+      { "name": "The Quiet Corner Rule", "body": "Corners soften the workspace without turning every region into a card: 8–10px for controls, 14px for panels, and 16px only for a focal surface.", "section": "shapes" },
+      { "name": "The Functional Circle Rule", "body": "Circular geometry communicates identity or state, never ornament.", "section": "shapes" }
     ],
     "dos": [
-      "Do use the 112px light rail and restrained 44–56px page titles to keep desktop routes clear but unobtrusive.",
-      "Do build list-detail workflows from contiguous ledger planes, registration rules, and deliberate canvas gutters.",
-      "Do reserve muted sage for the active human move, blue-gray for in-progress work, and green for completion.",
-      "Do keep touch targets at least 44px and recompose the shell at 760px into a focused mobile pane.",
-      "Do respect reduced motion and keep state legible when transitions are removed."
+      "Do use the persistent neutral sidebar, centered work, and ordinary icon-led controls to make navigation immediately familiar.",
+      "Do keep one dominant task or relationship decision in view and let healthy infrastructure recede.",
+      "Do reserve evergreen for selection, progress, focus, and healthy status.",
+      "Do use 8–16px corners intentionally and keep permanent work surfaces nearly flat.",
+      "Do preserve visible labels, 44px touch targets, keyboard focus, and reduced-motion behavior on compact screens."
     ],
     "donts": [
-      "Don't restore the rejected 224px sidebar, generic card dashboard, or saturated multi-accent treatment.",
-      "Don't wrap every section, statistic, or sentence in a rounded card.",
-      "Don't use pills for structural planes, navigation shells, or every available control.",
-      "Don't use shadows on permanent desktop registers, editors, inspectors, or headers.",
-      "Don't add gradients, glass effects, neon accents, decorative charts, or animation-dependent state."
+      "Don't copy another company's logo, assets, brand marks, or proprietary visual identity; borrow only the familiar conversational-workspace topology.",
+      "Don't restore oversized editorial headings, stage rails, command-center decoration, or a generic card dashboard.",
+      "Don't flood the canvas with evergreen, semantic colors, gradients, glass, or ornamental effects.",
+      "Don't turn every section into a floating rounded card or give permanent panels dialog-level shadows.",
+      "Don't hide lifecycle meaning, primary actions, or navigation labels to make a compact viewport fit."
     ]
   }
 }

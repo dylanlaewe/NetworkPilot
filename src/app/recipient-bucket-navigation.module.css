@@ -22,3 +22,6 @@
 
 /* Quiet Ledger refinement */
 .navigation{color:var(--ink,#25302d)}.desktop{border-bottom-color:var(--line,#dfe4e1)}.desktop a{color:var(--muted,#69736f)}.desktop a:hover{background:#f0f3f1;color:var(--ink,#25302d)}.desktop a[aria-current="page"]{color:var(--ink,#25302d);font-weight:620}.desktop a[aria-current="page"]::after{height:2px;background:#78958d}.earlyCareer{color:var(--muted,#69736f)}.navigation :is(a,select,input):focus-visible{outline-color:#87a79e}.mobile select{border-color:var(--line,#dfe4e1);background:#fff;color:var(--ink,#25302d)}
+
+/* Quiet segmented navigation. */
+.desktop { gap:2px; padding:2px; border:0; border-radius:10px; background:#f7f7f8; }.desktop a { min-height:38px; padding:7px 11px; border-radius:8px; color:#6b6c70; }.desktop a:hover { background:#eeeef0; color:#202123; }.desktop a[aria-current="page"] { background:#fff; color:#202123; font-weight:590; box-shadow:0 1px 2px #00000012; }.desktop a[aria-current="page"]::after { display:none; }

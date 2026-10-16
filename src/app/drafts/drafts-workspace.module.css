@@ -91,3 +91,22 @@
 .queue{background:#f1f3f1}.planeLabel,.queue>section>h2{background:#ebeeec;color:var(--muted);font-weight:650;letter-spacing:.05em}.queue>section>button{border-bottom-color:var(--line)}.queue>section>button::before{background:#b3bdb9;box-shadow:0 0 0 4px #f1f3f1}.queue>section>button:hover{background:#ecefec}.queue>section>button[aria-selected="true"]::before{background:#78958d;box-shadow:0 0 0 4px #e6eeeb}.queue button strong,.messageHeader strong,.subject input{font-weight:610}.queue button i,.mobileEvidence>summary{color:#607b73}
 .dock{background:#f7f9f7}.secondaryActions button,.secondaryActions summary{border-radius:8px}.backdrop{background:rgba(37,48,45,.34);backdrop-filter:none}.sendDialog,.reconcileDialog{box-shadow:0 24px 68px rgba(37,48,45,.18)}
 @media(min-width:761px){.contextBar{min-height:112px;border-bottom-color:var(--line)}.contextBar h1{font-size:clamp(44px,4vw,56px);line-height:1}.message{border-left-color:var(--canvas)}.dock{border-left-color:var(--canvas)}}
+
+/* Conversation workspace: draft queue beside a calm writing thread. */
+.shell { --ink:#202123;--muted:#6b6c70;--canvas:#fff;--paper:#fff;--soft:#f1f1f2;--accent:#2f7568;--accent-soft:#e7f0ed;--signal:#527c88;--signal-soft:#eaf1f3;--line:#e5e5e7; background:#fff; font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+.contextBar h1 { font-size:26px; font-weight:620; letter-spacing:-.025em; }
+.creationRegion { border-color:#e2e2e4; border-radius:12px; }.creationRegion[open]>summary { background:#f7f7f8; }
+.creationSubmit button,.primary { border-color:#202123; border-radius:10px; background:#202123; }
+.queue { border-color:#e2e2e4; background:#f7f7f8; }.planeLabel,.queue>section>h2 { background:#f1f1f2; color:#77787c; letter-spacing:0; text-transform:none; }
+.queue>section>button { border-bottom-color:#e5e5e7; }.queue>section>button::before { display:none; }.queue>section>button:hover { background:#efeff0; }.queue>section>button[aria-selected="true"] { background:#fff; box-shadow:inset 3px 0 var(--accent); }
+.message { border-color:#e2e2e4; background:#fff; }.editor { max-width:760px; }.messageHeader strong,.subject input { font-weight:620; }
+.dock { border-color:#e2e2e4; background:#f7f7f8; }.secondaryActions button,.secondaryActions summary { border-radius:8px; }
+@media(min-width:761px) {
+  .workspace { margin-left:248px; grid-template-columns:330px minmax(0,1fr); padding:24px 30px 0; }
+  .contextBar { min-height:68px; padding:8px 2px 16px; border-bottom:0; }.contextBar h1 { font-size:26px; }
+  .creationRegion { margin:0 0 12px; border-width:1px; border-radius:12px; }
+  .queue { border:1px solid var(--line); border-right:0; border-radius:14px 0 0 14px; }
+  .message { border:1px solid var(--line); border-bottom:0; border-left:1px solid var(--line); border-radius:0 14px 0 0; }
+  .dock { border:1px solid var(--line); border-top:0; border-left:1px solid var(--line); border-radius:0 0 14px 0; }
+}
+@media(min-width:761px) and (max-width:900px){.workspace{margin-left:218px;grid-template-columns:280px minmax(0,1fr);padding-inline:20px}}

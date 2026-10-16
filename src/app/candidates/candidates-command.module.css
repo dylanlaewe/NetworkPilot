@@ -195,3 +195,30 @@
   .work::before { padding-inline: 12px; background: #eef1ef; color: #87918d; font-weight: 650; letter-spacing: .1em; }
   .inspector { border-left-color: var(--canvas); }
 }
+
+/* Conversation workspace: quiet application chrome and one focused decision. */
+.candidates { background:#fff; }
+.header h1 { font-size:26px; font-weight:620; letter-spacing:-.025em; }
+.findPeopleHeader,.findPeopleLink,.reviewCandidates,.primaryAction,.createDraftForm button { border-color:#202123; border-radius:10px; background:#202123; }
+.tools>button,.search input,.filter select { border-color:#dedee0; border-radius:10px; }
+.search input { padding-left:14px; background:#f7f7f8; }
+.work { border-color:#e2e2e4; border-radius:14px; background:#fff; box-shadow:none; }
+.list { background:#f7f7f8; }
+.columns { background:#f1f1f2; color:#77787c; letter-spacing:0; text-transform:none; }
+.row { border-bottom-color:#e5e5e7; }.row::before { display:none; }
+.row:hover { background:#efeff0; }.row[aria-selected="true"] { background:#fff; box-shadow:inset 3px 0 var(--accent); }
+.identity strong,.inspector h2 { font-weight:620; }.candidateLead>small { color:var(--accent); letter-spacing:0; text-transform:none; }
+.inspector { background:#fff; }.candidateLead { background:#fff; }
+@media(min-width:761px) {
+  .candidates { padding:24px 30px 0; }
+  .bucketNavigation,.header,.controlBar,.work,.result,.empty { max-width:1240px; }
+  .header { min-height:68px; padding:8px 4px 16px; border:0; background:#fff; }
+  .header h1 { font-size:26px; }.header .findPeopleHeader { border-color:#dedee0; background:#fff; color:#202123; }
+  .bucketNavigation { padding:0; }
+  .controlBar { padding:12px 0; border-bottom:0; }
+  .work { height:calc(100dvh - 222px); min-height:540px; grid-template-columns:minmax(360px,.82fr) minmax(430px,1.18fr); border-width:1px; }
+  .work::before { display:none; content:none; }
+  .list { grid-column:1; }.inspector { grid-column:2; border-left:1px solid var(--line); }
+  .columns { min-height:42px; padding-inline:18px; }.row { min-height:82px; padding:13px 18px; }
+  .candidateLead { top:-34px; }
+}

@@ -13,12 +13,6 @@ const primaryDestinations = [
   { id: "candidates", label: "Candidates" },
   { id: "sent", label: "Sent" },
 ] as const;
-const routeSteps: Record<(typeof primaryDestinations)[number]["id"], string> = {
-  today: "NOW",
-  drafts: "WRITE",
-  candidates: "FIND",
-  sent: "TRACK",
-};
 const secondaryDestinations = [
   { id: "resumes", label: "Resumes" },
   { id: "system", label: "Settings" },
@@ -31,17 +25,23 @@ export function NetworkIcon({ name }: { name: NetworkDestination }) {
 export function NetworkNavigation({ current, status }: { current: NetworkDestination; status: string }) {
   return <>
     <aside className={styles.sidebar} aria-label="NetworkPilot navigation">
-      <Link className={styles.brand} href="/today"><span className={styles.brandMark} aria-hidden="true"><i /><i /></span><strong>NetworkPilot</strong></Link>
+      <div className={styles.sidebarHeader}>
+        <Link className={styles.brand} href="/today"><span className={styles.brandMark} aria-hidden="true">N</span><strong>NetworkPilot</strong></Link>
+        <span className={styles.personalBadge}>Personal</span>
+      </div>
+      <Link className={styles.newOutreach} href="/candidates"><Icon name="candidates" /><span>New outreach</span><kbd>⌘ N</kbd></Link>
+      <p className={styles.navLabel}>Workspace</p>
       <nav className={styles.primaryNav} aria-label="Primary navigation">
-        {primaryDestinations.map(({ id, label }) => <Link key={id} href={`/${id}`} aria-current={current === id ? "page" : undefined}><span className={styles.routeNode} aria-hidden="true">{routeSteps[id]}</span><NetworkIcon name={id} /><span>{label}</span></Link>)}
+        {primaryDestinations.map(({ id, label }) => <Link key={id} href={`/${id}`} aria-current={current === id ? "page" : undefined}><NetworkIcon name={id} /><span>{label}</span></Link>)}
       </nav>
+      <p className={`${styles.navLabel} ${styles.libraryLabel}`}>Library</p>
       <nav className={styles.secondaryNav} aria-label="Supporting navigation">
         {secondaryDestinations.map(({ id, label }) => <Link key={id} href={id === "system" ? "/" : `/${id}`} aria-current={current === id ? "page" : undefined}><NetworkIcon name={id} /><span>{label}</span></Link>)}
       </nav>
-      <div className={styles.profile} title={status}><span className={styles.profileMark} aria-hidden="true">D</span><span><strong>Dylan</strong><small>{status}</small></span></div>
+      <div className={styles.profile} title={status}><span className={styles.profileMark} aria-hidden="true">D</span><span><strong>Dylan</strong><small>{status}</small></span><Icon className={styles.profileChevron} name="chevron" /></div>
     </aside>
     <header className={styles.mobileHeader}>
-      <Link className={styles.brand} href="/today"><span className={styles.brandMark} aria-hidden="true"><i /><i /></span><strong>NetworkPilot</strong></Link>
+      <Link className={styles.brand} href="/today"><span className={styles.brandMark} aria-hidden="true">N</span><strong>NetworkPilot</strong></Link>
     </header>
     <nav className={styles.mobileNav} aria-label="Primary navigation">
       {primaryDestinations.map(({ id, label }) => <Link key={id} href={`/${id}`} aria-current={current === id ? "page" : undefined}><NetworkIcon name={id} /><span>{label}</span></Link>)}
