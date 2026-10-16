@@ -1,91 +1,91 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-10-16T22:58:05Z",
-  "title": "Design System: NetworkPilot Signal Ledger",
+  "title": "Design System: NetworkPilot Quiet Ledger",
   "extensions": {
     "colorMeta": {
       "ink": {
         "role": "neutral",
-        "displayName": "Ledger Ink",
-        "canonical": "#17152b",
-        "tonalRamp": ["oklch(15% 0.04 295)", "oklch(27% 0.04 295)", "oklch(39% 0.04 295)", "oklch(51% 0.04 295)", "oklch(63% 0.04 295)", "oklch(75% 0.04 295)", "oklch(87% 0.04 295)", "oklch(95% 0.04 295)"]
+        "displayName": "Charcoal Ink",
+        "canonical": "#25302d",
+        "tonalRamp": ["oklch(15% 0.025 165)", "oklch(27% 0.025 165)", "oklch(39% 0.025 165)", "oklch(51% 0.025 165)", "oklch(63% 0.025 165)", "oklch(75% 0.025 165)", "oklch(87% 0.025 165)", "oklch(95% 0.025 165)"]
       },
       "muted-ink": {
         "role": "neutral",
         "displayName": "Muted Ink",
-        "canonical": "#6f6a77",
-        "tonalRamp": ["oklch(15% 0.03 300)", "oklch(27% 0.03 300)", "oklch(39% 0.03 300)", "oklch(51% 0.03 300)", "oklch(63% 0.03 300)", "oklch(75% 0.03 300)", "oklch(87% 0.03 300)", "oklch(95% 0.03 300)"]
+        "canonical": "#69736f",
+        "tonalRamp": ["oklch(15% 0.018 165)", "oklch(27% 0.018 165)", "oklch(39% 0.018 165)", "oklch(51% 0.018 165)", "oklch(63% 0.018 165)", "oklch(75% 0.018 165)", "oklch(87% 0.018 165)", "oklch(95% 0.018 165)"]
       },
       "canvas": {
         "role": "neutral",
-        "displayName": "Warm Canvas",
-        "canonical": "#f1ece3",
-        "tonalRamp": ["oklch(15% 0.03 80)", "oklch(27% 0.03 80)", "oklch(39% 0.03 80)", "oklch(51% 0.03 80)", "oklch(63% 0.03 80)", "oklch(75% 0.03 80)", "oklch(87% 0.03 80)", "oklch(95% 0.03 80)"]
+        "displayName": "Mineral Canvas",
+        "canonical": "#f6f7f5",
+        "tonalRamp": ["oklch(15% 0.01 160)", "oklch(27% 0.01 160)", "oklch(39% 0.01 160)", "oklch(51% 0.01 160)", "oklch(63% 0.01 160)", "oklch(75% 0.01 160)", "oklch(87% 0.01 160)", "oklch(95% 0.01 160)"]
       },
       "paper": {
         "role": "neutral",
-        "displayName": "Ivory Paper",
-        "canonical": "#fffdf8",
+        "displayName": "Clean Paper",
+        "canonical": "#ffffff",
         "tonalRamp": ["oklch(15% 0.02 85)", "oklch(27% 0.02 85)", "oklch(39% 0.02 85)", "oklch(51% 0.02 85)", "oklch(63% 0.02 85)", "oklch(75% 0.02 85)", "oklch(87% 0.02 85)", "oklch(95% 0.02 85)"]
       },
       "ledger-plane": {
         "role": "neutral",
         "displayName": "Ledger Plane",
-        "canonical": "#e9e2d8",
+        "canonical": "#eef1ef",
         "tonalRamp": ["oklch(15% 0.025 80)", "oklch(27% 0.025 80)", "oklch(39% 0.025 80)", "oklch(51% 0.025 80)", "oklch(63% 0.025 80)", "oklch(75% 0.025 80)", "oklch(87% 0.025 80)", "oklch(95% 0.025 80)"]
       },
       "registration-line": {
         "role": "neutral",
         "displayName": "Registration Line",
-        "canonical": "#d8cfc2",
+        "canonical": "#dfe4e1",
         "tonalRamp": ["oklch(15% 0.025 75)", "oklch(27% 0.025 75)", "oklch(39% 0.025 75)", "oklch(51% 0.025 75)", "oklch(63% 0.025 75)", "oklch(75% 0.025 75)", "oklch(87% 0.025 75)", "oklch(95% 0.025 75)"]
       },
-      "coral": {
+      "sage": {
         "role": "primary",
-        "displayName": "Active Coral",
-        "canonical": "#e65e50",
-        "tonalRamp": ["oklch(15% 0.17 25)", "oklch(27% 0.17 25)", "oklch(39% 0.17 25)", "oklch(51% 0.17 25)", "oklch(63% 0.17 25)", "oklch(75% 0.17 25)", "oklch(87% 0.17 25)", "oklch(95% 0.17 25)"]
+        "displayName": "Muted Sage",
+        "canonical": "#718f86",
+        "tonalRamp": ["oklch(15% 0.05 165)", "oklch(27% 0.05 165)", "oklch(39% 0.05 165)", "oklch(51% 0.05 165)", "oklch(63% 0.05 165)", "oklch(75% 0.05 165)", "oklch(87% 0.05 165)", "oklch(95% 0.05 165)"]
       },
-      "coral-soft": {
+      "sage-soft": {
         "role": "primary",
-        "displayName": "Coral Halo",
-        "canonical": "#f8ddd6",
-        "tonalRamp": ["oklch(15% 0.055 25)", "oklch(27% 0.055 25)", "oklch(39% 0.055 25)", "oklch(51% 0.055 25)", "oklch(63% 0.055 25)", "oklch(75% 0.055 25)", "oklch(87% 0.055 25)", "oklch(95% 0.055 25)"]
+        "displayName": "Sage Wash",
+        "canonical": "#e6eeeb",
+        "tonalRamp": ["oklch(15% 0.02 165)", "oklch(27% 0.02 165)", "oklch(39% 0.02 165)", "oklch(51% 0.02 165)", "oklch(63% 0.02 165)", "oklch(75% 0.02 165)", "oklch(87% 0.02 165)", "oklch(95% 0.02 165)"]
       },
       "signal-blue": {
         "role": "secondary",
-        "displayName": "In-Progress Blue",
-        "canonical": "#617cf3",
+        "displayName": "In-Progress Blue-Gray",
+        "canonical": "#738b9a",
         "tonalRamp": ["oklch(15% 0.16 270)", "oklch(27% 0.16 270)", "oklch(39% 0.16 270)", "oklch(51% 0.16 270)", "oklch(63% 0.16 270)", "oklch(75% 0.16 270)", "oklch(87% 0.16 270)", "oklch(95% 0.16 270)"]
       },
       "signal-blue-soft": {
         "role": "secondary",
         "displayName": "Blue Wash",
-        "canonical": "#e5e9ff",
+        "canonical": "#e9eff2",
         "tonalRamp": ["oklch(15% 0.04 270)", "oklch(27% 0.04 270)", "oklch(39% 0.04 270)", "oklch(51% 0.04 270)", "oklch(63% 0.04 270)", "oklch(75% 0.04 270)", "oklch(87% 0.04 270)", "oklch(95% 0.04 270)"]
       },
       "completion-green": {
         "role": "tertiary",
         "displayName": "Completion Green",
-        "canonical": "#34785f",
+        "canonical": "#5e8374",
         "tonalRamp": ["oklch(15% 0.08 160)", "oklch(27% 0.08 160)", "oklch(39% 0.08 160)", "oklch(51% 0.08 160)", "oklch(63% 0.08 160)", "oklch(75% 0.08 160)", "oklch(87% 0.08 160)", "oklch(95% 0.08 160)"]
       },
       "review-amber": {
         "role": "warning",
         "displayName": "Review Amber",
-        "canonical": "#94611e",
+        "canonical": "#8a6d43",
         "tonalRamp": ["oklch(15% 0.11 70)", "oklch(27% 0.11 70)", "oklch(39% 0.11 70)", "oklch(51% 0.11 70)", "oklch(63% 0.11 70)", "oklch(75% 0.11 70)", "oklch(87% 0.11 70)", "oklch(95% 0.11 70)"]
       },
       "review-amber-soft": {
         "role": "warning",
         "displayName": "Amber Wash",
-        "canonical": "#f6ead2",
+        "canonical": "#f5f0e7",
         "tonalRamp": ["oklch(15% 0.045 80)", "oklch(27% 0.045 80)", "oklch(39% 0.045 80)", "oklch(51% 0.045 80)", "oklch(63% 0.045 80)", "oklch(75% 0.045 80)", "oklch(87% 0.045 80)", "oklch(95% 0.045 80)"]
       },
       "danger-red": {
         "role": "danger",
         "displayName": "Failure Red",
-        "canonical": "#a6433a",
+        "canonical": "#9a5954",
         "tonalRamp": ["oklch(15% 0.13 25)", "oklch(27% 0.13 25)", "oklch(39% 0.13 25)", "oklch(51% 0.13 25)", "oklch(63% 0.13 25)", "oklch(75% 0.13 25)", "oklch(87% 0.13 25)", "oklch(95% 0.13 25)"]
       }
     },
@@ -97,9 +97,9 @@
       "ledger-label": { "displayName": "Ledger Label", "purpose": "Registers routes, queues, stages, and structural metadata without carrying decisions alone." }
     },
     "shadows": [
-      { "name": "menu-lift", "value": "0 18px 44px #17152b24", "purpose": "Compact menus and anchored transient controls." },
-      { "name": "dialog-lift", "value": "0 24px 68px #17152b3b", "purpose": "Consequential confirmation and reconciliation dialogs." },
-      { "name": "command-lift", "value": "0 30px 80px #08071073", "purpose": "The dark command palette over its blurred ink scrim." },
+      { "name": "menu-lift", "value": "0 18px 44px #25302d24", "purpose": "Compact menus and anchored transient controls." },
+      { "name": "dialog-lift", "value": "0 24px 68px #25302d3b", "purpose": "Consequential confirmation and reconciliation dialogs." },
+      { "name": "command-lift", "value": "0 26px 72px rgba(37,48,45,.18)", "purpose": "The light command palette over its translucent mineral scrim." },
       { "name": "scrolled-boundary", "value": "0 8px 16px -16px #20211f99", "purpose": "A local-scroll seam visible only while content passes beneath sticky context." }
     ],
     "motion": [
@@ -119,17 +119,17 @@
       "name": "Primary Action",
       "kind": "button",
       "refersTo": "primary-action",
-      "description": "The current local action, expressed as a dense ink pill.",
+      "description": "The current local action, expressed as a restrained charcoal control.",
       "html": "<button class=\"ds-primary-action\">Create draft</button>",
-      "css": ".ds-primary-action{min-height:50px;padding:12px 24px;border:1px solid #17152b;border-radius:999px;background:#17152b;color:#fffdf8;font:700 15px/1.2 Avenir Next,Avenir,Segoe UI,sans-serif;cursor:pointer;transition:background-color 180ms cubic-bezier(.16,1,.3,1),transform 140ms ease}.ds-primary-action:hover{background:#2a2741}.ds-primary-action:active{transform:translateY(1px)}.ds-primary-action:focus-visible{outline:3px solid #617cf3;outline-offset:3px}"
+      "css": ".ds-primary-action{min-height:46px;padding:10px 20px;border:1px solid #34413d;border-radius:10px;background:#34413d;color:#ffffff;font:620 15px/1.2 Avenir Next,Avenir,Segoe UI,sans-serif;cursor:pointer;transition:background-color 180ms cubic-bezier(.16,1,.3,1),transform 140ms ease}.ds-primary-action:hover{background:#465751}.ds-primary-action:active{transform:translateY(1px)}.ds-primary-action:focus-visible{outline:3px solid #87a79e;outline-offset:3px}"
     },
     {
       "name": "Editorial Action",
       "kind": "button",
       "refersTo": "editorial-action",
-      "description": "The square, uppercase action used on a dominant editorial move sheet.",
+      "description": "The softly rounded, sentence-case action used on the active move sheet.",
       "html": "<button class=\"ds-editorial-action\">Continue to drafts</button>",
-      "css": ".ds-editorial-action{min-height:50px;padding:12px 24px;border:1px solid #17152b;border-radius:0;background:#17152b;color:#fffdf8;font:750 13px/1.2 Avenir Next,Avenir,Segoe UI,sans-serif;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;transition:background-color 170ms ease,border-color 170ms ease,transform 140ms ease}.ds-editorial-action:hover{border-color:#e65e50;background:#e65e50}.ds-editorial-action:active{transform:translateY(1px)}.ds-editorial-action:focus-visible{outline:3px solid #617cf3;outline-offset:3px}"
+      "css": ".ds-editorial-action{min-height:46px;padding:10px 20px;border:1px solid #34413d;border-radius:10px;background:#34413d;color:#ffffff;font:650 13px/1.2 Avenir Next,Avenir,Segoe UI,sans-serif;cursor:pointer;transition:background-color 170ms ease,border-color 170ms ease,transform 140ms ease}.ds-editorial-action:hover{border-color:#465751;background:#465751}.ds-editorial-action:active{transform:translateY(1px)}.ds-editorial-action:focus-visible{outline:3px solid #87a79e;outline-offset:3px}"
     },
     {
       "name": "Ledger Field",
@@ -137,31 +137,31 @@
       "refersTo": "field",
       "description": "A warm, readable control for compact operational input.",
       "html": "<label class=\"ds-field-label\">Subject<input class=\"ds-field\" value=\"A quick introduction\"></label>",
-      "css": ".ds-field-label{display:grid;gap:6px;color:#6f6a77;font:750 11px/1.2 Avenir Next,Avenir,Segoe UI,sans-serif;letter-spacing:.07em;text-transform:uppercase}.ds-field{width:100%;min-height:44px;padding:10px 12px;border:1px solid #d8cfc2;border-radius:8px;background:#fffdf8;color:#17152b;font:400 15px/1.5 Avenir Next,Avenir,Segoe UI,sans-serif;transition:border-color 140ms ease}.ds-field:hover{border-color:#b9ad9f}.ds-field:focus-visible{border-color:#617cf3;outline:3px solid #617cf3;outline-offset:3px}"
+      "css": ".ds-field-label{display:grid;gap:6px;color:#69736f;font:750 11px/1.2 Avenir Next,Avenir,Segoe UI,sans-serif;letter-spacing:.07em;text-transform:uppercase}.ds-field{width:100%;min-height:44px;padding:10px 12px;border:1px solid #dfe4e1;border-radius:8px;background:#ffffff;color:#25302d;font:400 15px/1.5 Avenir Next,Avenir,Segoe UI,sans-serif;transition:border-color 140ms ease}.ds-field:hover{border-color:#b9ad9f}.ds-field:focus-visible{border-color:#738b9a;outline:3px solid #738b9a;outline-offset:3px}"
     },
     {
       "name": "Instrument Route",
       "kind": "nav",
       "refersTo": "instrument-route",
-      "description": "A desktop route target with a stage index and coral active edge.",
+      "description": "A light desktop route target with a stage index and quiet sage active edge.",
       "html": "<a class=\"ds-route\" href=\"#\" aria-current=\"page\"><span class=\"ds-route-icon\">✦</span><span class=\"ds-route-label\">Drafts</span><span class=\"ds-route-node\">02</span></a>",
-      "css": ".ds-route{position:relative;width:92px;min-height:72px;display:grid;place-items:center;align-content:center;gap:3px;padding:8px 4px;border-radius:0;background:#2a2741;color:#fffdf8;text-decoration:none;font-family:Avenir Next,Avenir,Segoe UI,sans-serif;transition:background-color 180ms cubic-bezier(.16,1,.3,1),color 180ms cubic-bezier(.16,1,.3,1)}.ds-route::before{content:\"\";position:absolute;left:0;top:10px;bottom:10px;width:4px;background:#e65e50}.ds-route:hover{background:#302c49}.ds-route:focus-visible{outline:3px solid #617cf3;outline-offset:3px}.ds-route-icon{font-size:18px}.ds-route-label{font-size:11px;font-weight:600}.ds-route-node{color:#f08a7e;font-size:7px;font-weight:780;letter-spacing:.12em}"
+      "css": ".ds-route{position:relative;width:92px;min-height:72px;display:grid;place-items:center;align-content:center;gap:3px;padding:8px 4px;border-radius:0;background:#e9efec;color:#25302d;text-decoration:none;font-family:Avenir Next,Avenir,Segoe UI,sans-serif;transition:background-color 180ms cubic-bezier(.16,1,.3,1),color 180ms cubic-bezier(.16,1,.3,1)}.ds-route::before{content:\"\";position:absolute;left:0;top:10px;bottom:10px;width:2px;background:#718f86}.ds-route:hover{background:#eef1ef}.ds-route:focus-visible{outline:3px solid #87a79e;outline-offset:3px}.ds-route-icon{font-size:18px}.ds-route-label{font-size:11px;font-weight:600}.ds-route-node{color:#607b73;font-size:7px;font-weight:650;letter-spacing:.1em}"
     },
     {
       "name": "Scope Tabs",
       "kind": "nav",
       "refersTo": "scope-tab",
-      "description": "A contiguous register index with a coral active underline.",
+      "description": "A contiguous register index with a muted-sage active underline.",
       "html": "<nav class=\"ds-tabs\" aria-label=\"Recipient scope\"><a class=\"ds-tab\" href=\"#\" aria-current=\"page\">Recruiters</a><a class=\"ds-tab\" href=\"#\">Peers</a><a class=\"ds-tab\" href=\"#\">Leaders</a></nav>",
-      "css": ".ds-tabs{display:flex;border-bottom:1px solid #d8cfc2;background:#fffdf8}.ds-tab{position:relative;min-height:44px;display:flex;align-items:center;padding:8px 13px;border-radius:0;color:#6f6a77;font:400 13px/1.2 Avenir Next,Avenir,Segoe UI,sans-serif;text-decoration:none}.ds-tab:hover{background:#e9e2d8;color:#17152b}.ds-tab[aria-current=\"page\"]{color:#17152b;font-weight:700}.ds-tab[aria-current=\"page\"]::after{content:\"\";position:absolute;left:12px;right:12px;bottom:-1px;height:3px;background:#e65e50}.ds-tab:focus-visible{outline:3px solid #617cf3;outline-offset:3px}"
+      "css": ".ds-tabs{display:flex;border-bottom:1px solid #dfe4e1;background:#ffffff}.ds-tab{position:relative;min-height:44px;display:flex;align-items:center;padding:8px 13px;border-radius:0;color:#69736f;font:400 13px/1.2 Avenir Next,Avenir,Segoe UI,sans-serif;text-decoration:none}.ds-tab:hover{background:#eef1ef;color:#25302d}.ds-tab[aria-current=\"page\"]{color:#25302d;font-weight:700}.ds-tab[aria-current=\"page\"]::after{content:\"\";position:absolute;left:12px;right:12px;bottom:-1px;height:3px;background:#718f86}.ds-tab:focus-visible{outline:3px solid #738b9a;outline-offset:3px}"
     },
     {
       "name": "Selected Register Row",
       "kind": "custom",
       "refersTo": "register-row",
-      "description": "A contiguous person record whose coral node carries selection.",
+      "description": "A contiguous person record whose sage node carries selection.",
       "html": "<button class=\"ds-register-row\" aria-selected=\"true\"><span class=\"ds-register-node\"></span><span class=\"ds-register-copy\"><strong>Alex Morgan</strong><small>Data Platform Lead · Northstar</small><em>Draft ready</em></span><span class=\"ds-register-arrow\">›</span></button>",
-      "css": ".ds-register-row{width:100%;min-height:92px;display:grid;grid-template-columns:10px minmax(0,1fr) auto;align-items:start;gap:12px;padding:15px 16px 15px 12px;border:0;border-bottom:1px solid #d8cfc2;border-radius:0;background:#fffdf8;color:#17152b;text-align:left;cursor:pointer;transition:background-color 140ms ease}.ds-register-row:hover{background:#e4ddd2}.ds-register-row:focus-visible{outline:3px solid #617cf3;outline-offset:-3px}.ds-register-node{width:8px;height:8px;margin-top:7px;border-radius:50%;background:#e65e50;box-shadow:0 0 0 4px #f8ddd6}.ds-register-copy{min-width:0;display:grid;gap:3px;font-family:Avenir Next,Avenir,Segoe UI,sans-serif}.ds-register-copy strong{font-size:15px;font-weight:700}.ds-register-copy small{color:#6f6a77;font-size:12px}.ds-register-copy em{color:#4059c7;font-size:12px;font-style:normal}.ds-register-arrow{color:#8c8595;font-size:20px}"
+      "css": ".ds-register-row{width:100%;min-height:92px;display:grid;grid-template-columns:10px minmax(0,1fr) auto;align-items:start;gap:12px;padding:15px 16px 15px 12px;border:0;border-bottom:1px solid #dfe4e1;border-radius:0;background:#ffffff;color:#25302d;text-align:left;cursor:pointer;transition:background-color 140ms ease}.ds-register-row:hover{background:#e4ddd2}.ds-register-row:focus-visible{outline:3px solid #738b9a;outline-offset:-3px}.ds-register-node{width:8px;height:8px;margin-top:7px;border-radius:50%;background:#718f86;box-shadow:0 0 0 4px #e6eeeb}.ds-register-copy{min-width:0;display:grid;gap:3px;font-family:Avenir Next,Avenir,Segoe UI,sans-serif}.ds-register-copy strong{font-size:15px;font-weight:700}.ds-register-copy small{color:#69736f;font-size:12px}.ds-register-copy em{color:#4059c7;font-size:12px;font-style:normal}.ds-register-arrow{color:#8c8595;font-size:20px}"
     },
     {
       "name": "Lifecycle Status",
@@ -169,7 +169,7 @@
       "refersTo": "status-panel",
       "description": "A compact stage spine that makes relationship continuity visible.",
       "html": "<ol class=\"ds-lifecycle\" tabindex=\"0\"><li class=\"ds-stage ds-stage-complete\"><i class=\"ds-stage-node\"></i><span>Candidate</span></li><li class=\"ds-stage ds-stage-active\"><i class=\"ds-stage-node\"></i><span>Draft</span></li><li class=\"ds-stage ds-stage-next\"><i class=\"ds-stage-node\"></i><span>Sent</span></li></ol>",
-      "css": ".ds-lifecycle{position:relative;display:grid;gap:22px;margin:0;padding:12px 14px;background:#e5e9ff;color:#17152b;list-style:none;font:750 11px/1.2 Avenir Next,Avenir,Segoe UI,sans-serif;letter-spacing:.07em;text-transform:uppercase;transition:background-color 140ms ease}.ds-lifecycle::before{content:\"\";position:absolute;left:20px;top:20px;bottom:20px;width:1px;background:#d8cfc2}.ds-lifecycle:hover{background:#edf0ff}.ds-lifecycle:focus-visible{outline:3px solid #617cf3;outline-offset:3px}.ds-stage{position:relative;display:grid;grid-template-columns:14px 1fr;align-items:center;gap:9px}.ds-stage-node{position:relative;z-index:1;width:13px;height:13px;border:3px solid #e5e9ff;border-radius:50%;background:#b8b0ba;box-shadow:0 0 0 1px #a49ba9}.ds-stage-complete{color:#34785f}.ds-stage-complete .ds-stage-node{background:#34785f;box-shadow:0 0 0 1px #34785f}.ds-stage-active{color:#cc4d42}.ds-stage-active .ds-stage-node{background:#e65e50;box-shadow:0 0 0 4px #f8ddd6}"
+      "css": ".ds-lifecycle{position:relative;display:grid;gap:22px;margin:0;padding:12px 14px;background:#e9eff2;color:#25302d;list-style:none;font:750 11px/1.2 Avenir Next,Avenir,Segoe UI,sans-serif;letter-spacing:.07em;text-transform:uppercase;transition:background-color 140ms ease}.ds-lifecycle::before{content:\"\";position:absolute;left:20px;top:20px;bottom:20px;width:1px;background:#dfe4e1}.ds-lifecycle:hover{background:#edf0ff}.ds-lifecycle:focus-visible{outline:3px solid #738b9a;outline-offset:3px}.ds-stage{position:relative;display:grid;grid-template-columns:14px 1fr;align-items:center;gap:9px}.ds-stage-node{position:relative;z-index:1;width:13px;height:13px;border:3px solid #e9eff2;border-radius:50%;background:#b8b0ba;box-shadow:0 0 0 1px #a49ba9}.ds-stage-complete{color:#5e8374}.ds-stage-complete .ds-stage-node{background:#5e8374;box-shadow:0 0 0 1px #5e8374}.ds-stage-active{color:#cc4d42}.ds-stage-active .ds-stage-node{background:#718f86;box-shadow:0 0 0 4px #e6eeeb}"
     },
     {
       "name": "Confirmation Overlay",
@@ -177,23 +177,23 @@
       "refersTo": "overlay",
       "description": "A lifted paper interruption for explicit, consequential confirmation.",
       "html": "<section class=\"ds-overlay\" role=\"dialog\" aria-labelledby=\"ds-overlay-title\"><span class=\"ds-overlay-kicker\">Final check</span><h2 class=\"ds-overlay-title\" id=\"ds-overlay-title\">Send this message?</h2><p class=\"ds-overlay-copy\">Confirm the recipient, exact message, and attachment before sending.</p><div class=\"ds-overlay-actions\"><button class=\"ds-overlay-cancel\">Cancel</button><button class=\"ds-overlay-confirm\">Send</button></div></section>",
-      "css": ".ds-overlay{max-width:472px;padding:24px;border:1px solid #d8cfc2;border-radius:14px;background:#fffdf8;color:#17152b;box-shadow:0 24px 68px #17152b3b;font-family:Avenir Next,Avenir,Segoe UI,sans-serif}.ds-overlay-kicker{color:#e65e50;font-size:10px;font-weight:750;letter-spacing:.1em;text-transform:uppercase}.ds-overlay-title{margin:7px 0 8px;font-size:25px;line-height:1.1}.ds-overlay-copy{margin:0 0 22px;color:#6f6a77;font-size:15px;line-height:1.6}.ds-overlay-actions{display:flex;justify-content:flex-end;gap:8px}.ds-overlay-cancel,.ds-overlay-confirm{min-height:44px;padding:9px 16px;border:1px solid #d8cfc2;border-radius:999px;background:#fffdf8;color:#17152b;font:700 14px/1.2 Avenir Next,Avenir,Segoe UI,sans-serif;cursor:pointer}.ds-overlay-confirm{border-color:#17152b;background:#17152b;color:#fffdf8}.ds-overlay-cancel:hover{background:#e9e2d8}.ds-overlay-confirm:hover{background:#2a2741}.ds-overlay-cancel:focus-visible,.ds-overlay-confirm:focus-visible{outline:3px solid #617cf3;outline-offset:3px}"
+      "css": ".ds-overlay{max-width:472px;padding:24px;border:1px solid #dfe4e1;border-radius:14px;background:#ffffff;color:#25302d;box-shadow:0 24px 68px #25302d3b;font-family:Avenir Next,Avenir,Segoe UI,sans-serif}.ds-overlay-kicker{color:#718f86;font-size:10px;font-weight:750;letter-spacing:.1em;text-transform:uppercase}.ds-overlay-title{margin:7px 0 8px;font-size:25px;line-height:1.1}.ds-overlay-copy{margin:0 0 22px;color:#69736f;font-size:15px;line-height:1.6}.ds-overlay-actions{display:flex;justify-content:flex-end;gap:8px}.ds-overlay-cancel,.ds-overlay-confirm{min-height:44px;padding:9px 16px;border:1px solid #dfe4e1;border-radius:999px;background:#ffffff;color:#25302d;font:700 14px/1.2 Avenir Next,Avenir,Segoe UI,sans-serif;cursor:pointer}.ds-overlay-confirm{border-color:#25302d;background:#25302d;color:#ffffff}.ds-overlay-cancel:hover{background:#eef1ef}.ds-overlay-confirm:hover{background:#34413d}.ds-overlay-cancel:focus-visible,.ds-overlay-confirm:focus-visible{outline:3px solid #738b9a;outline-offset:3px}"
     }
   ],
   "narrative": {
-    "northStar": "Signal Ledger",
-    "overview": "Signal Ledger treats NetworkPilot as a private correspondence runbook: a compact instrument rail frames warm ledger paper, and every relationship is registered as a deliberate human move. The world is editorial, exact, and quietly kinetic—more working record than software dashboard.\n\nFlat planes, registration rules, and stage spines make continuity visible from candidate through draft, send, and reply. Coral marks the active human decision, blue carries work in motion, and green closes the loop; infrastructure recedes until it needs attention.",
+    "northStar": "Quiet Ledger",
+    "overview": "Quiet Ledger treats NetworkPilot as a calm correspondence workspace: a compact instrument rail frames clean paper-like surfaces, and every relationship is registered as a deliberate human move. The world is precise, spacious, and discreet—more focused working environment than software dashboard.\n\nFlat planes, hairline rules, and stage spines make continuity visible from candidate through draft, send, and reply. Muted sage marks selection, soft blue-gray carries work in motion, and restrained green closes the loop; infrastructure recedes until it needs attention.",
     "keyCharacteristics": [
-      "A 112px ink instrument rail anchors desktop navigation.",
-      "Warm canvas and crisp paper replace the pale CRM card field.",
-      "Oversized editorial titles establish place before dense list-detail work begins.",
+      "A 112px light instrument rail anchors desktop navigation without dominating it.",
+      "Mineral canvas and clean white paper keep long work sessions calm.",
+      "Moderately scaled titles establish place without overpowering the work.",
       "Flat registers, active markers, and lifecycle nodes show selection and progress.",
       "Mobile recomposes into a focused single pane with persistent top and bottom navigation."
     ],
     "rules": [
-      { "name": "The Three Signals Rule", "body": "Coral identifies the active human move, blue means work is in progress, and green means the relationship step is complete; do not interchange them.", "section": "colors" },
-      { "name": "The Scarce Coral Rule", "body": "Coral should occupy only the active marker, selected node, or decisive state on a screen. Its rarity creates authority.", "section": "colors" },
-      { "name": "The Editorial Scale Rule", "body": "Desktop page titles are visibly larger than application chrome; never collapse them back to dashboard-sized 32px headings.", "section": "typography" },
+      { "name": "The Three Signals Rule", "body": "Sage identifies the active human move, blue-gray means work is in progress, and green means the relationship step is complete; do not interchange them.", "section": "colors" },
+      { "name": "The Scarce Accent Rule", "body": "Sage should occupy only the active marker, selected node, or decisive state on a screen. Its rarity creates authority.", "section": "colors" },
+      { "name": "The Quiet Scale Rule", "body": "Desktop page titles remain clearly larger than application chrome but never dominate the task beneath them.", "section": "typography" },
       { "name": "The Label Restraint Rule", "body": "Uppercase microtype labels structure the ledger but never carry instructions, warnings, or the primary action alone.", "section": "typography" },
       { "name": "The Contiguous Plane Rule", "body": "Desktop structure is created by adjacent planes, one-pixel registration rules, and canvas gutters—not floating rounded cards.", "section": "layout" },
       { "name": "The Local Scroll Rule", "body": "Each queue, editor, dialog, or detail plane owns its scroll; sticky context may gain a quiet boundary only after content moves beneath it.", "section": "layout" },
@@ -203,14 +203,14 @@
       { "name": "The Purposeful Pill Rule", "body": "Use full pills for actionable controls and compact status capsules, never as a default container style.", "section": "shapes" }
     ],
     "dos": [
-      "Do use the 112px ink rail and oversized 48–72px page titles to make desktop routes unmistakable.",
+      "Do use the 112px light rail and restrained 44–56px page titles to keep desktop routes clear but unobtrusive.",
       "Do build list-detail workflows from contiguous ledger planes, registration rules, and deliberate canvas gutters.",
-      "Do reserve coral for the active human move, blue for in-progress work, and green for completion.",
+      "Do reserve muted sage for the active human move, blue-gray for in-progress work, and green for completion.",
       "Do keep touch targets at least 44px and recompose the shell at 760px into a focused mobile pane.",
       "Do respect reduced motion and keep state legible when transitions are removed."
     ],
     "donts": [
-      "Don't restore the rejected pale CRM world, 224px sidebar, Inter typography, or green-as-general-accent treatment.",
+      "Don't restore the rejected 224px sidebar, generic card dashboard, or saturated multi-accent treatment.",
       "Don't wrap every section, statistic, or sentence in a rounded card.",
       "Don't use pills for structural planes, navigation shells, or every available control.",
       "Don't use shadows on permanent desktop registers, editors, inspectors, or headers.",

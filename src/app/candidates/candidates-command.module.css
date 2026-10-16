@@ -178,3 +178,20 @@
   .list{grid-column:2}.inspector{grid-column:3;border-left:6px solid var(--canvas)}
   .columns{border-top:0}.row{min-height:88px}
 }
+
+/* Quiet Ledger refinement */
+.candidates { background: var(--canvas); }.header h1 { font-weight: 610; letter-spacing: -.035em; }
+.findPeopleHeader,.findPeopleLink,.reviewCandidates,.primaryAction,.createDraftForm button { border-radius: 10px; background: #34413d; font-weight: 620; }
+.list { background: #f1f3f1; }.columns { background: #ebeeec; color: var(--muted); font-weight: 650; }
+.row { border-bottom-color: var(--line); }.row::before { background: #b3bdb9; box-shadow: 0 0 0 4px #f1f3f1; }
+.row:hover { background: #ecefec; }.row[aria-selected="true"]::before { background: #78958d; box-shadow: 0 0 0 4px #e6eeeb; }
+.identity strong { font-weight: 620; }.row em,.evidenceDisclosure>summary,.inspector>a { color: #607b73; }
+.candidateLead>small { color: #71867f; font-weight: 650; letter-spacing: .07em; }.inspector h2 { font-weight: 610; }
+@media(min-width:761px){
+  .header { min-height: 118px; padding: 22px 24px; border-bottom: 1px solid var(--line); background: var(--paper); color: var(--ink); }
+  .header h1 { font-size: clamp(44px,4vw,56px); line-height: 1; color: var(--ink); }.header p,.header p strong { color: var(--muted); }
+  .header .findPeopleHeader { border-color: #d6ddda; background: #f4f6f4; color: var(--ink); }.bucketNavigation { background: var(--paper); }
+  .work { height: calc(100dvh - 263px); grid-template-columns: 76px minmax(360px,.78fr) minmax(390px,1.22fr); }
+  .work::before { padding-inline: 12px; background: #eef1ef; color: #87918d; font-weight: 650; letter-spacing: .1em; }
+  .inspector { border-left-color: var(--canvas); }
+}

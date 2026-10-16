@@ -16,3 +16,7 @@
   .summary>header span{color:#9f99b0}.summary>dl>div{grid-template-columns:220px 1fr}
   .groups{margin-top:0;border-inline:1px solid var(--line)}.groups details{padding-inline:12px}
 }
+
+/* Quiet Ledger refinement */
+.header h1{font-weight:610;letter-spacing:-.035em}.header>strong{border-color:#ccd9d4;background:#edf3f0}.summary{border-color:var(--line)}.summary>header{background:#eef1ef;color:var(--ink)}.summary h2{font-weight:620}.summary>dl>div::before{box-shadow:0 0 0 4px var(--paper)}.groups details[open] summary{background:#f1f3f1}.groups summary:hover{background:#f4f6f4}.groups :global(.sourcing-limits-form button){border-radius:10px;background:#34413d;font-weight:620}
+@media(min-width:761px){.header{min-height:112px;border-bottom-color:var(--line)}.header h1{font-size:clamp(44px,4vw,56px);line-height:1}.summary{grid-template-columns:210px minmax(0,1fr)}.summary>header{border-right-color:var(--line);background:#eef1ef;color:var(--ink)}.summary>header span{color:var(--muted)}}

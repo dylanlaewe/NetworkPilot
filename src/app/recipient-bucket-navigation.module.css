@@ -19,3 +19,6 @@
 
 /* Signal Ledger */
 .navigation{color:var(--ink,#17152b)}.desktop{gap:0;padding:0;border-bottom:1px solid var(--line,#d8cfc2)}.desktop a{min-height:44px;padding:8px 13px;border-radius:0;color:var(--muted,#6f6a77)}.desktop a:hover{background:#e9e2d8;color:var(--ink,#17152b)}.desktop a[aria-current="page"]{position:relative;background:transparent;color:var(--ink,#17152b);font-weight:700}.desktop a[aria-current="page"]::after{content:"";position:absolute;left:12px;right:12px;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:var(--accent,#e65e50)}.earlyCareer{min-height:44px;color:var(--muted,#6f6a77)}.navigation :is(a,select,input):focus-visible{outline-color:#7c90ff}.mobile select{border-color:var(--line,#d8cfc2);border-radius:8px;background:var(--paper,#fffdf8);color:var(--ink,#17152b)}
+
+/* Quiet Ledger refinement */
+.navigation{color:var(--ink,#25302d)}.desktop{border-bottom-color:var(--line,#dfe4e1)}.desktop a{color:var(--muted,#69736f)}.desktop a:hover{background:#f0f3f1;color:var(--ink,#25302d)}.desktop a[aria-current="page"]{color:var(--ink,#25302d);font-weight:620}.desktop a[aria-current="page"]::after{height:2px;background:#78958d}.earlyCareer{color:var(--muted,#69736f)}.navigation :is(a,select,input):focus-visible{outline-color:#87a79e}.mobile select{border-color:var(--line,#dfe4e1);background:#fff;color:var(--ink,#25302d)}

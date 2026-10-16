@@ -19,3 +19,7 @@
   .workspace{height:calc(100dvh - 226px);min-height:560px;grid-template-columns:370px minmax(0,1fr);border-width:0 1px;border-radius:0;box-shadow:none}
   .inspector{border-left:6px solid var(--canvas)}.pagination{border-bottom:1px solid var(--line)}
 }
+
+/* Quiet Ledger refinement */
+.page{background:var(--canvas)}.header h1{font-weight:610;letter-spacing:-.035em}.syncStatus{border-radius:10px;background:#f7f9f7}.filterBar{border-bottom-color:var(--line)}.filters a[aria-current="page"]{font-weight:620}.filters a[aria-current="page"]::after{height:2px;background:#78958d}
+.workspace{border-color:var(--line);box-shadow:0 18px 48px rgba(37,48,45,.045)}.list{background:#f1f3f1}.rowShell{border-bottom-color:var(--line);background:#e7eeeb}.rowShell>button{background:#f1f3f1}.rowShell>button:hover{background:#ecefec}.avatar{border-radius:10px;background:#e5eae7;color:#4c5b56}.rowShell>button[aria-pressed="true"] .avatar{background:#e6eeeb;color:#58756d}.identity strong{font-weight:620}.state,.bucket,.inspector header p{color:#607b73!important}.inspector h2,.message strong{font-weight:610}.timeline i{background:#78909f}.outcome button{border-radius:10px;background:#34413d}.pagination{background:#ebeeec}

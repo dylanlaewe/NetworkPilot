@@ -1,38 +1,38 @@
 ---
-name: NetworkPilot Signal Ledger
-description: A private correspondence ledger where relationships move visibly from candidate to conversation.
+name: NetworkPilot Quiet Ledger
+description: A calm correspondence workspace where relationships move visibly from candidate to conversation.
 colors:
-  ink: "#17152b"
-  muted-ink: "#6f6a77"
-  canvas: "#f1ece3"
-  paper: "#fffdf8"
-  ledger-plane: "#e9e2d8"
-  registration-line: "#d8cfc2"
-  coral: "#e65e50"
-  coral-soft: "#f8ddd6"
-  signal-blue: "#617cf3"
-  signal-blue-soft: "#e5e9ff"
-  completion-green: "#34785f"
-  review-amber: "#94611e"
-  review-amber-soft: "#f6ead2"
-  danger-red: "#a6433a"
+  ink: "#25302d"
+  muted-ink: "#69736f"
+  canvas: "#f6f7f5"
+  paper: "#ffffff"
+  ledger-plane: "#eef1ef"
+  registration-line: "#dfe4e1"
+  sage: "#718f86"
+  sage-soft: "#e6eeeb"
+  signal-blue: "#738b9a"
+  signal-blue-soft: "#e9eff2"
+  completion-green: "#5e8374"
+  review-amber: "#8a6d43"
+  review-amber-soft: "#f5f0e7"
+  danger-red: "#9a5954"
 typography:
   page-title:
     fontFamily: "Avenir Next, Avenir, Segoe UI, sans-serif"
-    fontSize: "clamp(3rem, 5vw, 4.5rem)"
-    fontWeight: 690
-    lineHeight: 0.92
-    letterSpacing: "-0.04em"
+    fontSize: "clamp(2.75rem, 4vw, 3.5rem)"
+    fontWeight: 610
+    lineHeight: 1
+    letterSpacing: "-0.035em"
   headline:
     fontFamily: "Avenir Next, Avenir, Segoe UI, sans-serif"
-    fontSize: "clamp(2rem, 3.5vw, 3.125rem)"
-    fontWeight: 690
-    lineHeight: 1.03
-    letterSpacing: "-0.045em"
+    fontSize: "clamp(1.75rem, 3vw, 2.5rem)"
+    fontWeight: 610
+    lineHeight: 1.08
+    letterSpacing: "-0.032em"
   title:
     fontFamily: "Avenir Next, Avenir, Segoe UI, sans-serif"
     fontSize: "1.25rem"
-    fontWeight: 680
+    fontWeight: 610
     lineHeight: 1.25
     letterSpacing: "-0.02em"
   body:
@@ -43,7 +43,7 @@ typography:
   ledger-label:
     fontFamily: "Avenir Next, Avenir, Segoe UI, sans-serif"
     fontSize: "0.6875rem"
-    fontWeight: 750
+    fontWeight: 650
     lineHeight: 1.2
     letterSpacing: "0.07em"
 rounded:
@@ -63,19 +63,19 @@ spacing:
   xxl: "48px"
 components:
   primary-action:
-    backgroundColor: "{colors.ink}"
+    backgroundColor: "#34413d"
     textColor: "{colors.paper}"
     typography: "{typography.body}"
-    rounded: "{rounded.pill}"
-    padding: "12px 24px"
-    height: "50px"
+    rounded: "{rounded.field}"
+    padding: "10px 20px"
+    height: "46px"
   editorial-action:
-    backgroundColor: "{colors.ink}"
+    backgroundColor: "#34413d"
     textColor: "{colors.paper}"
     typography: "{typography.body}"
-    rounded: "{rounded.structural}"
-    padding: "12px 24px"
-    height: "50px"
+    rounded: "{rounded.field}"
+    padding: "10px 20px"
+    height: "46px"
   field:
     backgroundColor: "{colors.paper}"
     textColor: "{colors.ink}"
@@ -84,8 +84,8 @@ components:
     padding: "10px 12px"
     height: "44px"
   instrument-route:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.paper}"
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
     typography: "{typography.ledger-label}"
     rounded: "{rounded.structural}"
     padding: "8px 4px"
@@ -98,7 +98,7 @@ components:
     padding: "8px 13px"
     height: "44px"
   register-row:
-    backgroundColor: "{colors.ledger-plane}"
+    backgroundColor: "#f1f3f1"
     textColor: "{colors.ink}"
     typography: "{typography.body}"
     rounded: "{rounded.structural}"
@@ -118,54 +118,54 @@ components:
     padding: "24px"
 ---
 
-# Design System: NetworkPilot Signal Ledger
+# Design System: NetworkPilot Quiet Ledger
 
 ## Overview
 
-**Creative North Star: "Signal Ledger"**
+**Creative North Star: "Quiet Ledger"**
 
-Signal Ledger treats NetworkPilot as a private correspondence runbook: a compact instrument rail frames warm ledger paper, and every relationship is registered as a deliberate human move. The world is editorial, exact, and quietly kinetic—more working record than software dashboard.
+Quiet Ledger treats NetworkPilot as a calm correspondence workspace: a compact instrument rail frames clean paper-like surfaces, and every relationship is registered as a deliberate human move. The world is precise, spacious, and discreet—more focused working environment than software dashboard.
 
-Flat planes, registration rules, and stage spines make continuity visible from candidate through draft, send, and reply. Coral marks the active human decision, blue carries work in motion, and green closes the loop; infrastructure recedes until it needs attention.
+Flat planes, hairline rules, and stage spines make continuity visible from candidate through draft, send, and reply. Muted sage marks selection, soft blue-gray carries work in motion, and restrained green closes the loop; infrastructure recedes until it needs attention.
 
 **Key Characteristics:**
 
-- A 112px ink instrument rail anchors desktop navigation.
-- Warm canvas and crisp paper replace the pale CRM card field.
-- Oversized editorial titles establish place before dense list-detail work begins.
+- A 112px light instrument rail anchors desktop navigation without dominating it.
+- Mineral canvas and clean white paper keep long work sessions calm.
+- Moderately scaled titles establish place without overpowering the work.
 - Flat registers, active markers, and lifecycle nodes show selection and progress.
 - Mobile recomposes into a focused single pane with persistent top and bottom navigation.
 
 ## Colors
 
-The palette pairs aubergine ink with warm paper, then uses three scarce signals—coral for attention, blue for motion, and green for completion.
+The palette pairs charcoal-green ink with mineral neutrals, then uses three quiet signals—sage for selection, blue-gray for motion, and green for completion.
 
 ### Primary
 
-- **Ledger Ink** (`ink`, #17152b): the instrument rail, high-contrast structural panels, and primary action fill.
-- **Active Coral** (`coral`, #e65e50): the current route, selected node, active underline, and decisive hover—not general decoration.
+- **Ledger Ink** (`ink`, #25302d): primary text and the small number of decisive action fills.
+- **Muted Sage** (`sage`, #718f86): the current route, selected node, and active underline—not general decoration.
 
 ### Secondary
 
-- **In-Progress Blue** (`signal-blue`, #617cf3): work in motion, links, focus, and selected workflow options.
-- **Completion Green** (`completion-green`, #34785f): completed lifecycle nodes and confirmed outcomes.
+- **In-Progress Blue-Gray** (`signal-blue`, #738b9a): work in motion, links, focus, and selected workflow options.
+- **Completion Green** (`completion-green`, #5e8374): completed lifecycle nodes and confirmed outcomes.
 
 ### Tertiary
 
-- **Review Amber** (`review-amber`, #94611e): evidence requiring care or review.
-- **Danger Red** (`danger-red`, #a6433a): failed, destructive, bounced, and blocked outcomes.
+- **Review Amber** (`review-amber`, #8a6d43): evidence requiring care or review.
+- **Danger Red** (`danger-red`, #9a5954): failed, destructive, bounced, and blocked outcomes.
 
 ### Neutral
 
-- **Warm Canvas** (`canvas`, #f1ece3): the application field and intentional gutters between registers.
-- **Ivory Paper** (`paper`, #fffdf8): writing, inspection, and readable control surfaces.
-- **Ledger Plane** (`ledger-plane`, #e9e2d8): queues, hover fields, dividers, and subordinate planes.
-- **Registration Line** (`registration-line`, #d8cfc2): one-pixel structure between contiguous regions.
-- **Muted Ink** (`muted-ink`, #6f6a77): supporting facts and labels; never the only carrier of a critical decision.
+- **Mineral Canvas** (`canvas`, #f6f7f5): the application field and intentional gutters between registers.
+- **Clean Paper** (`paper`, #ffffff): writing, inspection, and readable control surfaces.
+- **Ledger Plane** (`ledger-plane`, #eef1ef): queues, hover fields, dividers, and subordinate planes.
+- **Registration Line** (`registration-line`, #dfe4e1): one-pixel structure between contiguous regions.
+- **Muted Ink** (`muted-ink`, #69736f): supporting facts and labels; never the only carrier of a critical decision.
 
-**The Three Signals Rule.** Coral identifies the active human move, blue means work is in progress, and green means the relationship step is complete; do not interchange them.
+**The Three Signals Rule.** Sage identifies the active human move, blue-gray means work is in progress, and green means the relationship step is complete; do not interchange them.
 
-**The Scarce Coral Rule.** Coral should occupy only the active marker, selected node, or decisive state on a screen. Its rarity creates authority.
+**The Scarce Accent Rule.** Sage should occupy only the active marker, selected node, or decisive state on a screen. Its rarity creates authority.
 
 ## Typography
 
@@ -177,13 +177,13 @@ The palette pairs aubergine ink with warm paper, then uses three scarce signals�
 
 ### Hierarchy
 
-- **Page Title** (690, 48–72px, 0.92 line-height): desktop route names; Today may expand to 82px when it is the sole first-viewport headline.
-- **Headline** (690, 32–50px, 1.03 line-height): the active move, person, or high-value decision.
-- **Title** (680, 20px, 1.25 line-height): panel headings, message subjects, and major register labels.
+- **Page Title** (610, 44–56px, 1.0 line-height): desktop route names; Today stays within the same restrained scale.
+- **Headline** (610, 28–40px, 1.08 line-height): the active move, person, or high-value decision.
+- **Title** (610, 20px, 1.25 line-height): panel headings, message subjects, and major register labels.
 - **Body** (400, 15px, 1.7 line-height): correspondence and explanations, generally constrained to about 58–68 characters per line.
-- **Ledger Label** (750, 11px, 0.07em tracking): uppercase structural labels such as ROUTE, QUEUE, ACTIVE MOVE, and register headings.
+- **Ledger Label** (650, 11px, 0.05em tracking): uppercase structural labels such as ROUTE, QUEUE, ACTIVE MOVE, and register headings.
 
-**The Editorial Scale Rule.** Desktop page titles are visibly larger than application chrome; never collapse them back to dashboard-sized 32px headings.
+**The Quiet Scale Rule.** Desktop page titles remain clearly larger than application chrome but never dominate the task beneath them.
 
 **The Label Restraint Rule.** Uppercase microtype labels structure the ledger but never carry instructions, warnings, or the primary action alone.
 
@@ -191,7 +191,7 @@ The palette pairs aubergine ink with warm paper, then uses three scarce signals�
 
 Desktop begins with a fixed 112px instrument rail. Major pages use the remaining viewport rather than a centered card stack: a 34px working gutter leads into full-width headers and contiguous register planes. Page headers are typically 126–138px tall, leaving a clear editorial threshold before operational density begins.
 
-Candidates, Drafts, Sent, and Resumes use list-detail registers. The queue occupies roughly 340–390px; the detail or writing plane flexes, separated by a six-pixel canvas gutter where a hard correspondence split is useful. Today uses a large active-move sheet beside an ink queue. System reads as an operating sheet with a dark index plane and a continuous record.
+Candidates, Drafts, Sent, and Resumes use list-detail registers. The queue occupies roughly 340–390px; the detail or writing plane flexes, separated by a six-pixel canvas gutter where a hard correspondence split is useful. Today uses a large active-move sheet beside a soft mineral queue. System reads as a continuous operating sheet with a quiet index plane.
 
 At 760px and below, the rail becomes a 58px top bar and a 64px bottom route bar, two-pane workspaces become one focused pane, and page titles resolve to 38px. At 390px, dense grids collapse further. Every interactive target is at least 44px, fixed bottom actions honor the safe-area inset, and primary actions remain visible without relying on hover.
 
@@ -201,13 +201,13 @@ At 760px and below, the rail becomes a 58px top bar and a 64px bottom route bar,
 
 ## Elevation & Depth
 
-Signal Ledger is flat by default. Canvas gutters, ink reversals, tonal planes, one-pixel registration rules, and lifecycle nodes establish depth. Shadows are reserved for transient layers: command palettes, menus, dialogs, and focused overlays may lift above the ledger; permanent desktop work surfaces do not.
+Quiet Ledger is flat by default. Canvas gutters, tonal planes, one-pixel registration rules, and lifecycle nodes establish depth. Shadows are faint and reserved for transient layers or the outermost working surface; permanent internal registers remain flat.
 
 ### Shadow Vocabulary
 
-- **Menu Lift** (`0 18px 44px #17152b24`): compact menus and anchored transient controls.
-- **Dialog Lift** (`0 24px 68px #17152b3b`): consequential confirmation and reconciliation dialogs.
-- **Command Lift** (`0 30px 80px #08071073`): the dark command palette over its blurred ink scrim.
+- **Menu Lift** (`0 18px 44px rgba(37,48,45,.12)`): compact menus and anchored transient controls.
+- **Dialog Lift** (`0 24px 68px rgba(37,48,45,.18)`): consequential confirmation and reconciliation dialogs.
+- **Command Lift** (`0 26px 72px rgba(37,48,45,.18)`): the light command palette over a translucent mineral scrim.
 - **Scrolled Boundary** (`0 8px 16px -16px #20211f99`): a subtle local-scroll seam, visible only while content passes beneath sticky context.
 
 **The Flat Ledger Rule.** Never shadow a permanent register, editor, inspector, or page header on desktop.
@@ -230,44 +230,44 @@ Pills are reserved for discrete actions and compact status controls where the im
 
 - **Shape:** a fixed 112px square-edged ink strip on desktop; a 58px top bar and 64px bottom route bar on mobile.
 - **Items:** desktop route targets are 72px tall with icons, compact labels, and stage indices.
-- **Active:** an ink-lifted field plus a four-pixel coral edge marker; the stage index also warms to coral.
-- **State:** hover changes the tonal plane and text color; focus uses the shared blue focus ring.
+- **Active:** a pale sage field plus a two-pixel muted-sage edge marker; the stage index deepens to sage.
+- **State:** hover changes the tonal plane and text color; focus uses the shared blue-gray focus ring.
 
 ### Buttons
 
-- **Primary Action:** a 50px ink-filled pill with bold body type for Create draft, Send, upload, and similar local actions.
-- **Editorial Action:** a 50px square ink control with uppercase tracking on the Today active-move sheet; hover may turn coral.
+- **Primary Action:** a 46–50px charcoal control with medium body type for Create draft, Send, upload, and similar local actions.
+- **Editorial Action:** a 46px softly rounded charcoal control in sentence case on the Today active-move sheet.
 - **Secondary / Ghost:** quiet pills or uncontained text actions, using the ledger plane on hover.
-- **Pressed / Focus:** pressed controls translate one pixel; keyboard focus uses a 3px blue ring with a 3px offset.
+- **Pressed / Focus:** pressed controls translate one pixel; keyboard focus uses a 3px blue-gray ring with a 3px offset.
 
 ### Fields
 
 - **Style:** ivory paper, a one-pixel registration border, 8px corners, 44px minimum height, and ink text.
 - **Writing Fields:** subject and message fields can become borderless editorial areas inside the paper plane; body copy runs at 16px / 1.72.
-- **Focus:** border and ring shift to signal blue; error meaning remains visible in adjacent text, not color alone.
+- **Focus:** border and ring shift to blue-gray; error meaning remains visible in adjacent text, not color alone.
 
 ### Scope Tabs
 
 - **Style:** a contiguous 44px tab row with square corners and no filled selected pill.
-- **Active:** stronger ink text and a three-pixel coral underline.
+- **Active:** stronger ink text and a two-pixel muted-sage underline.
 - **Mobile:** replace the scrollable row with one 44px select when space becomes constrained.
 
 ### Register Rows
 
 - **Shape:** contiguous, square list rows, typically 88–98px tall, separated by registration lines.
 - **Default:** a warm ledger plane with identity first and metadata subordinate.
-- **Selected:** ivory paper plus a coral active node or marker; never a detached card.
+- **Selected:** clean paper plus a muted-sage active node or marker; never a detached card.
 - **Hover / Focus:** the plane deepens slightly and directional affordances become visible.
 
 ### Lifecycle Spine
 
 - **Structure:** small circular nodes sit on a one-pixel vertical rule; labels describe candidate, draft, sent, and reply stages.
-- **State:** neutral nodes are muted, the live node is coral with a soft halo, in-progress events are blue, and completed events are green.
+- **State:** neutral nodes are muted, the live node is sage with a soft halo, in-progress events are blue-gray, and completed events are green.
 - **Behavior:** state changes use restrained 140–180ms transitions and become instantaneous under reduced motion.
 
 ### Overlays and Command Palette
 
-- **Shape:** 12–14px corners over a darkened ink scrim; the command palette itself uses an ink tonal plane.
+- **Shape:** 12–14px corners over a translucent mineral scrim; the command palette itself uses a clean paper plane.
 - **Depth:** use the matching transient shadow, never a permanent page shadow.
 - **Behavior:** focus enters the overlay, Escape closes only the active local surface, and focus returns to the trigger.
 
@@ -275,15 +275,15 @@ Pills are reserved for discrete actions and compact status controls where the im
 
 ### Do:
 
-- **Do** use the 112px ink rail and oversized 48–72px page titles to make desktop routes unmistakable.
+- **Do** use the 112px light rail and restrained 44–56px page titles to keep desktop routes clear but unobtrusive.
 - **Do** build list-detail workflows from contiguous ledger planes, registration rules, and deliberate canvas gutters.
-- **Do** reserve coral for the active human move, blue for in-progress work, and green for completion.
+- **Do** reserve muted sage for the active human move, blue-gray for in-progress work, and green for completion.
 - **Do** keep touch targets at least 44px and recompose the shell at 760px into a focused mobile pane.
 - **Do** respect reduced motion and keep state legible when transitions are removed.
 
 ### Don't:
 
-- **Don't** restore the rejected pale CRM world, 224px sidebar, Inter typography, or green-as-general-accent treatment.
+- **Don't** restore the rejected 224px sidebar, generic card dashboard, or saturated multi-accent treatment.
 - **Don't** wrap every section, statistic, or sentence in a rounded card.
 - **Don't** use pills for structural planes, navigation shells, or every available control.
 - **Don't** use shadows on permanent desktop registers, editors, inspectors, or headers.

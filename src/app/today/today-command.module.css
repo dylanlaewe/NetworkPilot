@@ -13,3 +13,32 @@
 @media(max-width:760px) { .today { min-height: calc(100dvh - 124px); padding: 20px 14px 42px; }.now { display: block; border:0;background:transparent }.now > header { display: block; min-height:0; padding:18px 4px 24px;border-bottom:1px solid var(--line) }.now > header p { margin-bottom: 12px; }.now > header h1 { font-size: 52px; }.now > header > span { font-size: 15px; }.primaryTask { min-height: 500px; grid-template-columns:62px minmax(0,1fr); padding:28px 18px 28px 14px;border:1px solid var(--line) }.primaryTask::before{left:14px;top:20px}.primaryTask::after{left:60px}.primaryTask > div { grid-template-columns: 1fr; gap: 15px; padding:60px 0 24px }.primaryTask > div > span { width: 38px; height: 38px; }.primaryTask h2 { font-size: 34px; }.journey { gap:25px;margin-bottom:4px }.journey li span{display:none}.primaryTask > :is(a,button) { width: 100%; justify-content: center; }.later { margin-top: 0; padding:28px 24px }.later::before{margin-bottom:20px} }
 @media(max-width:390px) { .today { padding-inline: 10px; }.primaryTask { min-height: 470px; } }
 @media(prefers-reduced-motion:reduce) { .primaryTask > :is(a,button) { transition: none; } }
+
+/* Quiet Ledger: calmer scale, mineral neutrals, and one restrained accent. */
+.today { max-width: 1360px; padding: clamp(32px,5vh,48px) 42px 64px; }
+.now { grid-template-columns: minmax(0,1.6fr) minmax(300px,.68fr); grid-template-rows:auto 460px; border-color: var(--line); background: var(--paper); box-shadow: 0 18px 50px rgba(37,48,45,.055); }
+.now > header { min-height: 128px; padding: 28px 34px 24px; border-bottom-color: var(--line); }
+.now > header h1 { font-size: clamp(44px,4.5vw,58px); font-weight: 610; line-height: .98; letter-spacing: -.035em; }
+.now > header > span { margin-top: 10px; color: var(--muted); font-size: 15px; }
+.now > header p { color: #7d8783; font-size: 11px; letter-spacing: .02em; text-transform: none; }
+.primaryTask { grid-template-columns: 90px minmax(0,1fr); padding: 34px 38px 34px 26px; border-right-color: var(--line); }
+.primaryTask::before { left: 25px; top: 26px; color: #81908b; font-size: 8px; font-weight: 650; letter-spacing: .12em; }
+.primaryTask::after { left: 88px; background: var(--line); }
+.primaryTask > div { grid-template-columns: 40px minmax(0,1fr); gap: 18px; padding: 30px 0; }
+.primaryTask > div > span { width: 40px; height: 40px; border-color: #a8bbb5; border-radius: 10px; color: #607b73; font-weight: 650; }
+.primaryTask h2 { font-size: clamp(28px,3vw,40px); font-weight: 610; line-height: 1.08; letter-spacing: -.032em; }
+.primaryTask p { margin-top: 14px; color: var(--muted); line-height: 1.65; }
+.journey li { color: #89938f; font-weight: 600; letter-spacing: .055em; }
+.journey li[data-state="active"] { color: #607b73; }.journey li[data-state="active"] i { background: #78958d; box-shadow: 0 0 0 4px #e6eeeb; }
+.primaryTask > :is(a,button) { min-height: 46px; padding: 10px 20px; border-color: #34413d; border-radius: 10px; background: #34413d; font-weight: 650; letter-spacing: 0; text-transform: none; }
+.primaryTask > :is(a,button):hover:not(:disabled) { border-color: #465751; background: #465751; }
+.later { padding: 30px 26px; border-left: 1px solid var(--line); background: #f2f4f2; color: var(--ink); }
+.later::before { margin-bottom: 22px; color: #939d99; font-weight: 650; letter-spacing: .12em; }
+.later h2 { color: var(--ink); font-size: 18px; font-weight: 610; }.later > :is(a,div) { min-height: 94px; border-top-color: #dfe4e1; }
+.later small { color: var(--muted); }.later b { border-color: #d5ddda; border-radius: 8px; color: #6f8795; }
+@media(max-width:760px) {
+  .today { padding: 18px 14px 40px; }.now > header h1 { font-size: 42px; }
+  .primaryTask { min-height: 470px; grid-template-columns: 56px minmax(0,1fr); padding: 26px 18px 26px 12px; }
+  .primaryTask::before { left: 12px; }.primaryTask::after { left: 54px; }.primaryTask h2 { font-size: 30px; }
+  .later { border-left: 0; border-top: 1px solid var(--line); }
+}
