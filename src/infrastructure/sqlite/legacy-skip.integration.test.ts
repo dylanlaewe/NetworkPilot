@@ -30,7 +30,7 @@ function approve(at:Date){
   return review;
 }
 const rows=(table:string)=>repository.native.prepare(`SELECT * FROM ${table} ORDER BY rowid`).all();
-const protectedHistory=()=>JSON.stringify(["gmail_draft_operations","gmail_send_audit","gmail_send_reconciliation_audit","manual_outreach_records","manual_outreach_audit","outreach_events","drafts","candidate_suppression_entries","suppression_entries","imported_candidates","daily_refresh_runs"].map(rows));
+const protectedHistory=()=>JSON.stringify(["gmail_draft_operations","gmail_send_audit","gmail_send_reconciliation_audit","gmail_relationship_links","gmail_lifecycle_events","gmail_lifecycle_sync_runs","gmail_lifecycle_sync_state","manual_outreach_records","manual_outreach_audit","outreach_events","drafts","candidate_suppression_entries","suppression_entries","imported_candidates","daily_refresh_runs"].map(rows));
 const skip=(candidateId:string,at:Date,permanent=false)=>recordDraftDisposition({candidateId,permanent,now:()=>at});
 function generation(review:ReturnType<typeof approve>,carried=false):DailyRefreshResult{
   return {id:"2026-09-17:1",campaignDate:"2026-09-17",generation:1,createdAt:"2026-09-17T12:00:00Z",candidateIds:carried?[]:[review.candidateId],draftReviews:carried?[]:[review],...(carried?{carriedDraftReviews:[review]}:{}),professionalCount:1,recruiterCount:0,target:1,shortfall:0,reserveCount:1,providerUsed:false,enrichmentAttempts:0,creditBefore:null,creditAfter:null,warning:null};

@@ -21,6 +21,7 @@ import {resolveManualOutreachDatabaseSelection} from "@/infrastructure/sqlite/ma
 import {loadSourcingUsage} from "@/infrastructure/sqlite/sourcing-limits";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Candidates" };
 
 async function renderCandidatesPage({
   searchParams,

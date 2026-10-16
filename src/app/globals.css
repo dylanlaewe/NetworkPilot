@@ -1,19 +1,19 @@
 :root {
-  --ink: #102922;
-  --muted: #63746e;
-  --cream: #f4f1e9;
-  --paper: #fbfaf6;
-  --sage: #dce9df;
-  --green: #1b5b48;
-  --lime: #c9ec84;
-  --line: rgba(16, 41, 34, 0.14);
-  --font-sans: Arial, Helvetica, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --ink: #17152b;
+  --muted: #6f6a77;
+  --cream: #f1ece3;
+  --paper: #fffdf8;
+  --sage: #e5e9ff;
+  --green: #4059c7;
+  --lime: #f5b4a8;
+  --line: rgba(23, 21, 43, 0.15);
+  --font-sans: "Avenir Next", Avenir, "Segoe UI", sans-serif;
   --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
 }
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-sans); }
+body { margin: 0; background: var(--cream); color: var(--ink); font-family: var(--font-sans); }
 .state-page { min-height: 100vh; display: grid; place-content: center; justify-items: start; gap: 16px; padding: 30px; background: var(--cream); }.state-page h1 { margin: 10px 0; }.state-page p { color: var(--muted); }
 a { color: inherit; text-decoration: none; }
 .nav { height: 76px; padding: 0 clamp(24px, 5vw, 76px); display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); background: rgba(251,250,246,.92); }

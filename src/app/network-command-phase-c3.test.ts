@@ -25,7 +25,7 @@ describe("Network Command supporting surfaces", () => {
   it("treats Sent as relationship memory with truthful message, timeline, and outcomes", () => {
     const view = source("src/app/sent/relationship-workspace.tsx");
     for (const value of [
-      "Relationship memory",
+      "Who you contacted, what you sent, and what happened next.",
       "Message sent",
       "Timeline",
       "Current outcome",

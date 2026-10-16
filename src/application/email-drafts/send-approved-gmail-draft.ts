@@ -8,7 +8,7 @@ export async function sendApprovedGmailDraft(input:{snapshotId:string;repository
   if(operation.sendState==="sending"||operation.sendState==="send-status-uncertain")throw new Error("gmail-send-reconciliation-required");
   if(operation.snapshot.recipientBucket?.reviewState==="review-required")throw new Error("recipient-bucket-review-required");
   input.repository.beginGmailSend(operation.operationId,input.now());
-  try{const result=await input.sender.sendDraft(operation.gmailDraftId);input.repository.completeGmailSend(operation.operationId,result.messageId,input.now());}
+  try{const result=await input.sender.sendDraft(operation.gmailDraftId);input.repository.completeGmailSend(operation.operationId,result.messageId,input.now(),result.threadId);}
   catch(error){input.repository.markGmailSendUncertain(operation.operationId,input.now());throw error;}
   const sent=input.repository.findGmailDraftOperation(input.snapshotId);if(!sent)throw new Error("gmail-send-persistence-failed");return sent;
 }

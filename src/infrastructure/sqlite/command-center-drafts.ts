@@ -3,7 +3,7 @@ import {approveForGmailDraft,createApprovedGmailDraft,reconcileGmailSend,sendApp
 import {confirmOperatorManualSend} from "@/application/manual-outreach";
 import {SqliteSimulationRepository} from "./database";
 import {resolveManualOutreachDatabaseSelection} from "./manual-outreach-operator";
-import {DeterministicPlainTextMimeBuilder,FetchGmailTransport,FetchGoogleOAuthTransport,GmailDraftAdapter,GMAIL_ADAPTER_VERSION,GoogleOAuthSession,MacOsKeychainGoogleTokenStore,readGmailConfig} from "@/infrastructure/providers/gmail";
+import {DeterministicPlainTextMimeBuilder,FetchGmailTransport,FetchGoogleOAuthTransport,GmailDraftAdapter,GMAIL_ADAPTER_VERSION,GoogleOAuthSession,MacOsKeychainGoogleTokenStore,readGmailConfig,validStoredGmailScopes} from "@/infrastructure/providers/gmail";
 import {loadQueueReviews} from "./draft-queue";
 import {attachmentSnapshot} from "@/application/resumes";
 import {LocalResumeStore} from "@/infrastructure/resumes/local-store";
@@ -12,7 +12,7 @@ export async function loadCommandCenterDraftReviews(){
  const repository=new SqliteSimulationRepository(resolveManualOutreachDatabaseSelection().path,{readonly:true,fileMustExist:true});
  try{
     repository.assertRuntimeSchema();
-    const metadata=repository.getGmailConnectionMetadata(),config=readGmailConfig(process.env),connected=metadata?.state==="connected"&&Boolean(metadata.accountEmail),scopeValid=metadata?.grantedScopes.length===1&&metadata.grantedScopes[0]===GMAIL_COMPOSE_SCOPE,providerConfigured=Boolean(config.clientId&&config.redirectUri),tokens=config.enabled?await new MacOsKeychainGoogleTokenStore().load().catch(()=>null):null,credentialAvailable=Boolean(tokens),credentialScopeValid=tokens?.grantedScopes.length===1&&tokens.grantedScopes[0]===GMAIL_COMPOSE_SCOPE,accountPinned=Boolean(tokens?.accountEmail&&metadata?.accountEmail&&tokens.accountEmail===metadata.accountEmail),input={featureEnabled:config.enabled,connected,scopeValid,providerConfigured,credentialAvailable,credentialScopeValid,accountPinned};
+    const metadata=repository.getGmailConnectionMetadata(),config=readGmailConfig(process.env),connected=metadata?.state==="connected"&&Boolean(metadata.accountEmail),scopeValid=validStoredGmailScopes(metadata?.grantedScopes??[])&&(metadata?.grantedScopes.includes(GMAIL_COMPOSE_SCOPE)??false),providerConfigured=Boolean(config.clientId&&config.redirectUri),tokens=config.enabled?await new MacOsKeychainGoogleTokenStore().load().catch(()=>null):null,credentialAvailable=Boolean(tokens),credentialScopeValid=validStoredGmailScopes(tokens?.grantedScopes??[])&&(tokens?.grantedScopes.includes(GMAIL_COMPOSE_SCOPE)??false),accountPinned=Boolean(tokens?.accountEmail&&metadata?.accountEmail&&tokens.accountEmail===metadata.accountEmail),input={featureEnabled:config.enabled,connected,scopeValid,providerConfigured,credentialAvailable,credentialScopeValid,accountPinned};
     return{items:loadQueueReviews(repository),resumes:repository.listResumes(),recruiterDefaultResumeId:repository.getRecruiterDefaultResumeId(),gmail:{connectionState:metadata?.state??"disconnected",account:redactedEmail(metadata?.accountEmail??null),...input,readiness:gmailDraftReadiness(input)}};
  }finally{repository.close();}
 }

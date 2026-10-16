@@ -2,7 +2,11 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { DraftCreationForm, DraftsWorkspace } from "./drafts-workspace";
+import {
+  DraftCreationForm,
+  DraftsWorkspace,
+  draftsForBucket,
+} from "./drafts-workspace";
 import { DraftAdditionFeedback } from "./addition-feedback";
 import type { WorkspaceDraft } from "./workspace-data";
 
@@ -18,6 +22,23 @@ const workspaceStyles = () =>
   );
 
 describe("Drafts preferred CRM workflow", () => {
+  it("keeps every active draft visible in the All view, including historical records", () => {
+    const current = {
+      candidateId: "current",
+      recipientBucket: { bucket: "peers", earlyCareer: false },
+    } as WorkspaceDraft;
+    const legacy = {
+      candidateId: "legacy",
+      recipientBucket: null,
+    } as WorkspaceDraft;
+
+    expect(draftsForBucket([current, legacy], "all")).toEqual([
+      current,
+      legacy,
+    ]);
+    expect(draftsForBucket([current, legacy], "legacy")).toEqual([legacy]);
+  });
+
   it("renders the real primary Create drafts form with visible scope and quantity selections", () => {
     const html = renderToStaticMarkup(
       <DraftCreationForm

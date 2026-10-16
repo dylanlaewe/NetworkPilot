@@ -76,7 +76,7 @@ describe("Network Command experience reset", () => {
     expect(page).toContain("const primary=tasks[0]");
     expect(page).toContain("const later=tasks.slice(1)");
     expect(page).toContain("const hasWork=tasks.length>0");
-    expect(page).toContain('actionLabel:workflow.gmail.connectionState==="reauthorization-required"?"Reconnect Gmail":"Open System"');
+    expect(page).toContain('actionLabel:workflow.gmail.connectionState==="reauthorization-required"?"Reconnect Gmail":"Open Settings"');
     expect(styles).toContain(".primaryTask");
     expect(styles).toContain(".later");
     expect(page).not.toMatch(/placeholder task|sample task|fictional task/i);

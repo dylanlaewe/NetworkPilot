@@ -1,8 +1,9 @@
 export {GmailDraftAdapter,GMAIL_ADAPTER_VERSION,GmailProviderError} from "./adapter";
-export {assertGmailEnabled,GmailConfigurationError,readGmailConfig,redactGmailError} from "./config";
+export {GmailLifecycleAdapter} from "./lifecycle-adapter";
+export {assertGmailEnabled,GmailConfigurationError,readGmailConfig,redactGmailError,requestedGmailScopes,validStoredGmailScopes} from "./config";
 export type {GmailConfig} from "./config";
 export {FetchGmailTransport} from "./http";
-export {DeterministicPlainTextMimeBuilder} from "./mime";
+export {DeterministicPlainTextMimeBuilder,networkPilotMessageId} from "./mime";
 export {MacOsKeychainGoogleTokenStore} from "./keychain";
 export {GoogleOAuthSession} from "./oauth";
 export {FetchGoogleOAuthTransport} from "./oauth-http";

@@ -3,6 +3,8 @@ import { NetworkCommandShell } from "@/app/network-command-shell";
 import {loadRecruiterDefaultResumeId,loadResumeLibrary} from "@/infrastructure/sqlite/resume-library-view";
 import {clearRecruiterDefaultResume,deactivateResume,setRecruiterDefaultResume,updateResume,uploadResume} from "./actions";
 import styles from "./resume-command.module.css";
+
+export const metadata = { title: "Resumes" };
 import { isDemoMode } from "@/demo/mode";
 import { DEMO_RESUMES } from "@/demo/network-command-c3";
 import {fiveBucketEnabled} from "@/domain/recipient-buckets";

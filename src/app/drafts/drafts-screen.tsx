@@ -171,8 +171,7 @@ export async function DraftsScreen({
         current: "drafts" as const,
         selected: selectedBucket,
         counts: bucketCounts,
-        total: drafts.filter((draft) => Boolean(draft.recipientBucket?.bucket))
-          .length,
+        total: drafts.length,
         legacyCount: drafts.filter((draft) => !draft.recipientBucket?.bucket)
           .length,
         earlyCareerOnly,

@@ -9,13 +9,13 @@ import { candidateHealthStatus, candidateSourcingStatus } from "./candidates/sou
 import { draftAdditionFeedback } from "@/application/daily-refresh/addition-feedback";
 
 describe("real-data experience reset contracts", () => {
-  it("filters classified All, scoped and Legacy draft views without a route request", () => {
+  it("keeps every active draft in All while preserving scoped and Legacy views", () => {
     const rows = [
       { candidateId: "peer", recipientBucket: { bucket: "peers", earlyCareer: true } },
       { candidateId: "manager", recipientBucket: { bucket: "managers", earlyCareer: false } },
       { candidateId: "legacy", recipientBucket: null },
     ] as never[];
-    expect(draftsForBucket(rows, "all").map((row) => row.candidateId)).toEqual(["peer", "manager"]);
+    expect(draftsForBucket(rows, "all").map((row) => row.candidateId)).toEqual(["peer", "manager", "legacy"]);
     expect(draftsForBucket(rows, "peers", true).map((row) => row.candidateId)).toEqual(["peer"]);
     expect(draftsForBucket(rows, "legacy").map((row) => row.candidateId)).toEqual(["legacy"]);
     expect(recipientBucketHref("drafts", "peers", { earlyCareerOnly: "true" })).toBe("/drafts?bucket=peers&earlyCareerOnly=true");

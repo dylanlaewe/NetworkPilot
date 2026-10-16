@@ -111,7 +111,7 @@ const bucketLabel = (bucket: string | null | undefined) =>
     : "Legacy / unclassified";
 
 export function draftsForBucket(drafts: WorkspaceDraft[], selection: BucketSelection, earlyCareerOnly = false) {
-  if (selection === "all") return drafts.filter((draft) => Boolean(draft.recipientBucket?.bucket));
+  if (selection === "all") return drafts;
   if (selection === "legacy") return drafts.filter((draft) => !draft.recipientBucket?.bucket);
   return drafts.filter((draft) => draft.recipientBucket?.bucket === selection && (!earlyCareerOnly || draft.recipientBucket.earlyCareer));
 }

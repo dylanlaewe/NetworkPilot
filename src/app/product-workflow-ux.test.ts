@@ -156,8 +156,8 @@ describe("v1 daily workflow UX", () => {
     expect(source("src/app/candidates/candidates-workspace.tsx")).toContain('name="earlyCareerOnly"');
     expect(source("src/app/candidates/page.tsx")).toContain("Skipped. This person stays out of today’s candidate queue.");
     expect(source("src/app/candidates/page.tsx")).toContain("Won’t show again. This person was removed from future candidate and draft queues.");
-    expect(sent).toContain("aria-current={outcome===filter");
-    expect(sent).toContain("aria-pressed={selected?.operatorId===row.operatorId}");
+    expect(sent).toContain('aria-current={outcome === filter ? "page" : undefined}');
+    expect(sent).toContain("aria-pressed={selected}");
     expect(sent).not.toContain('role="listbox"');
     for (const page of ["/today", "/drafts", "/sent", "/candidates"])
       expect(actions).toContain(`"${page}"`);

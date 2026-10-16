@@ -46,7 +46,7 @@ Turn a relevant person into a truthful, personal message with the least possible
 ## Safety and domain constraints
 
 - No automatic sending.
-- No hidden Gmail side effects.
+- No hidden Gmail writes. Read-only lifecycle synchronization is visible, scoped, auditable, and recoverable.
 - No provider spend outside explicit authorization and accounting controls.
 - An unverified employer alone does not block ordinary personal-networking drafting or sending.
 - Missing detailed leadership-responsibility evidence alone does not block a truthful title-based networking introduction.

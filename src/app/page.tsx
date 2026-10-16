@@ -7,6 +7,8 @@ import {runTodaySimulation} from "./actions";
 import {ReadySimulationControl,SimulationUnavailableControl} from "./simulation-control";
 import styles from "./system-command.module.css";
 import {isDemoMode} from "@/demo/mode";
+
+export const metadata = { title: "Settings — NetworkPilot" };
 import {DEMO_RELATIONSHIPS} from "@/demo/network-command-c3";
 import {buildDailyCommandCenter} from "@/application/daily-command-center";
 import {explicitMigrationCommand,isDatabaseMigrationRequired,type DatabaseMigrationRequiredError} from "@/infrastructure/sqlite/schema-contract";

@@ -78,7 +78,7 @@ components:
 
 NetworkPilot is a quiet personal CRM: Candidates is the people list, Drafts is the writing workspace, and Sent is relationship history. The shell recedes; the selected person or message occupies the center. The product borrows ChatGPT's calm hierarchy, progressive disclosure, and immediate acknowledgement without replacing familiar list-and-editor navigation.
 
-The distinguishing move is the **next-move thread**: every CRM surface ends its active context with one plain-language state and one stable next action. Success, partial completion, and blockers replace that action in place rather than appearing as distant status machinery.
+The distinguishing move is the **next-move thread**: every CRM surface ends its active context with one plain-language state and one stable next action. Success, partial completion, and blockers replace that action in place rather than appearing as distant status machinery. In Sent, one consistent lifecycle glyph lets each relationship quietly settle into sent, replied, bounced, or needs-review state, with recovery immediately adjacent.
 
 ## Shell
 
@@ -157,7 +157,7 @@ Candidate rows display the retained provider-supported title verbatim or a clear
 
 ### Sent
 
-Sent reads as relationship history: person, company, date, message, and outcome. Sourcing and provider mechanics stay hidden.
+Sent reads as relationship history: person, company, date, message, outcome, and one quiet Gmail-sync state. Exact sent evidence, replies, permanent bounces, and uncertain activity share the same lifecycle glyph family; provider identifiers remain hidden. Desktop rows disclose their open affordance on hover/focus. On touch, a short left swipe reveals the safe, reversible Open action, while an ordinary tap and keyboard activation remain equivalent.
 
 ## Create drafts feedback contract
 

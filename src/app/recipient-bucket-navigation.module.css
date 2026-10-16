@@ -16,3 +16,6 @@
   .mobile select { min-width: 0; width: 100%; height: 44px; padding: 0 34px 0 11px; border: 1px solid #d3d3ce; border-radius: 10px; background: #fff; color: var(--ink,#20211f); font-size: 14px; }
 }
 @media(max-width:390px) { .navigation { grid-template-columns: 1fr; } .earlyCareer { justify-self: start; } }
+
+/* Signal Ledger */
+.navigation{color:var(--ink,#17152b)}.desktop{gap:0;padding:0;border-bottom:1px solid var(--line,#d8cfc2)}.desktop a{min-height:40px;padding:8px 13px;border-radius:0;color:var(--muted,#6f6a77)}.desktop a:hover{background:#e9e2d8;color:var(--ink,#17152b)}.desktop a[aria-current="page"]{position:relative;background:transparent;color:var(--ink,#17152b);font-weight:700}.desktop a[aria-current="page"]::after{content:"";position:absolute;left:12px;right:12px;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:var(--accent,#e65e50)}.earlyCareer{color:var(--muted,#6f6a77)}.navigation :is(a,select,input):focus-visible{outline-color:#7c90ff}.mobile select{border-color:var(--line,#d8cfc2);border-radius:8px;background:var(--paper,#fffdf8);color:var(--ink,#17152b)}

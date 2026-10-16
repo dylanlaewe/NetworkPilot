@@ -1,0 +1,24 @@
+.desktopTrigger,.mobileTrigger{border:0;background:transparent;color:inherit;cursor:pointer}
+.desktopTrigger{position:fixed;z-index:31;top:67px;left:22px;width:180px;min-height:44px;display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;gap:8px;padding:7px 9px;border:1px solid #d8d8d3;border-radius:9px;background:#f7f7f4;color:#686965;text-align:left}
+.desktopTrigger:hover{border-color:#c9c9c3;background:#fff;color:#20211f}
+.desktopTrigger svg,.mobileTrigger svg,.search svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+.desktopTrigger span{font-size:12px}.desktopTrigger kbd,.search kbd{font:500 11px/1 ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#888985}
+.mobileTrigger{display:none}
+.backdrop{position:fixed;z-index:100;inset:0;display:grid;place-items:start center;padding:14dvh 20px 20px;background:#20211f42}
+.dialog{width:min(560px,100%);overflow:hidden;border:1px solid #d6d6d1;border-radius:16px;background:#fff;box-shadow:0 24px 70px #20211f2b;color:#20211f}
+.search{min-height:58px;display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid #dfdfda;color:#6f706c}
+.search input{min-width:0;width:100%;height:56px;padding:0;border:0;outline:0;background:transparent;color:#20211f;font-size:16px}.search input::placeholder{color:#858681}
+.search kbd{padding:5px 7px;border:1px solid #deded9;border-radius:6px;background:#f5f5f2}
+.results{max-height:min(420px,60dvh);overflow:auto;padding:8px;scrollbar-gutter:stable;overscroll-behavior:contain}
+.results a{width:100%;min-height:58px;display:flex;align-items:center;gap:16px;padding:9px 11px;border-radius:10px;background:transparent;color:inherit;cursor:pointer;text-align:left;text-decoration:none}
+.results a:hover,.results a[aria-selected="true"]{background:#eef3f1}.results a[aria-selected="true"]{box-shadow:inset 2px 0 #315c52}
+.results a>span{min-width:0;display:grid;gap:2px;margin-right:auto}.results strong{font-size:14px;font-weight:650}.results small{overflow-wrap:anywhere;color:#6f706c;font-size:12px}.results p{margin:24px;text-align:center;color:#6f706c}
+.dialog footer{min-height:42px;display:flex;align-items:center;gap:18px;padding:0 18px;border-top:1px solid #dfdfda;background:#fafaf8;color:#777873;font-size:11px;letter-spacing:0;text-transform:none}
+.dialog :is(input,button,a):focus-visible,.desktopTrigger:focus-visible,.mobileTrigger:focus-visible{outline:3px solid #8eb5aa;outline-offset:2px}
+.srOnly{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:760px){.desktopTrigger{display:none}.mobileTrigger{position:fixed;z-index:41;top:6px;right:max(12px,env(safe-area-inset-right));width:44px;height:44px;display:grid;place-items:center;border-radius:10px;color:#6f706c}.mobileTrigger:active{background:#e8e8e4}.backdrop{align-items:end;padding:12px 12px calc(76px + env(safe-area-inset-bottom))}.dialog{border-radius:16px}.results{max-height:54dvh}.dialog footer{display:none}}
+@media(prefers-reduced-motion:reduce){.dialog *{transition:none!important}}
+
+/* Signal Ledger */
+.desktopTrigger{top:83px;left:26px;width:184px;border-color:#3b3654;border-radius:9px;background:#211e37;color:#a9a3bc}.desktopTrigger:hover{border-color:#59516f;background:#2a2741;color:#fff}.desktopTrigger kbd{color:#77728e}.backdrop{background:#100e1dbd;backdrop-filter:blur(8px)}.dialog{border:1px solid #3c3652;border-radius:14px;background:#211e37;color:#f7f0e7;box-shadow:0 30px 80px #08071073}.search{border-bottom-color:#3c3652;color:#8f89a5}.search input{color:#fff}.search input::placeholder{color:#888299}.search kbd{border-color:#4e4864;background:#17152b;color:#aaa5bd}.results a{border-radius:8px}.results a:hover,.results a[aria-selected="true"]{background:#302c49}.results a[aria-selected="true"]{box-shadow:inset 3px 0 #e65e50}.results small,.results p{color:#9d97ae}.dialog footer{border-top-color:#3c3652;background:#17152b;color:#817b94}.dialog :is(input,button,a):focus-visible,.desktopTrigger:focus-visible,.mobileTrigger:focus-visible{outline-color:#7c90ff}
+@media(max-width:760px){.mobileTrigger{color:#aaa5bd}.mobileTrigger:active{background:#2a2741}.dialog{border-radius:14px}.backdrop{padding-bottom:calc(78px + env(safe-area-inset-bottom))}}

@@ -16,6 +16,7 @@ import {readApolloConfig} from "@/infrastructure/providers/apollo/config";
 import {loadSourcingUsage} from "@/infrastructure/sqlite/sourcing-limits";
 
 export const dynamic="force-dynamic";
+export const metadata = { title: "Today" };
 
 async function renderTodayPage(){
   if(isDemoMode())return <DemoToday/>;
@@ -30,13 +31,15 @@ async function renderTodayPage(){
   const health=`${gmailReady?"Gmail ready":"Gmail needs attention"} · ${apolloStatus}`;
   const tasks:Array<{href:string;title:string;detail:string;count:string|number;attention?:boolean;actionLabel?:string}>=[];
   if(uncertain>0)tasks.push({href:"/drafts",title:`Resolve ${uncertain} uncertain ${uncertain===1?"send":"sends"}`,detail:"Confirm the existing result before any retry.",count:uncertain});
-  if(!gmailReady)tasks.push({href:workflow.gmail.connectionState==="reauthorization-required"?"/gmail/reconnect":"/",title:workflow.gmail.connectionState==="reauthorization-required"?"Reconnect Gmail":"Gmail needs attention",detail:gmailReason,count:"!",actionLabel:workflow.gmail.connectionState==="reauthorization-required"?"Reconnect Gmail":"Open System"});
-  if(drafts.length>0)tasks.push({href:"/drafts",title:reviewable>0?`Review ${reviewable} prepared ${reviewable===1?"draft":"drafts"}`:`Continue ${drafts.length} active ${drafts.length===1?"draft":"drafts"}`,detail:"The next message is ready with intent, evidence, and safety checks.",count:drafts.length});
+  if(reviewable>0)tasks.push({href:"/drafts",title:`Review ${reviewable} prepared ${reviewable===1?"draft":"drafts"}`,detail:"The next message is ready with intent, evidence, and safety checks.",count:reviewable});
+  const gmailBlockedWork=drafts.some((item)=>item.state==="approved"||item.state==="gmail-draft-created");
+  if(!gmailReady&&gmailBlockedWork)tasks.push({href:workflow.gmail.connectionState==="reauthorization-required"?"/gmail/reconnect":"/",title:workflow.gmail.connectionState==="reauthorization-required"?"Reconnect Gmail":"Gmail needs attention",detail:gmailReason,count:"!",actionLabel:workflow.gmail.connectionState==="reauthorization-required"?"Reconnect Gmail":"Open Settings"});
+  if(drafts.length>reviewable+uncertain&&!gmailBlockedWork)tasks.push({href:"/drafts",title:`Continue ${drafts.length} active ${drafts.length===1?"draft":"drafts"}`,detail:"Continue from the next unfinished message.",count:drafts.length});
   if(relationships>0)tasks.push({href:"/sent",title:`${relationships} ${relationships===1?"relationship needs":"relationships need"} attention`,detail:"Review replies and follow-up decisions in Sent.",count:relationships});
-  tasks.push({href:"/candidates",title:lowSupply?"Candidate supply needs attention":"Candidate supply is healthy",detail:`${available} actionable ${available===1?"person is":"people are"} available across the reviewed recipient groups.`,count:available,attention:lowSupply});
+  if(lowSupply)tasks.push({href:"/candidates",title:"Candidate supply needs attention",detail:`${available} actionable ${available===1?"person is":"people are"} available across the reviewed recipient groups.`,count:available,attention:true});
   const hasWork=tasks.length>0;
   const primary=tasks[0];
-  const later=tasks.slice(1).filter((task)=>task.attention||task.href!=="/candidates");
+  const later=tasks.slice(1);
   return <NetworkCommandShell current="today" status={health}>
     <div className={styles.today}>
       <section className={styles.now}>
@@ -47,7 +50,7 @@ async function renderTodayPage(){
         </article>:null}
         {later.length?<section className={styles.later}><h2>After that</h2>{later.map(task=><Link key={`${task.href}-${task.title}`} href={task.href}><span><strong>{task.title}</strong><small>{task.detail}</small></span><b>{task.count}</b></Link>)}</section>:null}
       </section>
-      {uncertain>0||!gmailReady?<details className={styles.live} open>
+      {uncertain>0||!gmailReady?<details className={styles.live}>
         <summary>{uncertain>0||!gmailReady?"System attention required":"Systems healthy"}</summary>
         <header><h2>Operational state</h2><span>Local production</span></header>
         <dl>

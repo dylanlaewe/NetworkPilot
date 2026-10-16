@@ -72,3 +72,6 @@
 @media (prefers-reduced-motion: reduce) {
   .surface *, .surface *::before, .surface *::after { transition: none !important; animation-duration: .01ms !important; }
 }
+
+/* Signal Ledger */
+.surface{--transaction-line:#d8cfc2;--transaction-ink:#17152b;--transaction-muted:#6f6a77;--transaction-accent:#617cf3;--transaction-focus:#7c90ff}.surface :is(button,input,select,textarea,summary):focus-visible{outline-color:var(--transaction-focus)}.field{border-color:#cfc5b7;border-radius:8px;background:#fffdf8}.primary,.secondary{border-radius:999px;font-weight:700}.menu{border-color:#d8cfc2;border-radius:12px;background:#fffdf8;box-shadow:0 20px 48px #17152b24}

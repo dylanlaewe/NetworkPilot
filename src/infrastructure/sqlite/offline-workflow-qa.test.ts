@@ -29,7 +29,7 @@ beforeEach(()=>{
 });
 afterEach(()=>{repository.close();vi.useRealTimers();vi.unstubAllEnvs();vi.unstubAllGlobals();rmSync(directory,{recursive:true,force:true});});
 const reviews=()=>loadQueueReviews(repository,at);
-const history=()=>JSON.stringify(["gmail_draft_operations","manual_outreach_records","manual_outreach_audit","outreach_events","drafts"].map(table=>repository.native.prepare(`SELECT * FROM ${table}`).all()));
+const history=()=>JSON.stringify(["gmail_draft_operations","gmail_relationship_links","gmail_lifecycle_events","gmail_lifecycle_sync_runs","gmail_lifecycle_sync_state","manual_outreach_records","manual_outreach_audit","outreach_events","drafts"].map(table=>repository.native.prepare(`SELECT * FROM ${table}`).all()));
 describe("persisted offline queue under exhausted Apollo budget",()=>{
   it("projects distinct stable fixture aliases while keeping private records useful as first name plus last initial",()=>{
     const first=loadDailyCommandCenter(at).reserve.map((candidate)=>candidate.recipient);
