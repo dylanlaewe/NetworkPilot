@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-16T23:41:27Z",
+  "generatedAt": "2026-10-29T16:05:17Z",
   "title": "Design System: NetworkPilot Conversational Workspace",
   "extensions": {
     "colorMeta": {
@@ -38,6 +38,7 @@
       { "name": "state-fast", "value": "150ms ease-out", "purpose": "Navigation, row, and selection feedback." },
       { "name": "state-standard", "value": "160ms ease-out", "purpose": "Buttons, borders, and tonal-plane changes." },
       { "name": "pressed", "value": "scale(.985)", "purpose": "Tactile acknowledgement for enabled buttons." },
+      { "name": "brand-thread-draw", "value": "1.25s cubic-bezier(.2,.8,.2,1)", "purpose": "Product-only loading or connection states draw each open path once per cycle; the mark remains static at rest." },
       { "name": "reduced-motion", "value": ".01ms", "purpose": "Removes nonessential motion while preserving visible state." }
     ],
     "breakpoints": [
@@ -47,6 +48,14 @@
     ]
   },
   "components": [
+    {
+      "name": "Continuity Thread Mark",
+      "kind": "custom",
+      "refersTo": "brand-mark-primary",
+      "description": "The paired open correspondence turns that identify NetworkPilot without carrying product status.",
+      "html": "<a class=\"ds-brand-link\" href=\"#\" aria-label=\"NetworkPilot\"><svg class=\"ds-brand-mark\" viewBox=\"0 0 64 64\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M34 10H24C15.2 10 8 17.2 8 26s7.2 16 16 16h6\"/><path d=\"M30 22h10c8.8 0 16 7.2 16 16s-7.2 16-16 16h-6\"/></svg></a>",
+      "css": ".ds-brand-link{width:40px;height:40px;display:grid;place-items:center;border-radius:8px;background:transparent;color:#2f7568;text-decoration:none;transition:background-color 150ms ease-out}.ds-brand-mark{width:24px;height:24px;display:block;overflow:visible}.ds-brand-mark path{fill:none;stroke:currentColor;stroke-width:6.5;stroke-linecap:round;stroke-linejoin:round}.ds-brand-link:hover{background:#f1f1f2}.ds-brand-link:active{background:#ececee}.ds-brand-link:focus-visible{outline:3px solid #76a99f;outline-offset:2px}"
+    },
     {
       "name": "Primary Action",
       "kind": "button",
@@ -118,18 +127,20 @@
     }
   ],
   "narrative": {
-    "northStar": "The Quiet Conversation",
-    "overview": "NetworkPilot feels like a private conversation with a capable networking assistant. A persistent neutral sidebar keeps the product familiar, while the main canvas gives one decision room to breathe. The interface is direct, low-noise, and premium through proportion and restraint rather than decoration.\n\nThe product retains its own identity through charcoal ink, paper-white work surfaces, mist-gray navigation, and a restrained evergreen signal. Correspondence, people, and the next useful action lead; pipeline machinery and healthy infrastructure recede. Familiar conversational-workspace structure is a usability model, never permission to copy another product's logo, assets, or brand identity.",
+    "northStar": "Continuity Thread",
+    "overview": "NetworkPilot feels like a private conversation with a capable networking assistant. Its signature is the Continuity Thread: paired open correspondence turns with a shared passage from one thoughtful exchange into the next useful relationship action. The forms stay open rather than closing into a knot, preserving continuity without implying automation, certainty, or a finished relationship.\n\nA persistent neutral sidebar keeps the product familiar, while the main canvas gives one decision room to breathe. Charcoal ink, paper-white work surfaces, mist-gray navigation, and scarce evergreen keep the interface direct, low-noise, and premium through proportion and restraint rather than decoration. Correspondence, people, and the next useful action lead; pipeline machinery and healthy infrastructure recede. Familiar conversational-workspace structure is a usability model, never permission to copy another product's logo, assets, or brand identity.",
     "keyCharacteristics": [
       "A 248px mist-gray sidebar anchors the desktop workspace; it compacts to 218px before becoming mobile chrome.",
       "Centered reading and writing surfaces keep the active relationship decision dominant.",
       "Moderate type, short labels, line icons, and ordinary controls make the interface feel immediately legible.",
       "White and near-white planes carry nearly the entire interface; evergreen appears only for selection, progress, focus, and healthy status.",
+      "The paired open-turn mark gives the quiet workspace a recognizable identity without becoming decoration or a state indicator.",
       "Mobile uses a 56px top bar and a 64px labeled bottom navigation instead of shrinking the desktop sidebar."
     ],
     "rules": [
       { "name": "The One Accent Rule", "body": "Evergreen carries selection, progress, focus, and healthy state; it is not a decorative fill and should remain visually scarce.", "section": "colors" },
       { "name": "The Semantic Exception Rule", "body": "Blue, ochre, and red appear only when state meaning requires them. They do not compete with evergreen as brand colors.", "section": "colors" },
+      { "name": "The Fixed Mark Rule", "body": "The primary mark is evergreen, the monochrome mark is charcoal, and reversed marks are white; warning, error, progress, and success never recolor the logo or use it as a status indicator.", "section": "colors" },
       { "name": "The Moderate Scale Rule", "body": "Application headings establish place without behaving like marketing headlines; the normal desktop ceiling is 26px.", "section": "typography" },
       { "name": "The Sentence-Case Rule", "body": "Navigation, actions, and structural labels read like ordinary interface language. Do not introduce tracked uppercase kickers as visual decoration.", "section": "typography" },
       { "name": "The One Work Surface Rule", "body": "Every route presents one dominant decision, editor, list-detail pair, or briefing—not a grid of equal-weight widgets.", "section": "layout" },
@@ -137,12 +148,15 @@
       { "name": "The Flat Workspace Rule", "body": "Permanent queues, inspectors, headers, and editors stay unshadowed; use plane contrast, hairlines, and selection rails instead.", "section": "elevation" },
       { "name": "The Temporary Lift Rule", "body": "Strong elevation is reserved for a transient layer that interrupts the current task.", "section": "elevation" },
       { "name": "The Quiet Corner Rule", "body": "Corners soften the workspace without turning every region into a card: 8–10px for controls, 14px for panels, and 16px only for a focal surface.", "section": "shapes" },
-      { "name": "The Functional Circle Rule", "body": "Circular geometry communicates identity or state, never ornament.", "section": "shapes" }
+      { "name": "The Functional Circle Rule", "body": "Circular geometry communicates identity or state, never ornament.", "section": "shapes" },
+      { "name": "The Open Thread Rule", "body": "Keep both correspondence turns open, separate, and legible; never close, interweave, double-outline, rotate, or add nodes to the mark.", "section": "shapes" }
     ],
     "dos": [
       "Do use the persistent neutral sidebar, centered work, and ordinary icon-led controls to make navigation immediately familiar.",
       "Do keep one dominant task or relationship decision in view and let healthy infrastructure recede.",
       "Do reserve evergreen for selection, progress, focus, and healthy status.",
+      "Do use the paired open Continuity Thread at 24px or larger and the dedicated optical cut only at 16px favicon scale.",
+      "Do keep the mark static at rest and provide the complete static mark immediately when reduced motion is requested.",
       "Do use 8–16px corners intentionally and keep permanent work surfaces nearly flat.",
       "Do preserve visible labels, 44px touch targets, keyboard focus, and reduced-motion behavior on compact screens."
     ],
@@ -150,6 +164,8 @@
       "Don't copy another company's logo, assets, brand marks, or proprietary visual identity; borrow only the familiar conversational-workspace topology.",
       "Don't restore oversized editorial headings, stage rails, command-center decoration, or a generic card dashboard.",
       "Don't flood the canvas with evergreen, semantic colors, gradients, glass, or ornamental effects.",
+      "Don't replace the Continuity Thread with a node graph, N or NP monogram, closed knot, sparkle, rocket, radar, or generic AI symbol.",
+      "Don't recolor or animate the logo to communicate warning, error, progress, success, or any other product status.",
       "Don't turn every section into a floating rounded card or give permanent panels dialog-level shadows.",
       "Don't hide lifecycle meaning, primary actions, or navigation labels to make a compact viewport fit."
     ]

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">NetworkPilot — Thoughtful outreach, one relationship at a time</title>
+  <desc id="desc">A quiet white NetworkPilot social card with the green Continuity Thread mark and charcoal wordmark.</desc>
+  <rect width="1200" height="630" fill="#F7F7F8"/>
+  <rect x="56" y="56" width="1088" height="518" rx="32" fill="#FFFFFF"/>
+  <g transform="translate(85 118) scale(4.35)" fill="none" stroke="#2F7568" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M34 10H24C15.2 10 8 17.2 8 26s7.2 16 16 16h6"/>
+    <path d="M30 22h10c8.8 0 16 7.2 16 16s-7.2 16-16 16h-6"/>
+  </g>
+  <text x="438" y="260" fill="#202123" font-family="ui-sans-serif,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="76" font-weight="650" letter-spacing="-2.2">NetworkPilot</text>
+  <text x="442" y="337" fill="#202123" font-family="ui-sans-serif,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="33" font-weight="520" letter-spacing="-0.4">Thoughtful outreach, one relationship at a time.</text>
+  <text x="442" y="397" fill="#6B6C70" font-family="ui-sans-serif,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="24" font-weight="400">Review every message. Keep the history. Choose the next step.</text>
+  <path d="M442 455h142" stroke="#2F7568" stroke-width="6" stroke-linecap="round"/>
+</svg>

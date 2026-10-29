@@ -4,6 +4,7 @@ import styles from "./network-command.module.css";
 import { RecipientBucketNavigation, type BucketNavigationData } from "./recipient-bucket-navigation";
 import { CommandMenu } from "./command-menu";
 import { Icon } from "./ui/glyph";
+import { BrandMark } from "./brand-mark";
 
 export type NetworkDestination = "today" | "drafts" | "sent" | "candidates" | "resumes" | "system";
 
@@ -26,7 +27,7 @@ export function NetworkNavigation({ current, status }: { current: NetworkDestina
   return <>
     <aside className={styles.sidebar} aria-label="NetworkPilot navigation">
       <div className={styles.sidebarHeader}>
-        <Link className={styles.brand} href="/today"><span className={styles.brandMark} aria-hidden="true">N</span><strong>NetworkPilot</strong></Link>
+        <Link className={styles.brand} href="/today"><BrandMark className={styles.brandMark} /><strong>NetworkPilot</strong></Link>
         <span className={styles.personalBadge}>Personal</span>
       </div>
       <Link className={styles.newOutreach} href="/candidates"><Icon name="candidates" /><span>New outreach</span><kbd>⌘ N</kbd></Link>
@@ -41,7 +42,7 @@ export function NetworkNavigation({ current, status }: { current: NetworkDestina
       <div className={styles.profile} title={status}><span className={styles.profileMark} aria-hidden="true">D</span><span><strong>Dylan</strong><small>{status}</small></span><Icon className={styles.profileChevron} name="chevron" /></div>
     </aside>
     <header className={styles.mobileHeader}>
-      <Link className={styles.brand} href="/today"><span className={styles.brandMark} aria-hidden="true">N</span><strong>NetworkPilot</strong></Link>
+      <Link className={styles.brand} href="/today"><BrandMark className={styles.brandMark} size={26} /><strong>NetworkPilot</strong></Link>
     </header>
     <nav className={styles.mobileNav} aria-label="Primary navigation">
       {primaryDestinations.map(({ id, label }) => <Link key={id} href={`/${id}`} aria-current={current === id ? "page" : undefined}><NetworkIcon name={id} /><span>{label}</span></Link>)}

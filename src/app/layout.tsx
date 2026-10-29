@@ -1,14 +1,53 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./product.css";
 import { GmailLifecyclePulse } from "./gmail-lifecycle-pulse";
 
+const publicOrigin =
+  process.env.NEXT_PUBLIC_NETWORKPILOT_URL?.trim() ||
+  (process.env.NODE_ENV === "development" ? "http://localhost:3000" : undefined);
+const socialImageUrl = publicOrigin
+  ? new URL("/brand/networkpilot-og.png", publicOrigin).toString()
+  : undefined;
+
 export const metadata: Metadata = {
+  metadataBase: publicOrigin ? new URL(publicOrigin) : undefined,
   title: {
     default: "NetworkPilot",
     template: "%s — NetworkPilot",
   },
   description: "A private workspace for thoughtful professional outreach planning.",
+  applicationName: "NetworkPilot",
+  manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [
+      { url: "/brand/networkpilot-favicon.svg", type: "image/svg+xml", sizes: "any" },
+      { url: "/brand/favicon-32.png", type: "image/png", sizes: "32x32" },
+      { url: "/brand/favicon-16.png", type: "image/png", sizes: "16x16" },
+    ],
+    apple: [{ url: "/brand/apple-touch-icon.png", type: "image/png", sizes: "180x180" }],
+    other: [{ rel: "mask-icon", url: "/brand/networkpilot-mask-icon.svg", color: "#2f7568" }],
+  },
+  openGraph: {
+    type: "website",
+    siteName: "NetworkPilot",
+    title: "NetworkPilot",
+    description: "Thoughtful outreach, one relationship at a time.",
+    images: socialImageUrl
+      ? [{ url: socialImageUrl, width: 1200, height: 630, alt: "NetworkPilot — thoughtful outreach, one relationship at a time" }]
+      : undefined,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "NetworkPilot",
+    description: "Thoughtful outreach, one relationship at a time.",
+    images: socialImageUrl ? [socialImageUrl] : undefined,
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#2f7568",
+  colorScheme: "light",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

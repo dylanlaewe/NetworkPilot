@@ -1,12 +1,10 @@
 .loading,.error{max-width:840px;margin:0 auto;padding:clamp(72px,12vh,122px) 34px 64px}
-.loading{display:grid;grid-template-columns:20px 1fr;align-items:center;gap:12px;color:var(--muted)}
-.spinner{width:18px;height:18px;border:2px solid #d6ddd9;border-top-color:var(--accent);border-radius:50%;animation:spin 760ms linear infinite}
+.loading{display:grid;grid-template-columns:28px 1fr;align-items:center;gap:12px;color:var(--muted)}
+.loadingMark{grid-column:1;grid-row:1 / span 2;align-self:center}
 .loading strong{font-size:14px;font-weight:620}.loading small{grid-column:2;color:var(--muted);font-size:12px}
 .lines{grid-column:1/-1;display:grid;gap:14px;margin-top:28px}.lines i{height:12px;border-radius:4px;background:#e6e9e5}.lines i:nth-child(1){width:min(55%,520px)}.lines i:nth-child(2){width:min(82%,720px)}.lines i:nth-child(3){width:min(68%,610px)}
 .error small{color:var(--danger);font-size:12px;font-weight:620}.error h1{max-width:640px;margin:8px 0 12px;font-size:clamp(32px,5vw,46px);font-weight:600;line-height:1.1;letter-spacing:-.035em}.error p{max-width:62ch;margin:0;color:var(--muted);font-size:15px;line-height:1.6}.error button{min-height:46px;margin-top:24px;padding:10px 17px;border:1px solid var(--ink);border-radius:10px;background:var(--ink);color:#fff;cursor:pointer;font-size:14px;font-weight:620}.error button:hover{background:#343532;border-color:#343532}
-@keyframes spin{to{transform:rotate(360deg)}}
 @media(max-width:760px){.loading,.error{padding:54px 18px 42px}.error button{width:100%}}
-@media(prefers-reduced-motion:reduce){.spinner{animation:none;border-top-color:#d6ddd9;background:var(--accent-soft)}}
 
 /* Signal Ledger */
-.loading,.error{max-width:980px;padding-inline:46px}.loading{color:var(--muted)}.spinner{border-color:#d4cbbc;border-top-color:var(--accent)}.lines i{border-radius:2px;background:#e1dacf}.error small{color:var(--danger);font-weight:750;letter-spacing:.08em}.error h1{font-size:clamp(38px,5vw,58px);font-weight:690;color:var(--ink)}.error button{border-radius:999px;background:var(--ink);font-weight:700}
+.loading,.error{max-width:980px;padding-inline:46px}.loading{color:var(--muted)}.lines i{border-radius:2px;background:#e1dacf}.error small{color:var(--danger);font-weight:750;letter-spacing:.08em}.error h1{font-size:clamp(38px,5vw,58px);font-weight:690;color:var(--ink)}.error button{border-radius:999px;background:var(--ink);font-weight:700}

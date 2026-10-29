@@ -1,0 +1,24 @@
+.mark {
+  width: var(--brand-mark-size, 28px);
+  height: var(--brand-mark-size, 28px);
+  display: block;
+  flex: none;
+  overflow: visible;
+}
+
+.tile { color: #fff; }
+.thread { color: var(--accent, #2f7568); }
+
+.loading path {
+  stroke-dasharray: .74 .26;
+  stroke-dashoffset: 1;
+  animation: trace 1.25s cubic-bezier(.2,.8,.2,1) infinite;
+}
+
+@keyframes trace {
+  55%, 100% { stroke-dashoffset: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading path { animation: none; stroke-dasharray: 1 0; stroke-dashoffset: 0; }
+}

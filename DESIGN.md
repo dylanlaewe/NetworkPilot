@@ -1,6 +1,6 @@
 ---
 name: NetworkPilot Conversational Workspace
-description: A quiet personal networking workbench with familiar navigation, centered work, and one clear next action.
+description: A quiet personal networking workbench identified by the open, conversational Continuity Thread.
 colors:
   ink: "#202123"
   muted-ink: "#6b6c70"
@@ -61,6 +61,12 @@ spacing:
   xl: "30px"
   xxl: "48px"
 components:
+  brand-mark-primary:
+    backgroundColor: "transparent"
+    textColor: "{colors.evergreen}"
+    size: "24px"
+    height: "24px"
+    width: "24px"
   primary-action:
     backgroundColor: "{colors.ink}"
     textColor: "{colors.paper}"
@@ -113,11 +119,11 @@ components:
 
 ## Overview
 
-**Creative North Star: "The Quiet Conversation"**
+**Creative North Star: "Continuity Thread"**
 
-NetworkPilot feels like a private conversation with a capable networking assistant. A persistent neutral sidebar keeps the product familiar, while the main canvas gives one decision room to breathe. The interface is direct, low-noise, and premium through proportion and restraint rather than decoration.
+NetworkPilot feels like a private conversation with a capable networking assistant. Its signature is the Continuity Thread: paired open correspondence turns with a shared passage from one thoughtful exchange into the next useful relationship action. The forms stay open rather than closing into a knot, preserving continuity without implying automation, certainty, or a finished relationship.
 
-The product retains its own identity through charcoal ink, paper-white work surfaces, mist-gray navigation, and a restrained evergreen signal. Correspondence, people, and the next useful action lead; pipeline machinery and healthy infrastructure recede. Familiar conversational-workspace structure is a usability model, never permission to copy another product's logo, assets, or brand identity.
+A persistent neutral sidebar keeps the product familiar, while the main canvas gives one decision room to breathe. Charcoal ink, paper-white work surfaces, mist-gray navigation, and scarce evergreen keep the interface direct, low-noise, and premium through proportion and restraint rather than decoration. Correspondence, people, and the next useful action lead; pipeline machinery and healthy infrastructure recede. Familiar conversational-workspace structure is a usability model, never permission to copy another product's logo, assets, or brand identity.
 
 **Key Characteristics:**
 
@@ -125,6 +131,7 @@ The product retains its own identity through charcoal ink, paper-white work surf
 - Centered reading and writing surfaces keep the active relationship decision dominant.
 - Moderate type, short labels, line icons, and ordinary controls make the interface feel immediately legible.
 - White and near-white planes carry nearly the entire interface; evergreen appears only for selection, progress, focus, and healthy status.
+- The paired open-turn mark gives the quiet workspace a recognizable identity without becoming decoration or a state indicator.
 - Mobile uses a 56px top bar and a 64px labeled bottom navigation instead of shrinking the desktop sidebar.
 
 ## Colors
@@ -159,6 +166,8 @@ The palette is deliberately near-monochrome: charcoal and cool grays establish t
 **The One Accent Rule.** Evergreen carries selection, progress, focus, and healthy state; it is not a decorative fill and should remain visually scarce.
 
 **The Semantic Exception Rule.** Blue, ochre, and red appear only when state meaning requires them. They do not compete with evergreen as brand colors.
+
+**The Fixed Mark Rule.** The primary mark is evergreen, the monochrome mark is charcoal, and reversed marks are white; warning, error, progress, and success never recolor the logo or use it as a status indicator.
 
 ## Typography
 
@@ -209,13 +218,24 @@ The permanent application is almost flat. White, mist gray, selection rails, and
 
 ## Shapes
 
-Small controls and navigation use compact 8–10px corners. List-detail workspaces and calm containers use 14px corners, while the singular Today task may reach 16px. Circles belong to avatars, brand marks, status nodes, and small identity cues. Full pills are limited to compact identity or status badges; they are not the default shape for buttons or navigation.
+Small controls and navigation use compact 8–10px corners. List-detail workspaces and calm containers use 14px corners, while the singular Today task may reach 16px. Circles belong to avatars, status nodes, and small identity cues. The brand mark is its own silhouette: two confident monoline correspondence turns with rounded terminals, a shared central passage, and visibly open ends. Full pills are limited to compact identity or status badges; they are not the default shape for buttons or navigation.
 
 **The Quiet Corner Rule.** Corners soften the workspace without turning every region into a card: 8–10px for controls, 14px for panels, and 16px only for a focal surface.
 
 **The Functional Circle Rule.** Circular geometry communicates identity or state, never ornament.
 
+**The Open Thread Rule.** Keep both correspondence turns open, separate, and legible; never close, interweave, double-outline, rotate, or add nodes to the mark.
+
 ## Components
+
+### Brand Mark and Wordmarks
+
+- **Primary Mark:** evergreen Continuity Thread on paper or mist, never smaller than 24 CSS pixels. Keep at least one stroke width of clear space around it.
+- **Optical Favicon:** use the dedicated 16px favicon cut, whose wider central separation preserves both open terminals. Do not enlarge that simplified cut or substitute the standard mark at favicon scale.
+- **Wordmarks:** pair the mark with the full `NetworkPilot` name in the native UI sans at 650 weight. Horizontal wordmarks need at least half the mark's height of clear space and a minimum width of 120px; never abbreviate the identity to an N or NP monogram.
+- **App Icon:** place the white Continuity Thread on an evergreen rounded square, never smaller than 24 CSS pixels.
+- **Motion:** identity placements remain static at rest. Only a product loading or connection state may draw the open paths once per cycle with the 1.25-second ease-out trace; reduced-motion mode shows the complete static mark immediately. Embedded and third-party assets stay static.
+- **Accessibility:** when the full product name is adjacent, hide the SVG from assistive technology. A standalone interactive mark receives the accessible name `NetworkPilot`; editorial or social alt text may read `NetworkPilot Continuity Thread logo`.
 
 ### Sidebar Navigation
 
@@ -268,6 +288,8 @@ Small controls and navigation use compact 8–10px corners. List-detail workspac
 - **Do** use the persistent neutral sidebar, centered work, and ordinary icon-led controls to make navigation immediately familiar.
 - **Do** keep one dominant task or relationship decision in view and let healthy infrastructure recede.
 - **Do** reserve evergreen for selection, progress, focus, and healthy status.
+- **Do** use the paired open Continuity Thread at 24px or larger and the dedicated optical cut only at 16px favicon scale.
+- **Do** keep the mark static at rest and provide the complete static mark immediately when reduced motion is requested.
 - **Do** use 8–16px corners intentionally and keep permanent work surfaces nearly flat.
 - **Do** preserve visible labels, 44px touch targets, keyboard focus, and reduced-motion behavior on compact screens.
 
@@ -276,5 +298,7 @@ Small controls and navigation use compact 8–10px corners. List-detail workspac
 - **Don't** copy another company's logo, assets, brand marks, or proprietary visual identity; borrow only the familiar conversational-workspace topology.
 - **Don't** restore oversized editorial headings, stage rails, command-center decoration, or a generic card dashboard.
 - **Don't** flood the canvas with evergreen, semantic colors, gradients, glass, or ornamental effects.
+- **Don't** replace the Continuity Thread with a node graph, N or NP monogram, closed knot, sparkle, rocket, radar, or generic AI symbol.
+- **Don't** recolor or animate the logo to communicate warning, error, progress, success, or any other product status.
 - **Don't** turn every section into a floating rounded card or give permanent panels dialog-level shadows.
 - **Don't** hide lifecycle meaning, primary actions, or navigation labels to make a compact viewport fit.

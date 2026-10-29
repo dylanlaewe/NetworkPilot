@@ -51,7 +51,7 @@
 .sidebarHeader { min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 8px; }
 .brand { min-width: 0; min-height: 42px; display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; }
 .brand strong { overflow: hidden; font-size: 15px; font-weight: 650; letter-spacing: -.015em; text-overflow: ellipsis; white-space: nowrap; }
-.brandMark { width: 28px; height: 28px; display: grid; flex: none; place-items: center; border-radius: 50%; background: #202123; color: #fff; font-size: 12px; font-weight: 720; letter-spacing: -.03em; }
+.brandMark { flex: none; }
 .personalBadge { padding: 3px 7px; border: 1px solid #dedee0; border-radius: 999px; color: #77787c; font-size: 10px; }
 .newOutreach { min-height: 44px; display: grid; grid-template-columns: 20px minmax(0,1fr) auto; align-items: center; gap: 10px; margin-top: 6px; padding: 9px 11px; border: 1px solid #dedee0; border-radius: 10px; background: #fff; color: var(--ink); text-decoration: none; transition: background-color 160ms ease-out, border-color 160ms ease-out, box-shadow 160ms ease-out; }
 .newOutreach:hover { border-color: #d2d2d5; background: #fbfbfc; box-shadow: 0 1px 2px #0000000f; }
@@ -87,7 +87,7 @@
   .sidebar { display: none; }
   .workspace { width: 100%; max-width: 100vw; min-height: calc(100dvh - 120px); margin: 0; }
   .mobileHeader { position: fixed; z-index: 40; inset: 0 auto auto 0; width: 100vw; height: 56px; display: flex; align-items: center; padding: 0 max(56px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left)); border-bottom: 1px solid var(--line); background: rgba(255,255,255,.96); color: var(--ink); }
-  .mobileHeader .brand { min-height: 44px; }.mobileHeader .brandMark { width: 26px; height: 26px; }
+  .mobileHeader .brand { min-height: 44px; }
   .mobileNav { position: fixed; z-index: 45; inset: auto auto 0 0; width: 100vw; height: calc(64px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); padding: 0 max(4px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(4px,env(safe-area-inset-left)); border-top: 1px solid var(--line); background: rgba(255,255,255,.97); }
   .mobileNav a { position: relative; min-width: 0; min-height: 58px; display: grid; place-items: center; align-content: center; gap: 3px; padding: 4px 2px; color: #77787c; font-size: 10px; text-align: center; text-decoration: none; }
   .mobileNav a[aria-current="page"] { color: var(--ink); font-weight: 620; }

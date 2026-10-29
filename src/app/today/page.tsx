@@ -15,6 +15,7 @@ import {resolveManualOutreachDatabaseSelection} from "@/infrastructure/sqlite/ma
 import {readApolloConfig} from "@/infrastructure/providers/apollo/config";
 import {loadSourcingUsage} from "@/infrastructure/sqlite/sourcing-limits";
 import {Icon} from "@/app/ui/glyph";
+import {BrandMark} from "@/app/brand-mark";
 
 export const dynamic="force-dynamic";
 export const metadata = { title: "Today" };
@@ -48,7 +49,7 @@ async function renderTodayPage(){
       <header className={styles.topbar}><strong>Today</strong><span>{date}</span></header>
       <section className={styles.conversation}>
         <header className={styles.welcome}>
-          <span className={styles.assistantMark} aria-hidden="true">N</span>
+          <BrandMark className={styles.assistantMark} size={32} />
           <div><h1>{hasWork?"Ready when you are, Dylan":"You’re all caught up"}</h1><p>{hasWork?"One clear next step. Chosen from your networking workflow.":"There’s no prepared work waiting for your attention."}</p></div>
         </header>
         {primary?<article className={styles.primaryTask}>
