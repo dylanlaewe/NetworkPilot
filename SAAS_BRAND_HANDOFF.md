@@ -1,14 +1,14 @@
-# NetworkPilot SaaS Brand Integration Handoff
+# NetworkPilot SaaS Cutout Architecture Handoff
 
-## Why integration is deferred
+## Current integration status
 
-The verified SaaS repository is `/Users/dylanlaewe/Projects/Active/network-pilot-saas`. On October 29, 2026 it had active uncommitted work in the exact brand integration surfaces: `src/app/layout.tsx`, `src/app/globals.css`, `src/app/page.tsx`, `src/app/login/page.tsx`, `src/app/pricing/page.tsx`, `src/components/public-shell.tsx`, onboarding actions, auth routes, and related activation files. No SaaS files were changed, reset, or overwritten by the brand task.
+The verified SaaS repository is `/Users/dylanlaewe/Projects/Active/network-pilot-saas`. It was clean when this handoff was refreshed on November 1, 2026. This documentation task did not modify that repository; applying the identity remains a separate implementation task.
 
-Apply this handoff after the active maturity work is committed or moved to a non-overlapping branch.
+The SaaS product truth, routes, auth behavior, billing, operator tools, guest mode, and existing public copy remain authoritative. This handoff changes identity, shared visual tokens, metadata, and the minimum shell styling needed to support them. It does not authorize a SaaS workflow redesign.
 
-## Shared package to copy unchanged
+## Source of truth to copy
 
-Copy the contents of this repository’s `public/brand/` directory to `network-pilot-saas/public/brand/`, excluding any QA-only files (none remain in the final package). The canonical sources are:
+Copy this repository's `public/brand/` directory to `network-pilot-saas/public/brand/`. The canonical Cutout sources are:
 
 - `networkpilot-mark.svg`
 - `networkpilot-mark-monochrome.svg`
@@ -25,39 +25,69 @@ Copy the contents of this repository’s `public/brand/` directory to `network-p
 - `networkpilot-wordmark-compact-reversed.svg`
 - `networkpilot-loading-mark.svg`
 - `networkpilot-og-source.svg`
+- `networkpilot-identity-sheet.svg`
 
-Copy the PNG exports and their embedded provenance metadata as binary files; do not re-save them through an image editor.
+Copy PNG exports and their embedded provenance metadata as binary files; do not re-save them through an image editor. The primary mark is graphite/alloy, the reversed mark is the fixed light facet family, and Guide Cobalt is not a logo color.
+
+## Shared implementation to port
+
+Port the personal app's current `src/app/brand-mark.tsx` and `src/app/brand-mark.module.css` into SaaS-local components. Keep the three faceted paths and these behaviors:
+
+- default size 28px;
+- graphite face `#191A1D`, alloy top `#85888F`, graphite side `#3E4045`;
+- contextual reversed values on graphite surfaces;
+- loading-only top and side facet settle at 1.25s with `cubic-bezier(.2,.8,.2,1)`;
+- no static-placement animation;
+- `prefers-reduced-motion: reduce` removes facet animation;
+- decorative SVG behavior when adjacent text already says NetworkPilot;
+- accessible name `NetworkPilot` when the mark stands alone.
 
 ## File-by-file application
 
-| SaaS file | Integration |
+| SaaS file | Required integration |
 | --- | --- |
-| `src/components/brand-mark.tsx` | Add the shared React `BrandMark` component from the personal app. Preserve decorative behavior when adjacent text names NetworkPilot; use an accessible name only when the mark stands alone. |
-| `src/components/brand-mark.module.css` | Copy the static and loading styles. Keep the paired-turn draw as the only logo motion and preserve the reduced-motion static fallback. The standalone loading SVG is intentionally static; animation belongs in this component only. |
-| `src/components/public-shell.tsx` | Replace both `.route-mark` placeholders in `PublicHeader` and `PublicFooter` with `<BrandMark/>`. Keep the existing truthful public copy and navigation. |
-| `src/components/app-nav.tsx` | Replace desktop and mobile `.route-mark` placeholders with `<BrandMark/>`. Do not change route structure, workspace identity, guest state, or sign-out behavior. |
-| `src/components/auth-entry.tsx` | Replace the auth `.route-mark` placeholder with `<BrandMark/>`. Keep the existing sign-in, sign-up, guest, Google, and email state logic unchanged. |
-| `src/app/globals.css` | Remove the old `.route-mark`/child-`i` construction and its rotation/box-shadow hover treatment. Size the real SVG at 28px in product/public shells and 26px in the mobile bar. Do not animate static identity placements. |
-| `src/app/layout.tsx` | Keep `APP_URL` as `metadataBase`; add the same icon family, manifest link, OG image metadata, Twitter image metadata, and `themeColor: #2f7568` used by the personal implementation. Preserve current title and truthful SaaS description. |
-| `src/app/manifest.ts` | Change `background_color` to `#ffffff`, `theme_color` to `#2f7568`, and provide 192, 512, and maskable 512 PNG entries from `/brand/`. Preserve the SaaS start URL chosen by the product team. |
-| `src/app/icon.svg` | Replace the placeholder N icon with `public/brand/networkpilot-app-icon.svg` geometry. |
+| `src/components/brand-mark.tsx` | Add the shared faceted `BrandMark`. Preserve `size`, `appearance`, `loading`, `label`, and decorative semantics. |
+| `src/components/brand-mark.module.css` | Port the graphite/alloy facets and settle keyframes. Keep loading motion facet-based; do not add path-draw animation. |
+| `src/components/public-shell.tsx` | Replace both `.route-mark` placeholders in `PublicHeader` and `PublicFooter` with the real mark. Keep public navigation and truthful copy unchanged. |
+| `src/components/app-nav.tsx` | Replace desktop and mobile `.route-mark` placeholders with the real mark. Use the reversed facet values on the graphite rail/top bar; preserve workspace, guest, route, and sign-out behavior. |
+| `src/components/auth-entry.tsx` | Replace the auth `.route-mark` placeholder with the primary Cutout. Keep all Google, email, guest, preview, and recovery states unchanged. |
+| `src/app/globals.css` | Remove the old `.route-mark`/child-`i` construction and any rotation or decorative hover. Introduce Cutout Architecture tokens, the three-pixel `#3D5AF1` focus outline with two-pixel offset, and corrected muted labels. Keep existing page behavior intact. |
+| `src/app/layout.tsx` | Preserve `APP_URL` as `metadataBase`, current title, SaaS description, authors, and robots. Add the full icon family, OG/Twitter image metadata, manifest, and graphite theme color listed below. |
+| `src/app/manifest.ts` | Preserve the SaaS start URL `/`. Set `background_color` to `#f2f1ed`, `theme_color` to `#191a1d`, and add 192, 512, and maskable 512 PNG entries. |
+| `src/app/icon.svg` | Replace the placeholder icon with `networkpilot-app-icon.svg` geometry. |
 | `src/app/favicon.ico` | Copy the generated 32px favicon from the personal app. |
-| `src/app/app/loading.tsx` | Add the animated `BrandMark` before the loading skeleton or replace the circular loading-focus placeholder with it. Keep `role=status`, the live-region text, and the existing skeleton layout. |
-| `src/app/error.tsx` | Replace the generic `!` route node with the static mark; keep the explicit recovery actions and error reference. Error meaning must remain in text, not in logo color. |
-| `src/app/app/error.tsx` | Add the static mark near the error heading without replacing the warning copy or recovery actions. |
-| `src/app/global-error.tsx` | Inline the two-path white/evergreen SVG beside the NetworkPilot name because this surface cannot rely on the normal shell. Update the old cream/dark-green inline colors to paper, charcoal, and evergreen. |
-| `src/app/not-found.tsx` | No direct edit required after `PublicPage` uses the new brand component. Keep the route-recovery copy. |
-| `src/app/page.tsx` | No structural redesign. The new `PublicHeader`/`PublicFooter` should carry the identity; use the Continuity Thread only once more if the hero needs a restrained product cue. Do not turn it into background decoration. |
-| `src/app/login/page.tsx` | No direct edit required after `AuthEntry` is updated. |
-| `src/app/signup/page.tsx` | No direct edit required after `AuthEntry` is updated. |
-| `src/app/app/onboarding/page.tsx` | No structural change required. It inherits the product shell; do not introduce a separate onboarding visual identity. |
-| `src/app/app/settings/**` | No page-level mark required. Settings, billing, integrations, team, and security inherit the product shell. Preserve provider and billing state semantics. |
-| `src/app/app/operator/page.tsx` | No page-level mark required. Operator surfaces inherit the shell; keep operational density and alert semantics unchanged. |
-| `src/lib/auth/email-delivery.ts` | Add a compact branded header to HTML email: 40–48px hosted PNG app icon from `${APP_URL}/brand/favicon-48.png` plus visible `NetworkPilot` text and an evergreen rule. Retain the plain-text product name, expiry, single-use, and ignore-if-unrequested copy. Use visible text as fallback when remote images are blocked. |
+| `src/app/app/loading.tsx` | Add `<BrandMark loading />` to the existing status/skeleton. Keep `role="status"`, live-region text, and the current skeleton layout. |
+| `src/app/error.tsx` | Replace the generic `!` route node with the static Cutout. Keep recovery actions and error reference; error meaning remains in text, not logo color. |
+| `src/app/app/error.tsx` | Add the static Cutout near the error heading without changing the no-auto-retry statement, Help path, or recovery actions. |
+| `src/app/global-error.tsx` | Inline the three faceted paths because this surface cannot depend on the normal shell. Use mineral `#F2F1ED`, graphite `#191A1D`, alloy `#85888F`, graphite side `#3E4045`, and the cobalt action color. |
+| `src/app/not-found.tsx` | No direct change is required after `PublicPage` uses the real mark. Keep route-recovery copy. |
+| `src/app/page.tsx` | No structural redesign. The shared public header/footer carry the identity; if the hero uses the mark, use it once as a product cue rather than background decoration. |
+| `src/app/login/page.tsx` | No direct change is required after `AuthEntry` is updated. |
+| `src/app/signup/page.tsx` | No direct change is required after `AuthEntry` is updated. |
+| `src/app/app/onboarding/page.tsx` | No separate onboarding identity. Inherit the app shell and preserve activation semantics. |
+| `src/app/app/settings/**` | No page-level mark. Inherit the shell and preserve provider, team, security, integration, and billing state. |
+| `src/app/app/operator/page.tsx` | No page-level mark. Preserve operational density and explicit alert semantics. |
+| `src/lib/auth/email-delivery.ts` | Add a compact branded HTML header: hosted 40–48px app-icon PNG plus visible `NetworkPilot` text. Use visible text as fallback when images are blocked. Change email ink to graphite, supporting copy to the corrected muted value, and CTA to Guide Cobalt; preserve plain text, expiry, single-use, and ignore-if-unrequested copy. |
+
+## Shared Cutout Architecture values
+
+| Token | Value | SaaS use |
+| --- | --- | --- |
+| Graphite | `#191A1D` | Product rail, primary text, metadata theme color |
+| Mineral | `#F2F1ED` | Application and manifest background |
+| Chalk | `#FCFCFA` | Editors, panels, menus, dialogs |
+| Alloy | `#85888F` | Primary mark top facet |
+| Graphite side | `#3E4045` | Primary mark side facet and offset facets |
+| Guide Cobalt | `#3D5AF1` | Primary actions, selection, caret, and focus |
+| Deep Guide | `#2F48C9` | Cobalt hover |
+| Muted Graphite | `#666970` | Supporting labels on light surfaces |
+| Mineral Line | `#D7D5D0` | Durable boundaries |
+
+The focus treatment is `outline: 3px solid #3D5AF1; outline-offset: 2px`. Confirm at least 3:1 contrast on graphite, mineral, and chalk. Use the lighter shipped dark-surface labels for the graphite rail rather than reusing `#666970` there.
 
 ## Metadata values
 
-Use these paths:
+Use these personal-app paths while preserving the SaaS title and copy:
 
 ```ts
 icons: {
@@ -67,19 +97,28 @@ icons: {
     { url: "/brand/favicon-16.png", type: "image/png", sizes: "16x16" },
   ],
   apple: [{ url: "/brand/apple-touch-icon.png", type: "image/png", sizes: "180x180" }],
-  other: [{ rel: "mask-icon", url: "/brand/networkpilot-mask-icon.svg", color: "#2f7568" }],
+  other: [{ rel: "mask-icon", url: "/brand/networkpilot-mask-icon.svg", color: "#191a1d" }],
 },
 openGraph: {
-  images: [{ url: "/brand/networkpilot-og.png", width: 1200, height: 630, alt: "NetworkPilot — thoughtful outreach, one relationship at a time" }],
+  images: [{
+    url: "/brand/networkpilot-og.png",
+    width: 1200,
+    height: 630,
+    alt: "NetworkPilot — thoughtful outreach, one relationship at a time",
+  }],
 },
 twitter: { card: "summary_large_image", images: ["/brand/networkpilot-og.png"] },
 ```
 
-## Required SaaS verification after application
+Use `themeColor: "#191a1d"` in the viewport metadata. The mask icon color is graphite, not cobalt. The OG asset already contains the mineral field, graphite mass, faceted mark, and a narrow cobalt guide.
+
+## Required SaaS verification
 
 1. Run typecheck, lint, unit tests touching auth/email, and `next build`.
-2. Capture marketing home, login/signup, onboarding, Today, billing/settings, operator, error, and loading states at 1440×900 and 390×844.
-3. Confirm 16/24/32px icon legibility, monochrome/reversed variants, and the maskable safe zone.
-4. Inspect rendered `<head>` output, `/manifest.webmanifest`, all icon responses, and the 1200×630 OG image.
-5. Verify focus, reduced motion, long workspace names, guest accounts, email-image blocking, and no horizontal overflow.
-6. Run the SaaS repository’s Impeccable detector once, then the independent finish reviewer with those screenshots.
+2. Capture marketing home, pricing, login, signup, onboarding, Today, settings/billing, operator, loading, not-found, page-error, workspace-error, and global-error states at 1440×900 and 390×844.
+3. Confirm the primary, monochrome, reversed, favicon, app-icon, and maskable variants at their shipped sizes and backgrounds.
+4. Inspect rendered `<head>`, `/manifest.webmanifest`, icon responses, mask-icon color, theme color, and the 1200×630 OG image.
+5. Verify the three-pixel cobalt focus outline on graphite, mineral, and chalk; dark-surface muted labels; reduced motion; long workspace names; guest accounts; and no horizontal overflow.
+6. Verify the mark never changes color to represent success, warning, error, loading, provider health, or billing state.
+7. Test email with remote images enabled and blocked; visible NetworkPilot text, action, expiry, and single-use copy must remain understandable.
+8. Run the SaaS repository's Impeccable detector, then its independent finish review with the final screenshots.

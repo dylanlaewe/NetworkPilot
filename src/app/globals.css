@@ -1,12 +1,12 @@
 :root {
-  --ink: #17152b;
-  --muted: #6f6a77;
-  --cream: #f1ece3;
-  --paper: #fffdf8;
-  --sage: #e5e9ff;
-  --green: #4059c7;
-  --lime: #f5b4a8;
-  --line: rgba(23, 21, 43, 0.15);
+  --ink: #191a1d;
+  --muted: #666970;
+  --cream: #f2f1ed;
+  --paper: #fcfcfa;
+  --sage: #e8ebff;
+  --green: #3d5af1;
+  --lime: #a2a5ac;
+  --line: rgba(25, 26, 29, 0.15);
   --font-sans: "Avenir Next", Avenir, "Segoe UI", sans-serif;
   --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
 }
@@ -18,10 +18,7 @@ body { margin: 0; background: var(--cream); color: var(--ink); font-family: var(
 a { color: inherit; text-decoration: none; }
 .nav { height: 76px; padding: 0 clamp(24px, 5vw, 76px); display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); background: rgba(251,250,246,.92); }
 .brand { display: flex; align-items: center; font: 700 21px var(--font-sans); letter-spacing: -.7px; }
-.brand > span:last-child { color: var(--green); }
-.brand-mark { width: 31px; height: 31px; margin-right: 11px; background: var(--ink); border-radius: 50%; display: flex; align-items: end; justify-content: center; gap: 2px; padding-bottom: 8px; }
-.brand-mark i { display: block; width: 3px; border-radius: 3px; background: var(--lime); }
-.brand-mark i:nth-child(1) { height: 6px; }.brand-mark i:nth-child(2) { height: 11px; }.brand-mark i:nth-child(3) { height: 16px; }
+.brand-mark { width:31px; height:31px; margin-right:11px; --brand-face:#191a1d; --brand-top:#85888f; --brand-side:#3e4045; }
 .nav-meta { display: flex; align-items: center; gap: 22px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
 .private-label { color: var(--muted); }
 .mode-pill { padding: 9px 13px; border: 1px solid #b7d5c0; border-radius: 99px; color: var(--green); background: #edf6ed; font-weight: 700; }

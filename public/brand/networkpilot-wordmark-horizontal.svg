@@ -1,7 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 64" role="img" aria-labelledby="title desc">
-  <title id="title">NetworkPilot</title>
-  <desc id="desc">NetworkPilot horizontal wordmark with the Continuity Thread symbol.</desc>
-  <path d="M34 10H24C15.2 10 8 17.2 8 26s7.2 16 16 16h6" fill="none" stroke="#2F7568" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M30 22h10c8.8 0 16 7.2 16 16s-7.2 16-16 16h-6" fill="none" stroke="#2F7568" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="78" y="40.5" fill="#202123" font-family="ui-sans-serif,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="29" font-weight="650" letter-spacing="-0.7">NetworkPilot</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 80" role="img" aria-labelledby="title"><title id="title">NetworkPilot</title><g transform="translate(5 8)"><path fill="#191A1D" fill-rule="evenodd" d="M10 8h31l13 13v31l-4 4H22L8 42V12l2-4Zm15 15v21h10l10-10V23H25Z"/><path fill="#85888F" d="M41 8l13 13h-9L33 8Z"/><path fill="#3E4045" d="M45 21h9v31l-4 4h-9l4-4V34Z"/></g><text x="82" y="52" fill="#191A1D" font-family="Avenir Next,Avenir,Segoe UI,sans-serif" font-size="37" font-weight="680" letter-spacing="-1.4">NetworkPilot</text></svg>

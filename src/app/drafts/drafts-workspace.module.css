@@ -80,8 +80,8 @@
   .contextBar{min-height:126px;padding:12px 4px 24px;border-bottom:1px solid var(--ink)}
   .contextBar h1{font-size:clamp(48px,5vw,72px);line-height:.92}
   .creationRegion{margin:0;border-width:0 0 1px;border-radius:0}
-  .queue{border-width:0 1px;border-radius:0}.message{border-width:0 1px 0 0;border-radius:0;border-left:6px solid var(--canvas)}
-  .dock{border-width:1px 1px 0 6px;border-left-color:var(--canvas);border-radius:0}
+  .queue{border-width:0 1px;border-radius:0}.message{border-width:0 1px 0 1px;border-radius:0}
+  .dock{border-width:1px 1px 0;border-radius:0}
 }
 
 /* Quiet Ledger refinement */
@@ -90,23 +90,19 @@
 .contextBar h1{font-weight:610;letter-spacing:-.035em}.creationRegion[open]>summary{background:#f7f9f7}.creationSubmit button,.primary{border-radius:10px;background:#34413d;font-weight:620}.creationQuantity input:checked+span{border-color:#9fb3ad;background:#e6eeeb;color:#58756d}
 .queue{background:#f1f3f1}.planeLabel,.queue>section>h2{background:#ebeeec;color:var(--muted);font-weight:650;letter-spacing:.05em}.queue>section>button{border-bottom-color:var(--line)}.queue>section>button::before{background:#b3bdb9;box-shadow:0 0 0 4px #f1f3f1}.queue>section>button:hover{background:#ecefec}.queue>section>button[aria-selected="true"]::before{background:#78958d;box-shadow:0 0 0 4px #e6eeeb}.queue button strong,.messageHeader strong,.subject input{font-weight:610}.queue button i,.mobileEvidence>summary{color:#607b73}
 .dock{background:#f7f9f7}.secondaryActions button,.secondaryActions summary{border-radius:8px}.backdrop{background:rgba(37,48,45,.34);backdrop-filter:none}.sendDialog,.reconcileDialog{box-shadow:0 24px 68px rgba(37,48,45,.18)}
-@media(min-width:761px){.contextBar{min-height:112px;border-bottom-color:var(--line)}.contextBar h1{font-size:clamp(44px,4vw,56px);line-height:1}.message{border-left-color:var(--canvas)}.dock{border-left-color:var(--canvas)}}
+@media(min-width:761px){.contextBar{min-height:112px;border-bottom-color:var(--line)}.contextBar h1{font-size:clamp(44px,4vw,56px);line-height:1}}
 
-/* Conversation workspace: draft queue beside a calm writing thread. */
-.shell { --ink:#202123;--muted:#6b6c70;--canvas:#fff;--paper:#fff;--soft:#f1f1f2;--accent:#2f7568;--accent-soft:#e7f0ed;--signal:#527c88;--signal-soft:#eaf1f3;--line:#e5e5e7; background:#fff; font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
-.contextBar h1 { font-size:26px; font-weight:620; letter-spacing:-.025em; }
-.creationRegion { border-color:#e2e2e4; border-radius:12px; }.creationRegion[open]>summary { background:#f7f7f8; }
-.creationSubmit button,.primary { border-color:#202123; border-radius:10px; background:#202123; }
-.queue { border-color:#e2e2e4; background:#f7f7f8; }.planeLabel,.queue>section>h2 { background:#f1f1f2; color:#77787c; letter-spacing:0; text-transform:none; }
-.queue>section>button { border-bottom-color:#e5e5e7; }.queue>section>button::before { display:none; }.queue>section>button:hover { background:#efeff0; }.queue>section>button[aria-selected="true"] { background:#fff; box-shadow:inset 3px 0 var(--accent); }
-.message { border-color:#e2e2e4; background:#fff; }.editor { max-width:760px; }.messageHeader strong,.subject input { font-weight:620; }
-.dock { border-color:#e2e2e4; background:#f7f7f8; }.secondaryActions button,.secondaryActions summary { border-radius:8px; }
+/* Cutout Architecture: a graphite shell around one precise writing plane. */
+.shell{--ink:#191a1d;--muted:#666970;--canvas:#f2f1ed;--paper:#fcfcfa;--soft:#e9e8e4;--accent:#3d5af1;--accent-soft:#e8ebff;--signal:#5e6fd0;--signal-soft:#eceeff;--line:#d7d5d0;background:var(--canvas);font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.shell ::selection{background:#dbe0ff;color:var(--ink)}.shell :is(a,button,input,select,textarea,summary):focus-visible{outline-color:#3d5af1}
+.contextBar h1{font-size:27px;font-weight:670;letter-spacing:-.03em}.creationRegion{border-color:var(--line);border-radius:12px 12px 4px 12px;background:var(--paper)}.creationRegion[open]>summary{background:#f0efeb}.creationSubmit button,.primary{border-color:var(--accent);border-radius:10px;background:var(--accent);font-weight:650}.creationSubmit button:hover,.primary:hover{background:#2f48c9}
+.queue{border-color:var(--line);background:#e9e8e4}.planeLabel,.queue>section>h2{background:#deddd8;color:#666970;letter-spacing:0;text-transform:none}.queue>section>button{border-bottom-color:#d2d0ca}.queue>section>button::before{display:none}.queue>section>button:hover{background:#e2e1dc}.queue>section>button[aria-selected="true"]{background:var(--paper);box-shadow:inset 3px 0 var(--accent)}
+.message{border-color:var(--line);background:var(--paper)}.editor{max-width:760px}.messageHeader strong,.subject input{font-weight:650}.subject input{border-bottom-color:var(--line)}
+.dock{border-color:var(--line);background:#f7f6f2}.secondaryActions button,.secondaryActions summary{border-radius:8px}
 @media(min-width:761px) {
-  .workspace { margin-left:248px; grid-template-columns:330px minmax(0,1fr); padding:24px 30px 0; }
+  .workspace{margin-left:240px;grid-template-columns:330px minmax(0,1fr);padding:24px 30px 0}
   .contextBar { min-height:68px; padding:8px 2px 16px; border-bottom:0; }.contextBar h1 { font-size:26px; }
   .creationRegion { margin:0 0 12px; border-width:1px; border-radius:12px; }
-  .queue { border:1px solid var(--line); border-right:0; border-radius:14px 0 0 14px; }
-  .message { border:1px solid var(--line); border-bottom:0; border-left:1px solid var(--line); border-radius:0 14px 0 0; }
-  .dock { border:1px solid var(--line); border-top:0; border-left:1px solid var(--line); border-radius:0 0 14px 0; }
+  .queue{border:1px solid var(--line);border-right:0;border-radius:14px 0 0 5px}.message{border:1px solid var(--line);border-bottom:0;border-left:1px solid var(--line);border-radius:0 14px 4px 0}.dock{border:1px solid var(--line);border-top:0;border-left:1px solid var(--line);border-radius:0 0 4px 0}
 }
-@media(min-width:761px) and (max-width:900px){.workspace{margin-left:218px;grid-template-columns:280px minmax(0,1fr);padding-inline:20px}}
+@media(min-width:761px) and (max-width:900px){.workspace{margin-left:216px;grid-template-columns:280px minmax(0,1fr);padding-inline:20px}}

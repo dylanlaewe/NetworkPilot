@@ -16,16 +16,16 @@
   .header h1{font-size:clamp(48px,5vw,72px);line-height:.92}
   .status{margin:0;border-radius:0;border-bottom:1px solid var(--line)}
   .workspace{min-height:calc(100dvh - 199px);grid-template-columns:390px minmax(0,1fr);border-width:0 1px;border-radius:0;box-shadow:none}
-  .detail{border-left:6px solid var(--canvas)}
+  .detail{border-left:1px solid var(--line)}
 }
 
 /* Quiet Ledger refinement */
 .header h1{font-weight:610;letter-spacing:-.035em}.upload>summary,.upload button,.edit button,.defaultResume button{border-radius:10px;background:#34413d;font-weight:620}.workspace{border-color:var(--line);box-shadow:0 18px 48px rgba(37,48,45,.045)}.list{background:#f1f3f1}.list>a{border-bottom-color:var(--line)}.list>a:hover{background:#ecefec}.list>a>span{border-color:#d8dfdc;background:#fff;color:#607b73}.list strong,.detail h2{font-weight:610}.document{border-color:#a8bbb5;background:#e9efec;color:#607b73}.defaultResume{background:#edf3f0}
-@media(min-width:761px){.header{min-height:112px;border-bottom-color:var(--line)}.header h1{font-size:clamp(44px,4vw,56px);line-height:1}.detail{border-left-color:var(--canvas)}}
+@media(min-width:761px){.header{min-height:112px;border-bottom-color:var(--line)}.header h1{font-size:clamp(44px,4vw,56px);line-height:1}}
 
-/* Conversation workspace: private files in a familiar list-detail view. */
-.page { background:#fff; }.header h1 { font-size:26px; font-weight:620; letter-spacing:-.025em; }.upload>summary,.upload button,.edit button,.defaultResume button { border-color:#202123; border-radius:10px; background:#202123; }
-.workspace { border-color:#e2e2e4; border-radius:14px; box-shadow:none; }.list { background:#f7f7f8; }.list>a { border-bottom-color:#e5e5e7; }.list>a:hover { background:#efeff0; }.list>a[aria-current="page"] { background:#fff; box-shadow:inset 3px 0 var(--accent); }.list>a>span { border-color:#dedee0; color:#5e6f6a; }.document { border-color:#cbd8d4; background:#eef4f2; color:#2f7568; }.defaultResume { background:#eef4f2; }
+/* Cutout Architecture: private files in a faceted list-detail register. */
+.page{background:var(--canvas)}.header h1{font-size:27px;font-weight:670;letter-spacing:-.03em}.upload>summary,.upload button,.edit button,.defaultResume button{border-color:var(--accent);border-radius:10px;background:var(--accent)}
+.workspace{border-color:var(--line);border-radius:14px 14px 5px 14px;background:var(--paper);box-shadow:0 18px 44px #1d1e210d}.list{background:#e9e8e4}.list>a{border-bottom-color:#d2d0ca}.list>a:hover{background:#e2e1dc}.list>a[aria-current="page"]{background:var(--paper);box-shadow:inset 3px 0 var(--accent)}.list>a>span{border-color:#c8c7c2;color:#55585f;border-radius:8px 8px 3px 8px}.document{border-color:#c8ceff;background:#edf0ff;color:var(--accent);border-radius:9px 9px 3px 9px}.defaultResume{background:#eceffb}
 @media(min-width:761px){
-  .page { padding:24px 30px 0; }.header,.status,.workspace,.empty { max-width:1180px; }.header { min-height:68px; margin:0; padding:8px 2px 16px; border:0; }.header h1 { font-size:26px; }.status { margin-bottom:12px; border-radius:10px; }.workspace { min-height:calc(100dvh - 92px); grid-template-columns:340px minmax(0,1fr); border-width:1px; }.detail { border-left:1px solid var(--line); }
+  .page{padding:24px 30px 0}.header,.status,.workspace,.empty{max-width:1180px}.header{min-height:68px;margin:0;padding:8px 2px 16px;border:0}.header h1{font-size:27px}.status{margin-bottom:12px;border-radius:10px}.workspace{min-height:calc(100dvh - 92px);grid-template-columns:340px minmax(0,1fr);border-width:1px}.detail{border-left:1px solid var(--line)}
 }

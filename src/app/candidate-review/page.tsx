@@ -10,6 +10,7 @@ import {
 import { correctRecipientBucketAction, reviewCandidateAction } from "./actions";
 import {migrationRequiredView} from "@/app/migration-required";
 import {openRuntimeRepository} from "@/infrastructure/sqlite/runtime";
+import {BrandMark} from "@/app/brand-mark";
 
 export const dynamic = "force-dynamic";
 
@@ -34,12 +35,8 @@ async function renderCandidateReviewPage({
     <main>
       <nav className="nav">
         <Link className="brand" href="/">
-          <span className="brand-mark">
-            <i />
-            <i />
-            <i />
-          </span>
-          Network<span>Pilot</span>
+          <BrandMark className="brand-mark" size={28}/>
+          NetworkPilot
         </Link>
         <div className="nav-meta">
           <Link href={enabled ? "/candidates" : "/"}>

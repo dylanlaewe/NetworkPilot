@@ -2,69 +2,91 @@
 
 ## Brand idea
 
-**Continuity Thread** is a pair of open correspondence turns with a shared passage. One side carries the thoughtful message, the other carries the next turn, and the open center leaves room for the useful relationship action that follows. The forms never close into a knot: NetworkPilot preserves continuity without implying automation, certainty, or a finished relationship.
+**A · Original Cutout** is a compact faceted object with an inset chamber. Its asymmetric graphite mass, alloy top face, darker side face, and cut lower corner feel constructed, inspectable, and deliberate. The mark earns meaning through the NetworkPilot name and product behavior rather than pretending to be a literal network, route, N, P, or automation symbol.
 
-Use the identity to make the product recognizable, not louder. NetworkPilot remains a quiet conversational workspace with white work surfaces, mist-gray navigation, charcoal ink, and restrained evergreen.
+**Cutout Architecture** extends the same material logic into the product: graphite structure, mineral ground, chalk work planes, alloy facets, and one cobalt guide. The identity makes NetworkPilot recognizable without making a private daily workspace loud.
 
 ## Direction study
 
-Three original directions were tested in one color at 16, 24, and 32 pixels:
+The faceted family study compared four volume systems:
 
-| Direction | Idea | Result |
+| Direction | Construction | Result |
 | --- | --- | --- |
-| **Continuity Thread** | Paired open correspondence turns sharing a forward passage | **Chosen.** Meaningful without text, flexible across product, auth, email, and marketing, and supported by a distinct optical favicon cut. |
-| Reply Fold | A folded message edge turning outward into a reply | Strong for email, but read too narrowly as “send” and weakened the relationship-history story. |
-| Contact Index | An address-book tab with a forward opening | Useful and legible, but felt static and CRM-like rather than conversational. |
+| **A · Original Cutout** | Asymmetric block, inset chamber, compact mass | **Chosen.** Most ownable silhouette, strongest small-size behavior, and enough mystery to gain meaning from the NetworkPilot name. |
+| B · Bevel | Portal, visible faces, deeper volume | Clear depth, but more generic and architectural. |
+| C · Split Volume | Fitted planes, tension, motion | Energetic, but the separated construction overemphasized motion. |
+| D · Isoframe | Open cube, balanced planes, maximum dimension | Legible volume, but too close to generic isometric software branding. |
 
-The chosen direction also outperformed catalog-inspired alternatives that depended on dense grids, coded labels, or interface spectacle. Those systems conflicted with NetworkPilot’s calm operating environment; their useful discipline survives as strict small-size geometry, systematic spacing, and one purposeful loading motion.
+A second meaning study held the Original Cutout as the control against Routed Cutout, Heading Cutout, and Relay Cutout. The control remained strongest: explicit route, waypoint, and network cues made the object easier to explain but less distinctive. The selected identity is therefore the original object, paired consistently with the full NetworkPilot name.
 
 ## Logo system
 
-- **Primary mark:** evergreen Continuity Thread on white or mist.
-- **Horizontal wordmark:** primary mark plus `NetworkPilot` in the platform UI sans, 650 weight.
-- **Compact wordmark:** primary mark plus a two-line full name. Do not abbreviate it to “NP.”
-- **Monochrome:** charcoal on light backgrounds.
-- **Reversed:** white on charcoal or evergreen.
-- **App icon:** white Continuity Thread on an evergreen rounded square.
-- **Optical favicon:** at 16 pixels, use `networkpilot-favicon.svg`; its wider central separation keeps both open terminals distinct. Do not use this simplified cut above favicon scale.
-- **Minimum size:** 24 CSS pixels for the primary mark; 16 pixels for the optical favicon; 24 pixels for the app icon; 120 pixels wide for the horizontal wordmark.
-- **Clear space:** keep at least one stroke width around the mark and half the mark’s height around a wordmark.
+- **Primary depth mark:** graphite face (`#191A1D`), alloy top (`#85888F`), and graphite side (`#3E4045`) on mineral or chalk.
+- **Monochrome mark:** the complete silhouette and chamber in graphite for one-color production.
+- **Reversed mark:** light face (`#F5F4F1`), light alloy (`#A2A5AC`), and reversed side (`#60636A`) on graphite.
+- **Horizontal wordmark:** depth mark plus `NetworkPilot` in Avenir Next/Avenir/Segoe UI, 680 weight.
+- **Compact wordmark:** depth mark centered above the full product name. Never abbreviate it to N or NP.
+- **Product component:** 28px in the desktop shell, 26px in the mobile header, and 36px as the Today assistant cue. Do not shrink the full depth mark below 24px without a small-size check.
+- **Favicon:** use `networkpilot-favicon.svg` at 16px; its square graphite tile and simplified chalk object are the optical cut for that scale.
+- **App icon:** use the graphite rounded-square family with the reversed faceted object. Preserve the maskable safe zone.
+- **Loading mark:** top and side facets may settle into the completed object. The mark never spins, pulses, or changes semantic color.
+- **Clear space:** keep the outer mass, side facet, and chamber unobstructed; never crop the right facet or place text inside the chamber.
 
-Do not rotate, close, interweave, outline twice, add nodes, add sparkles, place text inside the path, or recolor the mark with semantic warning/error colors.
+Do not rotate, skew, outline, add nodes, insert arrows, flatten the facets into an N or P, or replace the object with a node graph, route map, cockpit, radar, sparkle, rocket, or generic AI emblem.
 
 ## Color roles
 
 | Role | Value | Use |
 | --- | --- | --- |
-| Evergreen signal | `#2F7568` | Primary mark, focus, selection, progress, healthy state |
-| Deep evergreen | `#28665B` | Hover or stronger interaction state |
-| Charcoal ink | `#202123` | Wordmarks, primary text, decisive actions |
-| Paper | `#FFFFFF` | Reading and writing surfaces |
-| Mist | `#F7F7F8` | Navigation and quiet grouped surfaces |
-| Hairline | `#E5E5E7` | Durable boundaries |
+| Graphite mass | `#191A1D` | Navigation, primary mark face, primary text, app icon ground |
+| Mineral ground | `#F2F1ED` | Product canvas and social-card field |
+| Chalk plane | `#FCFCFA` | Editors, inspectors, dialogs, readable work surfaces |
+| Alloy facet | `#85888F` | Primary mark top face and dimensional cue |
+| Graphite side | `#3E4045` | Primary mark side face and offset facet |
+| Guide cobalt | `#3D5AF1` | Action, selection, progress, caret, and keyboard focus |
+| Deep guide | `#2F48C9` | Cobalt hover and stronger active state |
+| Muted graphite | `#666970` | Supporting labels on light surfaces |
+| Mineral line | `#D7D5D0` | Durable plane boundaries |
 
-Evergreen remains scarce. Blue, ochre, and red retain semantic meanings and never become logo colors.
+Guide cobalt is not a logo color. Success, warning, and error remain separate semantic systems and never recolor the mark. The accessibility correction standardizes a three-pixel `#3D5AF1` focus outline with a two-pixel offset and uses the shipped darker light-surface labels plus lighter graphite-surface labels to maintain at least 3:1 contrast on graphite, mineral, and chalk.
 
 ## Typography, icons, and imagery
 
-Use the native UI sans stack already defined by the product. Hierarchy comes from moderate scale, 400–650 weights, compact tracking, and generous line height. The wordmark is typeset rather than treated as a decorative display face.
+Daily product typography uses the native UI sans stack. Product headings normally stop at 27–28px, correspondence uses 15px with generous line height, and labels use 12–13px at 620–650 weight. The authored SVG wordmarks use Avenir Next/Avenir/Segoe UI at 680 weight with compact negative tracking.
 
-Product icons are compact line icons with rounded caps and joins, normally 18–20 pixels and approximately 1.6px stroke weight. Do not mix filled pictograms, emoji, or ornamental AI imagery into the system.
+Product icons remain compact line icons with rounded caps and joins, normally 18–20px at approximately 1.65px stroke weight. They are functional controls, not miniature Cutout marks.
 
-Favor real people, correspondence, and work context when imagery is useful. Otherwise use the product itself. Avoid generic node networks, glowing brains, dashboards-as-decoration, rockets, radar, and artificial “AI magic” scenes.
+Favor the product, real people, correspondence, and real work context. If dimensional illustration is needed, use one restrained cut plane or the mark itself. Avoid generic node networks, glowing brains, dashboards as decoration, literal cockpits, radar, rockets, and artificial “AI magic” scenes.
 
 ## Motion
 
-The static mark does not wiggle, pulse, or rotate. A loading or connection state may draw the open thread once per cycle with an ease-out curve in the product component. Under `prefers-reduced-motion: reduce`, show the complete static mark immediately. The standalone `networkpilot-loading-mark.svg` is deliberately static so embedded documents and third-party surfaces cannot bypass that preference.
+The identity and product share one authored motion grammar: planar settle.
+
+- The Today focal work face settles from a seven-pixel offset over 460ms with `cubic-bezier(.16,1,.3,1)` and then stays still.
+- In product loading, the mark's top and side facets may settle over 1.25s with `cubic-bezier(.2,.8,.2,1)`.
+- Static shell, wordmark, favicon, app-icon, email, and social placements do not animate.
+- Under `prefers-reduced-motion: reduce`, the final object and final work plane appear immediately.
 
 ## Accessibility and labels
 
-- When the full product name is visible beside the mark, mark the SVG decorative (`aria-hidden="true"`).
+- When visible text already says NetworkPilot, mark the adjacent SVG decorative (`aria-hidden="true"`).
 - When the mark stands alone as a link or control, give the interactive element the accessible name `NetworkPilot`.
-- For editorial or social use, alt text may read: `NetworkPilot Continuity Thread logo`.
-- Do not encode status with the logo or color alone.
-- White on evergreen and charcoal on white both exceed WCAG AA for their intended uses.
+- For editorial or social use, alt text may read: `NetworkPilot Cutout logo`.
+- The exported primary SVG title is `NetworkPilot Cutout`; its description is `A compact faceted object with an inset chamber.`
+- Never use logo color, facet position, or logo animation as the sole carrier of product status.
+- Keyboard focus uses the shared cobalt outline; warning, error, and success retain explicit text or icon labels.
 
 ## Asset map
 
-Source SVGs and implementation exports live in `public/brand/`. The primary source is `networkpilot-mark.svg`; `networkpilot-favicon.svg` is the 16px optical cut; the social-card source is `networkpilot-og-source.svg`. Horizontal and compact wordmarks each ship in evergreen, monochrome, and reversed variants. Raster exports are generated from these source files and should not be hand-edited.
+Canonical sources and implementation exports live in `public/brand/`:
+
+- `networkpilot-mark.svg`, `networkpilot-mark-monochrome.svg`, and `networkpilot-mark-reversed.svg`
+- `networkpilot-favicon.svg` and PNG favicon exports
+- `networkpilot-app-icon.svg`, `networkpilot-mask-icon.svg`, and `networkpilot-maskable-icon.svg`
+- Horizontal and compact wordmarks in primary, monochrome, and reversed variants
+- `networkpilot-loading-mark.svg`
+- `networkpilot-og-source.svg` and `networkpilot-og.png`
+- `networkpilot-identity-sheet.svg` and `networkpilot-identity-sheet.png`
+- PWA and Apple touch PNG exports
+
+Raster exports carry provenance metadata and should be copied as binary files, not re-saved through an image editor. The selected identity is dated November 2026 on the identity sheet.

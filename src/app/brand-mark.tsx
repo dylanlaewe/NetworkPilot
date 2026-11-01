@@ -14,8 +14,10 @@ export function BrandMark({ className, size = 28, appearance = "tile", loading =
   const style = { "--brand-mark-size": `${size}px` } as CSSProperties;
 
   return <svg className={classes} style={style} viewBox="0 0 64 64" role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true} focusable="false">
-    {appearance === "tile" ? <rect width="64" height="64" rx="15" fill="#2f7568" /> : null}
-    <path d="M34 10H24C15.2 10 8 17.2 8 26s7.2 16 16 16h6" fill="none" stroke="currentColor" strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" pathLength="1" />
-    <path d="M30 22h10c8.8 0 16 7.2 16 16s-7.2 16-16 16h-6" fill="none" stroke="currentColor" strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" pathLength="1" />
+    <g className={styles.object}>
+      <path className={styles.face} fillRule="evenodd" d="M10 8h31l13 13v31l-4 4H22L8 42V12l2-4Zm15 15v21h10l10-10V23H25Z" />
+      <path className={styles.topFacet} d="M41 8l13 13h-9L33 8Z" />
+      <path className={styles.sideFacet} d="M45 21h9v31l-4 4h-9l4-4V34Z" />
+    </g>
   </svg>;
 }

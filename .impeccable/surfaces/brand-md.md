@@ -2,21 +2,21 @@
 version: 1
 slug: "brand-md"
 primary_target: "BRAND.md"
-related_targets: ["src/app/network-command-shell.tsx","src/app/layout.tsx","public/brand/networkpilot-mark.svg"]
+related_targets: ["src/app/network-command-shell.tsx","src/app/layout.tsx","src/app/brand-mark.tsx","public/brand/networkpilot-mark.svg"]
 ---
 
 # NetworkPilot brand identity
 
 ## Direction contract
 
-**THESIS:** NetworkPilot’s identity is the Continuity Thread: paired open correspondence turns sharing a clear passage from one thoughtful exchange into the next useful relationship action. It refuses generic node graphs, closed AI knots, sparkles, rockets, radar, and an unexplained letterform.
+**THESIS:** NetworkPilot's identity is A · Original Cutout: one compact faceted object with an asymmetric mass and inset chamber, extended into a calm operating architecture. It refuses literal node maps, letter monograms, and generic isometric software marks.
 
-**OWN-WORLD:** Two confident monoline turns, rounded terminals, charcoal ink, paper white, mist gray, and restrained evergreen. The mark is deliberately open rather than interwoven; it remains legible in one color and at 16px, while wordmarks use the product’s moderate system typography without ornamental branding.
+**OWN-WORLD:** Graphite structure, warm mineral ground, chalk work planes, cool alloy facets, and one controlled cobalt guide. The primary mark remains graphite and alloy; cobalt belongs to action and focus rather than the logo.
 
-**STORY:** A person begins a careful message, receives or records the next turn, and keeps the relationship moving without losing its history. The identity should feel quiet at rest and subtly alive only when a connection is being prepared or restored.
+**STORY:** NetworkPilot turns a relevant person into a truthful message through deliberate, human-reviewed steps. The Cutout behaves like a constructed, inspectable object; the product uses the same tonal faces and clipped planes to make hierarchy visible without exposing pipeline machinery.
 
-**FIRST VIEWPORT:** The personal workspace keeps its familiar 248px mist sidebar and white work surface. The Continuity Thread replaces the placeholder N in the sidebar and mobile header, then reappears as the single authored motion in loading. Product hierarchy, navigation, content, and controls remain unchanged.
+**FIRST VIEWPORT:** A graphite rail carries the reversed Cutout beside the full NetworkPilot name. The mineral workspace opens into one chalk decision plane with an offset facet and a cobalt next action. Mobile keeps the reversed mark in a graphite top bar and familiar labeled bottom navigation.
 
-**FORM:** Continuity Thread is grounded candidate 5, assigned by seed `ca430d73`. Its signature move is a short, reduced-motion-safe draw along the open path during loading or connection work; static identity placements never animate.
+**FORM:** User-selected A · Original Cutout survived the faceted-family and meaning studies unchanged: asymmetric block, inset chamber, compact mass. The system's single authored motion grammar is planar settle; focus uses a three-pixel `#3D5AF1` outline with a two-pixel offset and reduced motion is static.
 
-**FINISH:** unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+**FINISH:** The identity is complete only while BRAND.md, DESIGN.md, metadata, exported assets, raster provenance, and the SaaS handoff remain synchronized with the shipped faceted geometry and Cutout Architecture tokens.

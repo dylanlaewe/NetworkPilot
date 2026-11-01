@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="NetworkPilot app icon">
-  <rect width="64" height="64" rx="15" fill="#2F7568"/>
-  <path d="M34 10H24C15.2 10 8 17.2 8 26s7.2 16 16 16h6" fill="none" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M30 22h10c8.8 0 16 7.2 16 16s-7.2 16-16 16h-6" fill="none" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="NetworkPilot"><rect width="512" height="512" rx="112" fill="#191A1D"/><g transform="translate(10 10) scale(7.68)"><path fill="#F5F4F1" fill-rule="evenodd" d="M10 8h31l13 13v31l-4 4H22L8 42V12l2-4Zm15 15v21h10l10-10V23H25Z"/><path fill="#A2A5AC" d="M41 8l13 13h-9L33 8Z"/><path fill="#60636A" d="M45 21h9v31l-4 4h-9l4-4V34Z"/></g></svg>

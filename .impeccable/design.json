@@ -1,45 +1,49 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-29T16:05:17Z",
-  "title": "Design System: NetworkPilot Conversational Workspace",
+  "generatedAt": "2026-11-01T17:08:16Z",
+  "title": "Design System: NetworkPilot Cutout Architecture",
   "extensions": {
     "colorMeta": {
-      "ink": { "role": "neutral", "displayName": "Charcoal Ink", "canonical": "#202123", "tonalRamp": ["oklch(15% 0.004 285)", "oklch(27% 0.004 285)", "oklch(39% 0.004 285)", "oklch(51% 0.004 285)", "oklch(63% 0.004 285)", "oklch(75% 0.004 285)", "oklch(87% 0.004 285)", "oklch(95% 0.004 285)"] },
-      "muted-ink": { "role": "neutral", "displayName": "Muted Ink", "canonical": "#6b6c70", "tonalRamp": ["oklch(15% 0.006 270)", "oklch(27% 0.006 270)", "oklch(39% 0.006 270)", "oklch(51% 0.006 270)", "oklch(63% 0.006 270)", "oklch(75% 0.006 270)", "oklch(87% 0.006 270)", "oklch(95% 0.006 270)"] },
-      "canvas": { "role": "neutral", "displayName": "Paper Canvas", "canonical": "#ffffff", "tonalRamp": ["oklch(15% 0 0)", "oklch(27% 0 0)", "oklch(39% 0 0)", "oklch(51% 0 0)", "oklch(63% 0 0)", "oklch(75% 0 0)", "oklch(87% 0 0)", "oklch(95% 0 0)"] },
-      "paper": { "role": "neutral", "displayName": "Working Paper", "canonical": "#ffffff", "tonalRamp": ["oklch(15% 0 0)", "oklch(27% 0 0)", "oklch(39% 0 0)", "oklch(51% 0 0)", "oklch(63% 0 0)", "oklch(75% 0 0)", "oklch(87% 0 0)", "oklch(95% 0 0)"] },
-      "sidebar": { "role": "neutral", "displayName": "Mist Sidebar", "canonical": "#f7f7f8", "tonalRamp": ["oklch(15% 0.003 270)", "oklch(27% 0.003 270)", "oklch(39% 0.003 270)", "oklch(51% 0.003 270)", "oklch(63% 0.003 270)", "oklch(75% 0.003 270)", "oklch(87% 0.003 270)", "oklch(95% 0.003 270)"] },
-      "soft": { "role": "neutral", "displayName": "Soft Gray", "canonical": "#f1f1f2", "tonalRamp": ["oklch(15% 0.003 270)", "oklch(27% 0.003 270)", "oklch(39% 0.003 270)", "oklch(51% 0.003 270)", "oklch(63% 0.003 270)", "oklch(75% 0.003 270)", "oklch(87% 0.003 270)", "oklch(95% 0.003 270)"] },
-      "soft-hover": { "role": "neutral", "displayName": "Hover Gray", "canonical": "#ececee", "tonalRamp": ["oklch(15% 0.004 270)", "oklch(27% 0.004 270)", "oklch(39% 0.004 270)", "oklch(51% 0.004 270)", "oklch(63% 0.004 270)", "oklch(75% 0.004 270)", "oklch(87% 0.004 270)", "oklch(95% 0.004 270)"] },
-      "line": { "role": "neutral", "displayName": "Hairline", "canonical": "#e5e5e7", "tonalRamp": ["oklch(15% 0.004 270)", "oklch(27% 0.004 270)", "oklch(39% 0.004 270)", "oklch(51% 0.004 270)", "oklch(63% 0.004 270)", "oklch(75% 0.004 270)", "oklch(87% 0.004 270)", "oklch(95% 0.004 270)"] },
-      "evergreen": { "role": "primary", "displayName": "Evergreen Signal", "canonical": "#2f7568", "tonalRamp": ["oklch(15% 0.055 172)", "oklch(27% 0.055 172)", "oklch(39% 0.055 172)", "oklch(51% 0.055 172)", "oklch(63% 0.055 172)", "oklch(75% 0.055 172)", "oklch(87% 0.055 172)", "oklch(95% 0.055 172)"] },
-      "evergreen-hover": { "role": "primary", "displayName": "Deep Evergreen", "canonical": "#28665b", "tonalRamp": ["oklch(15% 0.06 172)", "oklch(27% 0.06 172)", "oklch(39% 0.06 172)", "oklch(51% 0.06 172)", "oklch(63% 0.06 172)", "oklch(75% 0.06 172)", "oklch(87% 0.06 172)", "oklch(95% 0.06 172)"] },
-      "evergreen-soft": { "role": "primary", "displayName": "Evergreen Wash", "canonical": "#e7f0ed", "tonalRamp": ["oklch(15% 0.02 172)", "oklch(27% 0.02 172)", "oklch(39% 0.02 172)", "oklch(51% 0.02 172)", "oklch(63% 0.02 172)", "oklch(75% 0.02 172)", "oklch(87% 0.02 172)", "oklch(95% 0.02 172)"] },
-      "signal": { "role": "secondary", "displayName": "Quiet Signal Blue", "canonical": "#527c88", "tonalRamp": ["oklch(15% 0.045 215)", "oklch(27% 0.045 215)", "oklch(39% 0.045 215)", "oklch(51% 0.045 215)", "oklch(63% 0.045 215)", "oklch(75% 0.045 215)", "oklch(87% 0.045 215)", "oklch(95% 0.045 215)"] },
-      "signal-soft": { "role": "secondary", "displayName": "Signal Mist", "canonical": "#eaf1f3", "tonalRamp": ["oklch(15% 0.018 215)", "oklch(27% 0.018 215)", "oklch(39% 0.018 215)", "oklch(51% 0.018 215)", "oklch(63% 0.018 215)", "oklch(75% 0.018 215)", "oklch(87% 0.018 215)", "oklch(95% 0.018 215)"] },
-      "warning": { "role": "warning", "displayName": "Review Ochre", "canonical": "#8a641f", "tonalRamp": ["oklch(15% 0.09 80)", "oklch(27% 0.09 80)", "oklch(39% 0.09 80)", "oklch(51% 0.09 80)", "oklch(63% 0.09 80)", "oklch(75% 0.09 80)", "oklch(87% 0.09 80)", "oklch(95% 0.09 80)"] },
+      "graphite": { "role": "neutral", "displayName": "Graphite Mass", "canonical": "#191a1d", "tonalRamp": ["oklch(15% 0.006 270)", "oklch(27% 0.006 270)", "oklch(39% 0.006 270)", "oklch(51% 0.006 270)", "oklch(63% 0.006 270)", "oklch(75% 0.006 270)", "oklch(87% 0.006 270)", "oklch(95% 0.006 270)"] },
+      "graphite-raised": { "role": "neutral", "displayName": "Raised Graphite", "canonical": "#2d2f36", "tonalRamp": ["oklch(15% 0.014 270)", "oklch(27% 0.014 270)", "oklch(39% 0.014 270)", "oklch(51% 0.014 270)", "oklch(63% 0.014 270)", "oklch(75% 0.014 270)", "oklch(87% 0.014 270)", "oklch(95% 0.014 270)"] },
+      "graphite-side": { "role": "neutral", "displayName": "Graphite Side", "canonical": "#3e4045", "tonalRamp": ["oklch(15% 0.009 270)", "oklch(27% 0.009 270)", "oklch(39% 0.009 270)", "oklch(51% 0.009 270)", "oklch(63% 0.009 270)", "oklch(75% 0.009 270)", "oklch(87% 0.009 270)", "oklch(95% 0.009 270)"] },
+      "mineral": { "role": "neutral", "displayName": "Mineral Ground", "canonical": "#f2f1ed", "tonalRamp": ["oklch(15% 0.008 90)", "oklch(27% 0.008 90)", "oklch(39% 0.008 90)", "oklch(51% 0.008 90)", "oklch(63% 0.008 90)", "oklch(75% 0.008 90)", "oklch(87% 0.008 90)", "oklch(95% 0.008 90)"] },
+      "chalk": { "role": "neutral", "displayName": "Chalk Plane", "canonical": "#fcfcfa", "tonalRamp": ["oklch(15% 0.004 90)", "oklch(27% 0.004 90)", "oklch(39% 0.004 90)", "oklch(51% 0.004 90)", "oklch(63% 0.004 90)", "oklch(75% 0.004 90)", "oklch(87% 0.004 90)", "oklch(95% 0.004 90)"] },
+      "alloy": { "role": "secondary", "displayName": "Alloy Facet", "canonical": "#85888f", "tonalRamp": ["oklch(15% 0.012 270)", "oklch(27% 0.012 270)", "oklch(39% 0.012 270)", "oklch(51% 0.012 270)", "oklch(63% 0.012 270)", "oklch(75% 0.012 270)", "oklch(87% 0.012 270)", "oklch(95% 0.012 270)"] },
+      "reversed-face": { "role": "neutral", "displayName": "Reversed Face", "canonical": "#f5f4f1", "tonalRamp": ["oklch(15% 0.006 90)", "oklch(27% 0.006 90)", "oklch(39% 0.006 90)", "oklch(51% 0.006 90)", "oklch(63% 0.006 90)", "oklch(75% 0.006 90)", "oklch(87% 0.006 90)", "oklch(95% 0.006 90)"] },
+      "reversed-alloy": { "role": "secondary", "displayName": "Reversed Alloy", "canonical": "#a2a5ac", "tonalRamp": ["oklch(15% 0.012 270)", "oklch(27% 0.012 270)", "oklch(39% 0.012 270)", "oklch(51% 0.012 270)", "oklch(63% 0.012 270)", "oklch(75% 0.012 270)", "oklch(87% 0.012 270)", "oklch(95% 0.012 270)"] },
+      "guide": { "role": "primary", "displayName": "Guide Cobalt", "canonical": "#3d5af1", "tonalRamp": ["oklch(15% 0.22 270)", "oklch(27% 0.22 270)", "oklch(39% 0.22 270)", "oklch(51% 0.22 270)", "oklch(63% 0.22 270)", "oklch(75% 0.18 270)", "oklch(87% 0.10 270)", "oklch(95% 0.04 270)"] },
+      "guide-hover": { "role": "primary", "displayName": "Deep Guide", "canonical": "#2f48c9", "tonalRamp": ["oklch(15% 0.20 270)", "oklch(27% 0.20 270)", "oklch(39% 0.20 270)", "oklch(51% 0.20 270)", "oklch(63% 0.20 270)", "oklch(75% 0.16 270)", "oklch(87% 0.09 270)", "oklch(95% 0.04 270)"] },
+      "guide-soft": { "role": "primary", "displayName": "Guide Wash", "canonical": "#e8ebff", "tonalRamp": ["oklch(15% 0.035 270)", "oklch(27% 0.035 270)", "oklch(39% 0.035 270)", "oklch(51% 0.035 270)", "oklch(63% 0.035 270)", "oklch(75% 0.035 270)", "oklch(87% 0.035 270)", "oklch(95% 0.035 270)"] },
+      "muted": { "role": "neutral", "displayName": "Muted Graphite", "canonical": "#666970", "tonalRamp": ["oklch(15% 0.012 270)", "oklch(27% 0.012 270)", "oklch(39% 0.012 270)", "oklch(51% 0.012 270)", "oklch(63% 0.012 270)", "oklch(75% 0.012 270)", "oklch(87% 0.012 270)", "oklch(95% 0.012 270)"] },
+      "line": { "role": "neutral", "displayName": "Mineral Line", "canonical": "#d7d5d0", "tonalRamp": ["oklch(15% 0.008 90)", "oklch(27% 0.008 90)", "oklch(39% 0.008 90)", "oklch(51% 0.008 90)", "oklch(63% 0.008 90)", "oklch(75% 0.008 90)", "oklch(87% 0.008 90)", "oklch(95% 0.008 90)"] },
+      "soft": { "role": "neutral", "displayName": "Soft Mineral", "canonical": "#e9e8e4", "tonalRamp": ["oklch(15% 0.008 90)", "oklch(27% 0.008 90)", "oklch(39% 0.008 90)", "oklch(51% 0.008 90)", "oklch(63% 0.008 90)", "oklch(75% 0.008 90)", "oklch(87% 0.008 90)", "oklch(95% 0.008 90)"] },
+      "soft-hover": { "role": "neutral", "displayName": "Soft Hover", "canonical": "#e2e1dc", "tonalRamp": ["oklch(15% 0.009 90)", "oklch(27% 0.009 90)", "oklch(39% 0.009 90)", "oklch(51% 0.009 90)", "oklch(63% 0.009 90)", "oklch(75% 0.009 90)", "oklch(87% 0.009 90)", "oklch(95% 0.009 90)"] },
+      "success": { "role": "success", "displayName": "Success Green", "canonical": "#39745f", "tonalRamp": ["oklch(15% 0.07 160)", "oklch(27% 0.07 160)", "oklch(39% 0.07 160)", "oklch(51% 0.07 160)", "oklch(63% 0.07 160)", "oklch(75% 0.07 160)", "oklch(87% 0.05 160)", "oklch(95% 0.025 160)"] },
+      "warning": { "role": "warning", "displayName": "Review Ochre", "canonical": "#8a641f", "tonalRamp": ["oklch(15% 0.09 80)", "oklch(27% 0.09 80)", "oklch(39% 0.09 80)", "oklch(51% 0.09 80)", "oklch(63% 0.09 80)", "oklch(75% 0.09 80)", "oklch(87% 0.06 80)", "oklch(95% 0.03 80)"] },
       "warning-soft": { "role": "warning", "displayName": "Review Wash", "canonical": "#f8f1df", "tonalRamp": ["oklch(15% 0.03 80)", "oklch(27% 0.03 80)", "oklch(39% 0.03 80)", "oklch(51% 0.03 80)", "oklch(63% 0.03 80)", "oklch(75% 0.03 80)", "oklch(87% 0.03 80)", "oklch(95% 0.03 80)"] },
-      "danger": { "role": "danger", "displayName": "Failure Red", "canonical": "#a44d47", "tonalRamp": ["oklch(15% 0.1 25)", "oklch(27% 0.1 25)", "oklch(39% 0.1 25)", "oklch(51% 0.1 25)", "oklch(63% 0.1 25)", "oklch(75% 0.1 25)", "oklch(87% 0.1 25)", "oklch(95% 0.1 25)"] }
+      "danger": { "role": "danger", "displayName": "Failure Red", "canonical": "#a44d47", "tonalRamp": ["oklch(15% 0.10 25)", "oklch(27% 0.10 25)", "oklch(39% 0.10 25)", "oklch(51% 0.10 25)", "oklch(63% 0.10 25)", "oklch(75% 0.09 25)", "oklch(87% 0.06 25)", "oklch(95% 0.03 25)"] }
     },
     "typographyMeta": {
-      "headline": { "displayName": "Application Headline", "purpose": "Names the active route or opens the Today conversation without becoming a marketing display." },
-      "title": { "displayName": "Focused Task Title", "purpose": "Names the recommended action or the current high-value decision." },
-      "body": { "displayName": "Interface Body", "purpose": "Carries primary application copy and familiar control text." },
-      "supporting": { "displayName": "Supporting Copy", "purpose": "Explains why a task matters and carries readable correspondence context." },
-      "label": { "displayName": "Compact Label", "purpose": "Labels actions, metadata, status, and grouped navigation without ornamental tracking." }
+      "headline": { "displayName": "Route Headline", "purpose": "Names the active route or opens the Today conversation at application scale." },
+      "title": { "displayName": "Focal Decision", "purpose": "Names the current recommended task or high-value decision." },
+      "body": { "displayName": "Correspondence Body", "purpose": "Carries messages, evidence, and primary application copy." },
+      "supporting": { "displayName": "Supporting Copy", "purpose": "Explains context while remaining subordinate to the current work." },
+      "label": { "displayName": "Compact Label", "purpose": "Labels actions, state, metadata, and navigation without ornamental tracking." },
+      "wordmark": { "displayName": "NetworkPilot Wordmark", "purpose": "Pairs the full product name with the Cutout mark in authored identity assets." }
     },
     "shadows": [
-      { "name": "hairline-lift", "value": "0 1px 2px rgba(0,0,0,.07)", "purpose": "Selected segments and tiny hover acknowledgement." },
-      { "name": "focal-whisper", "value": "0 1px 2px rgba(0,0,0,.04), 0 10px 30px rgba(0,0,0,.03)", "purpose": "The single recommended task on Today." },
-      { "name": "menu-lift", "value": "0 18px 46px rgba(32,33,35,.13)", "purpose": "Anchored filter and upload surfaces." },
-      { "name": "dialog-lift", "value": "0 24px 70px rgba(0,0,0,.18)", "purpose": "Command and confirmation dialogs over a dim scrim." }
+      { "name": "register-lift", "value": "0 18px 44px #1d1e210d", "purpose": "Large chalk list-detail and operating planes over mineral ground." },
+      { "name": "focal-settle", "value": "0 20px 46px #1d1e2116", "purpose": "The single recommended task after its planar entrance." },
+      { "name": "menu-offset", "value": "12px 18px 46px #1d1e2126", "purpose": "Compact transactional menus with a visible cut corner." },
+      { "name": "command-lift", "value": "12px 18px 54px #1112163d", "purpose": "The command surface over its graphite scrim." }
     ],
     "motion": [
-      { "name": "state-fast", "value": "150ms ease-out", "purpose": "Navigation, row, and selection feedback." },
+      { "name": "state-fast", "value": "150ms ease-out", "purpose": "Navigation, queue, and selection feedback." },
       { "name": "state-standard", "value": "160ms ease-out", "purpose": "Buttons, borders, and tonal-plane changes." },
-      { "name": "pressed", "value": "scale(.985)", "purpose": "Tactile acknowledgement for enabled buttons." },
-      { "name": "brand-thread-draw", "value": "1.25s cubic-bezier(.2,.8,.2,1)", "purpose": "Product-only loading or connection states draw each open path once per cycle; the mark remains static at rest." },
-      { "name": "reduced-motion", "value": ".01ms", "purpose": "Removes nonessential motion while preserving visible state." }
+      { "name": "focal-plane-settle", "value": "460ms cubic-bezier(.16,1,.3,1)", "purpose": "The Today work face settles once from a seven-pixel offset." },
+      { "name": "brand-facet-settle", "value": "1.25s cubic-bezier(.2,.8,.2,1) infinite alternate", "purpose": "Loading-only motion for the Cutout top and side facets." },
+      { "name": "reduced-motion", "value": ".01ms", "purpose": "Removes authored motion and presents final state immediately." }
     ],
     "breakpoints": [
       { "name": "compact-sidebar", "value": "900px" },
@@ -49,125 +53,117 @@
   },
   "components": [
     {
-      "name": "Continuity Thread Mark",
+      "name": "Original Cutout Mark",
       "kind": "custom",
       "refersTo": "brand-mark-primary",
-      "description": "The paired open correspondence turns that identify NetworkPilot without carrying product status.",
-      "html": "<a class=\"ds-brand-link\" href=\"#\" aria-label=\"NetworkPilot\"><svg class=\"ds-brand-mark\" viewBox=\"0 0 64 64\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M34 10H24C15.2 10 8 17.2 8 26s7.2 16 16 16h6\"/><path d=\"M30 22h10c8.8 0 16 7.2 16 16s-7.2 16-16 16h-6\"/></svg></a>",
-      "css": ".ds-brand-link{width:40px;height:40px;display:grid;place-items:center;border-radius:8px;background:transparent;color:#2f7568;text-decoration:none;transition:background-color 150ms ease-out}.ds-brand-mark{width:24px;height:24px;display:block;overflow:visible}.ds-brand-mark path{fill:none;stroke:currentColor;stroke-width:6.5;stroke-linecap:round;stroke-linejoin:round}.ds-brand-link:hover{background:#f1f1f2}.ds-brand-link:active{background:#ececee}.ds-brand-link:focus-visible{outline:3px solid #76a99f;outline-offset:2px}"
+      "description": "The graphite and alloy faceted object that identifies NetworkPilot without carrying product status.",
+      "html": "<a class=\"ds-cutout-link\" href=\"#\" aria-label=\"NetworkPilot\"><svg class=\"ds-cutout-mark\" viewBox=\"0 0 64 64\" aria-hidden=\"true\"><path class=\"ds-cutout-face\" fill-rule=\"evenodd\" d=\"M10 8h31l13 13v31l-4 4H22L8 42V12l2-4Zm15 15v21h10l10-10V23H25Z\"/><path class=\"ds-cutout-top\" d=\"M41 8l13 13h-9L33 8Z\"/><path class=\"ds-cutout-side\" d=\"M45 21h9v31l-4 4h-9l4-4V34Z\"/></svg></a>",
+      "css": ".ds-cutout-link{width:44px;height:44px;display:grid;place-items:center;border-radius:10px 10px 4px 10px;background:#f2f1ed;text-decoration:none;transition:background-color 150ms ease-out}.ds-cutout-mark{width:28px;height:28px;display:block}.ds-cutout-face{fill:#191a1d}.ds-cutout-top{fill:#85888f}.ds-cutout-side{fill:#3e4045}.ds-cutout-link:hover{background:#e9e8e4}.ds-cutout-link:active{background:#e2e1dc}.ds-cutout-link:focus-visible{outline:3px solid #3d5af1;outline-offset:2px}"
     },
     {
-      "name": "Primary Action",
+      "name": "Guide Action",
       "kind": "button",
       "refersTo": "primary-action",
       "description": "The single decisive action for the current relationship step.",
-      "html": "<button class=\"ds-primary-action\">Continue</button>",
-      "css": ".ds-primary-action{min-height:42px;padding:9px 15px;border:0;border-radius:10px;background:#202123;color:#fff;font:590 13px/1.2 ui-sans-serif,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;cursor:pointer;transition:background-color 160ms ease-out,transform 160ms ease-out}.ds-primary-action:hover{background:#333438}.ds-primary-action:active{transform:scale(.985)}.ds-primary-action:focus-visible{outline:3px solid #76a99f;outline-offset:2px}"
+      "html": "<button class=\"ds-guide-action\">Continue</button>",
+      "css": ".ds-guide-action{min-height:44px;padding:10px 16px;border:1px solid #3d5af1;border-radius:10px;background:#3d5af1;color:#fcfcfa;font:650 13px/1.3 ui-sans-serif,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;cursor:pointer;transition:background-color 160ms ease-out,transform 160ms cubic-bezier(.2,.8,.2,1),box-shadow 160ms ease-out}.ds-guide-action:hover{background:#2f48c9;box-shadow:0 8px 20px #3d5af12b;transform:translateY(-1px)}.ds-guide-action:active{transform:scale(.985)}.ds-guide-action:focus-visible{outline:3px solid #3d5af1;outline-offset:2px}"
     },
     {
-      "name": "Neutral Action",
+      "name": "Secondary Action",
       "kind": "button",
-      "refersTo": "neutral-action",
-      "description": "A bordered utility action that stays quieter than the current primary move.",
-      "html": "<button class=\"ds-neutral-action\">New outreach</button>",
-      "css": ".ds-neutral-action{min-height:44px;padding:9px 11px;border:1px solid #dedee0;border-radius:10px;background:#fff;color:#202123;font:560 13px/1.2 ui-sans-serif,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;cursor:pointer;transition:background-color 160ms ease-out,border-color 160ms ease-out,box-shadow 160ms ease-out}.ds-neutral-action:hover{border-color:#d2d2d5;background:#fbfbfc;box-shadow:0 1px 2px #0000000f}.ds-neutral-action:active{transform:scale(.985)}.ds-neutral-action:focus-visible{outline:3px solid #76a99f;outline-offset:2px}"
+      "refersTo": "secondary-action",
+      "description": "A chalk utility action that stays subordinate to the cobalt guide.",
+      "html": "<button class=\"ds-secondary-action\">View details</button>",
+      "css": ".ds-secondary-action{min-height:44px;padding:9px 16px;border:1px solid #d7d5d0;border-radius:10px;background:#fcfcfa;color:#191a1d;font:650 13px/1.3 ui-sans-serif,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;cursor:pointer;transition:background-color 160ms ease-out,border-color 160ms ease-out}.ds-secondary-action:hover{border-color:#b8b9bf;background:#e9e8e4}.ds-secondary-action:active{background:#e2e1dc}.ds-secondary-action:focus-visible{outline:3px solid #3d5af1;outline-offset:2px}"
     },
     {
-      "name": "Workspace Field",
+      "name": "Chalk Field",
       "kind": "input",
       "refersTo": "field",
-      "description": "A compact field that reads as part of the workspace rather than a form card.",
+      "description": "A compact readable field embedded in a mineral or chalk work plane.",
       "html": "<label class=\"ds-field-label\">Search people<input class=\"ds-field\" placeholder=\"Name, title, or company\"></label>",
-      "css": ".ds-field-label{display:grid;gap:6px;color:#6b6c70;font:620 12px/1.2 ui-sans-serif,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif}.ds-field{width:100%;min-height:44px;padding:10px 14px;border:1px solid #dedee0;border-radius:10px;background:#f7f7f8;color:#202123;font:400 14px/1.5 ui-sans-serif,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;transition:border-color 160ms ease-out,background-color 160ms ease-out}.ds-field:hover{background:#fff}.ds-field:focus-visible{outline:3px solid #76a99f;outline-offset:2px}"
+      "css": ".ds-field-label{display:grid;gap:6px;color:#666970;font:650 12px/1.4 ui-sans-serif,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif}.ds-field{width:100%;min-height:44px;padding:9px 11px;border:1px solid #d7d5d0;border-radius:10px;background:#fcfcfa;color:#191a1d;font:400 14px/1.5 ui-sans-serif,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif}.ds-field:hover{border-color:#b8b9bf}.ds-field:focus-visible{outline:3px solid #3d5af1;outline-offset:2px}"
     },
     {
-      "name": "Sidebar Navigation Item",
+      "name": "Active Graphite Navigation",
       "kind": "nav",
       "refersTo": "navigation-item-active",
-      "description": "A familiar icon-led destination in the persistent neutral sidebar.",
-      "html": "<a class=\"ds-nav-item\" href=\"#\" aria-current=\"page\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 5h16v14H4zM7 9h10M7 13h7\"/></svg><span>Today</span></a>",
-      "css": ".ds-nav-item{min-height:42px;display:grid;grid-template-columns:20px minmax(0,1fr);align-items:center;gap:11px;padding:8px 10px;border-radius:8px;background:#e9e9eb;color:#202123;font:590 14px/1.2 ui-sans-serif,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;text-decoration:none;transition:background-color 150ms ease-out,color 150ms ease-out}.ds-nav-item svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}.ds-nav-item:hover{background:#ececee}.ds-nav-item:focus-visible{outline:3px solid #76a99f;outline-offset:2px}"
+      "description": "The active route inside the graphite navigation mass.",
+      "html": "<div class=\"ds-nav-mass\"><a class=\"ds-nav-item\" href=\"#\" aria-current=\"page\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 5h16v14H4zM7 9h10M7 13h7\"/></svg><span>Today</span></a></div>",
+      "css": ".ds-nav-mass{width:220px;padding:10px;background:#191a1d}.ds-nav-item{min-height:42px;display:grid;grid-template-columns:20px minmax(0,1fr);align-items:center;gap:11px;padding:8px 10px;border-radius:8px 8px 3px 8px;background:#2d2f36;color:#f5f4f1;box-shadow:inset 3px 0 #3d5af1;font:620 14px/1.2 ui-sans-serif,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;text-decoration:none}.ds-nav-item svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}.ds-nav-item:hover{background:#34363e}.ds-nav-item:focus-visible{outline:3px solid #3d5af1;outline-offset:2px}"
     },
     {
-      "name": "Segmented Filter",
+      "name": "Segmented Navigation",
       "kind": "nav",
       "refersTo": "segmented-filter",
-      "description": "A quiet local scope control with a white selected segment.",
+      "description": "A quiet local scope control with one chalk selected segment.",
       "html": "<nav class=\"ds-segments\" aria-label=\"Relationship state\"><a class=\"ds-segment\" href=\"#\" aria-current=\"page\">All</a><a class=\"ds-segment\" href=\"#\">Replied</a><a class=\"ds-segment\" href=\"#\">Bounced</a></nav>",
-      "css": ".ds-segments{width:max-content;display:flex;gap:2px;padding:2px;border-radius:10px;background:#f7f7f8}.ds-segment{min-height:38px;display:flex;align-items:center;padding:7px 11px;border-radius:8px;color:#6b6c70;font:400 13px/1.2 ui-sans-serif,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;text-decoration:none}.ds-segment:hover{background:#ececee;color:#202123}.ds-segment[aria-current=\"page\"]{background:#fff;color:#202123;font-weight:590;box-shadow:0 1px 2px #00000012}.ds-segment:focus-visible{outline:3px solid #76a99f;outline-offset:2px}"
+      "css": ".ds-segments{width:max-content;display:flex;gap:2px;padding:2px;border-radius:10px;background:#e6e5e0}.ds-segment{min-height:38px;display:flex;align-items:center;padding:7px 11px;border-radius:8px;color:#666970;font:400 13px/1.2 ui-sans-serif,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;text-decoration:none}.ds-segment:hover{background:#deddd8;color:#191a1d}.ds-segment[aria-current=\"page\"]{background:#fcfcfa;color:#191a1d;font-weight:620;box-shadow:0 5px 16px #1d1e210d}.ds-segment:focus-visible{outline:3px solid #3d5af1;outline-offset:2px}"
     },
     {
-      "name": "Recommended Task",
+      "name": "Focal Work Plane",
       "kind": "card",
-      "refersTo": "focal-task",
-      "description": "The singular softly lifted task that anchors the Today conversation.",
-      "html": "<article class=\"ds-task\"><span class=\"ds-task-label\">Recommended next</span><h2>Review the next draft</h2><p>One message is ready for your final check.</p><button>Continue</button></article>",
-      "css": ".ds-task{max-width:680px;padding:24px;border:1px solid #dedee0;border-radius:16px;background:#fff;color:#202123;box-shadow:0 1px 2px #0000000a,0 10px 30px #00000008;font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif}.ds-task-label{color:#2f7568;font-size:12px;font-weight:620}.ds-task h2{margin:8px 0 0;font-size:21px;font-weight:620;line-height:1.3;letter-spacing:-.02em}.ds-task p{margin:9px 0 20px;color:#6b6c70;font-size:14px;line-height:1.6}.ds-task button{min-height:42px;padding:9px 15px;border:0;border-radius:10px;background:#202123;color:#fff;font:590 13px/1.2 inherit;cursor:pointer}.ds-task button:hover{background:#333438}.ds-task button:focus-visible{outline:3px solid #76a99f;outline-offset:2px}"
+      "refersTo": "focal-plane",
+      "description": "The singular chalk decision plane with an offset graphite facet.",
+      "html": "<article class=\"ds-focal-plane\"><span>Recommended next</span><h2>Review the next draft</h2><p>One message is ready for your final check.</p><button>Continue</button></article>",
+      "css": ".ds-focal-plane{position:relative;z-index:0;max-width:680px;padding:26px;border-radius:14px 14px 5px 14px;background:#fcfcfa;color:#191a1d;box-shadow:0 20px 46px #1d1e2116;font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif}.ds-focal-plane::before{content:\"\";position:absolute;z-index:-1;inset:8px -10px -10px 9px;border-radius:10px 10px 4px 10px;background:#4b4e55;clip-path:polygon(0 0,100% 0,100% 100%,10px 100%,0 calc(100% - 10px))}.ds-focal-plane>span{color:#3d5af1;font-size:12px;font-weight:650}.ds-focal-plane h2{margin:8px 0 0;font-size:22px;line-height:1.28;letter-spacing:-.025em}.ds-focal-plane p{margin:9px 0 20px;color:#666970;font-size:14px;line-height:1.6}.ds-focal-plane button{min-height:44px;padding:10px 16px;border:0;border-radius:10px;background:#3d5af1;color:#fff;font-weight:650;cursor:pointer}.ds-focal-plane button:hover{background:#2f48c9}.ds-focal-plane button:focus-visible{outline:3px solid #3d5af1;outline-offset:2px}"
     },
     {
       "name": "Selected Relationship Row",
       "kind": "custom",
-      "description": "A queue row whose narrow evergreen rail communicates selection without a filled accent card.",
+      "description": "A queue row whose cobalt rail communicates selection without an accent-filled card.",
       "html": "<button class=\"ds-relationship-row\" aria-selected=\"true\"><span><strong>Alex Morgan</strong><small>Platform Lead · Northstar</small></span><em>Draft ready</em></button>",
-      "css": ".ds-relationship-row{width:100%;min-height:82px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 18px;border:0;border-bottom:1px solid #e5e5e7;background:#fff;color:#202123;text-align:left;box-shadow:inset 3px 0 #2f7568;cursor:pointer}.ds-relationship-row>span{display:grid;gap:3px}.ds-relationship-row strong{font:620 15px/1.25 ui-sans-serif,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif}.ds-relationship-row small{color:#6b6c70;font:400 12px/1.4 ui-sans-serif,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif}.ds-relationship-row em{color:#2f7568;font:400 12px/1.2 ui-sans-serif,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;font-style:normal}.ds-relationship-row:hover{background:#efeff0}.ds-relationship-row:focus-visible{outline:3px solid #76a99f;outline-offset:-3px}"
+      "css": ".ds-relationship-row{width:100%;min-height:82px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 18px;border:0;border-bottom:1px solid #d2d0ca;background:#fcfcfa;color:#191a1d;text-align:left;box-shadow:inset 3px 0 #3d5af1;cursor:pointer}.ds-relationship-row>span{display:grid;gap:3px}.ds-relationship-row strong{font:650 15px/1.25 ui-sans-serif,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif}.ds-relationship-row small{color:#666970;font:400 12px/1.4 ui-sans-serif,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif}.ds-relationship-row em{color:#3d5af1;font:400 12px/1.2 ui-sans-serif,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;font-style:normal}.ds-relationship-row:hover{background:#f7f6f2}.ds-relationship-row:focus-visible{outline:3px solid #3d5af1;outline-offset:-3px}"
     },
     {
-      "name": "Lifecycle Stepper",
+      "name": "Command Surface",
       "kind": "custom",
-      "description": "A labeled compact path that keeps candidate, draft, sent, and reply meaning visible.",
-      "html": "<ol class=\"ds-journey\" aria-label=\"Relationship lifecycle\"><li class=\"ds-complete\"><i></i><span>Candidate</span></li><li class=\"ds-active\"><i></i><span>Draft</span></li><li><i></i><span>Sent</span></li><li><i></i><span>Reply</span></li></ol>",
-      "css": ".ds-journey{display:flex;align-items:center;margin:0;padding:0;color:#999a9e;font:400 10px/1.2 ui-sans-serif,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;list-style:none}.ds-journey li{display:flex;align-items:center;gap:6px}.ds-journey li:not(:last-child)::after{content:\"\";width:24px;height:1px;margin:0 8px;background:#dedee0}.ds-journey i{width:7px;height:7px;border-radius:50%;background:#c6c7ca}.ds-journey .ds-complete{color:#2f7568}.ds-journey .ds-complete i{background:#2f7568}.ds-journey .ds-active{color:#202123;font-weight:620}.ds-journey .ds-active i{background:#2f7568;box-shadow:0 0 0 4px #e7f0ed}.ds-journey:focus-visible{outline:3px solid #76a99f;outline-offset:2px}"
-    },
-    {
-      "name": "Command Palette",
-      "kind": "custom",
-      "description": "A transient search surface for direct navigation and actions.",
+      "refersTo": "command-surface",
+      "description": "A transient chalk search plane above a graphite scrim.",
       "html": "<section class=\"ds-command\" role=\"dialog\" aria-label=\"Command palette\"><label><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m16 16 4 4\"/></svg><input placeholder=\"Search commands\"></label><a href=\"#\" aria-selected=\"true\"><span><strong>New outreach</strong><small>Find a person and start a thoughtful message</small></span></a></section>",
-      "css": ".ds-command{width:min(560px,100%);overflow:hidden;border:1px solid #dedee0;border-radius:16px;background:#fff;color:#202123;box-shadow:0 24px 70px #0000002e;font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif}.ds-command label{min-height:58px;display:grid;grid-template-columns:20px minmax(0,1fr);align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid #e5e5e7}.ds-command svg{width:18px;height:18px;fill:none;stroke:#6b6c70;stroke-width:1.7;stroke-linecap:round}.ds-command input{width:100%;height:56px;border:0;outline:0;color:#202123;font-size:16px}.ds-command a{min-height:58px;display:flex;align-items:center;padding:9px 11px;background:#f1f1f2;color:#202123;text-decoration:none;box-shadow:inset 2px 0 #2f7568}.ds-command a span{display:grid;gap:2px}.ds-command a strong{font-size:14px}.ds-command a small{color:#6b6c70;font-size:12px}.ds-command a:hover{background:#ececee}.ds-command :is(input,a):focus-visible{outline:3px solid #76a99f;outline-offset:2px}"
+      "css": ".ds-command{width:min(560px,100%);overflow:hidden;border:1px solid #4a4d55;border-radius:14px 14px 5px 14px;background:#fcfcfa;color:#191a1d;box-shadow:12px 18px 54px #1112163d;font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif}.ds-command label{min-height:58px;display:grid;grid-template-columns:20px minmax(0,1fr);align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid #d7d5d0}.ds-command svg{width:18px;height:18px;fill:none;stroke:#666970;stroke-width:1.7;stroke-linecap:round}.ds-command input{width:100%;height:56px;border:0;outline:0;background:transparent;color:#191a1d;font-size:16px}.ds-command a{min-height:58px;display:flex;align-items:center;padding:9px 11px;background:#e9e8e4;color:#191a1d;text-decoration:none;box-shadow:inset 3px 0 #3d5af1}.ds-command a span{display:grid;gap:2px}.ds-command a strong{font-size:14px}.ds-command a small{color:#666970;font-size:12px}.ds-command a:hover{background:#e2e1dc}.ds-command :is(input,a):focus-visible{outline:3px solid #3d5af1;outline-offset:2px}"
     }
   ],
   "narrative": {
-    "northStar": "Continuity Thread",
-    "overview": "NetworkPilot feels like a private conversation with a capable networking assistant. Its signature is the Continuity Thread: paired open correspondence turns with a shared passage from one thoughtful exchange into the next useful relationship action. The forms stay open rather than closing into a knot, preserving continuity without implying automation, certainty, or a finished relationship.\n\nA persistent neutral sidebar keeps the product familiar, while the main canvas gives one decision room to breathe. Charcoal ink, paper-white work surfaces, mist-gray navigation, and scarce evergreen keep the interface direct, low-noise, and premium through proportion and restraint rather than decoration. Correspondence, people, and the next useful action lead; pipeline machinery and healthy infrastructure recede. Familiar conversational-workspace structure is a usability model, never permission to copy another product's logo, assets, or brand identity.",
+    "northStar": "Cutout Architecture",
+    "overview": "Cutout Architecture turns one memorable faceted object into a calm operating environment. The A · Original Cutout mark is an asymmetric compact mass with a diagonal top face, a darker side face, and an inset chamber. It is distinctive because it behaves like a constructed object, not because it literalizes a network, a letter, or automation.\n\nThe workspace extends that material logic without becoming decorative 3D. A graphite navigation mass frames a warm mineral canvas; chalk work planes carry people, messages, and decisions; alloy facets and offset edges establish rank; one controlled cobalt guide identifies the next action and keyboard focus. Familiar controls, moderate type, and one dominant work surface keep the product quiet and direct.",
     "keyCharacteristics": [
-      "A 248px mist-gray sidebar anchors the desktop workspace; it compacts to 218px before becoming mobile chrome.",
-      "Centered reading and writing surfaces keep the active relationship decision dominant.",
-      "Moderate type, short labels, line icons, and ordinary controls make the interface feel immediately legible.",
-      "White and near-white planes carry nearly the entire interface; evergreen appears only for selection, progress, focus, and healthy status.",
-      "The paired open-turn mark gives the quiet workspace a recognizable identity without becoming decoration or a state indicator.",
-      "Mobile uses a 56px top bar and a 64px labeled bottom navigation instead of shrinking the desktop sidebar."
+      "A 240px graphite navigation rail anchors desktop and compacts to 216px before mobile recomposes the shell.",
+      "Mineral canvas separates the environment from chalk-white working planes without a field of floating cards.",
+      "Asymmetric clipped corners and offset facets create a recognizable material grammar at focal moments.",
+      "Guide cobalt appears only for action, selection, progress, and the shared high-contrast focus outline.",
+      "The faceted Cutout mark uses graphite and alloy, never semantic state color.",
+      "One planar-settle motion family gives focal work a brief authored entrance; reduced motion is fully static.",
+      "Mobile uses a 56px graphite top bar and 64px labeled bottom navigation while preserving one obvious next action."
     ],
     "rules": [
-      { "name": "The One Accent Rule", "body": "Evergreen carries selection, progress, focus, and healthy state; it is not a decorative fill and should remain visually scarce.", "section": "colors" },
-      { "name": "The Semantic Exception Rule", "body": "Blue, ochre, and red appear only when state meaning requires them. They do not compete with evergreen as brand colors.", "section": "colors" },
-      { "name": "The Fixed Mark Rule", "body": "The primary mark is evergreen, the monochrome mark is charcoal, and reversed marks are white; warning, error, progress, and success never recolor the logo or use it as a status indicator.", "section": "colors" },
-      { "name": "The Moderate Scale Rule", "body": "Application headings establish place without behaving like marketing headlines; the normal desktop ceiling is 26px.", "section": "typography" },
-      { "name": "The Sentence-Case Rule", "body": "Navigation, actions, and structural labels read like ordinary interface language. Do not introduce tracked uppercase kickers as visual decoration.", "section": "typography" },
-      { "name": "The One Work Surface Rule", "body": "Every route presents one dominant decision, editor, list-detail pair, or briefing—not a grid of equal-weight widgets.", "section": "layout" },
-      { "name": "The Responsive Recomposition Rule", "body": "Mobile preserves labels and hierarchy by changing composition; it is never a scaled-down desktop layout.", "section": "layout" },
-      { "name": "The Flat Workspace Rule", "body": "Permanent queues, inspectors, headers, and editors stay unshadowed; use plane contrast, hairlines, and selection rails instead.", "section": "elevation" },
-      { "name": "The Temporary Lift Rule", "body": "Strong elevation is reserved for a transient layer that interrupts the current task.", "section": "elevation" },
-      { "name": "The Quiet Corner Rule", "body": "Corners soften the workspace without turning every region into a card: 8–10px for controls, 14px for panels, and 16px only for a focal surface.", "section": "shapes" },
-      { "name": "The Functional Circle Rule", "body": "Circular geometry communicates identity or state, never ornament.", "section": "shapes" },
-      { "name": "The Open Thread Rule", "body": "Keep both correspondence turns open, separate, and legible; never close, interweave, double-outline, rotate, or add nodes to the mark.", "section": "shapes" }
+      { "name": "The One Guide Rule", "body": "Cobalt is a scarce directional signal, not a decorative brand wash; use it only where the interface points, selects, progresses, or focuses.", "section": "colors" },
+      { "name": "The Material Mark Rule", "body": "The logo remains graphite and alloy on light ground or the fixed reversed facet family on graphite. Success, warning, error, and loading state never recolor the mark.", "section": "colors" },
+      { "name": "The Contrast Continuity Rule", "body": "Every keyboard target uses the same three-pixel Guide Cobalt outline with a two-pixel offset. Light-surface muted labels use the shipped darkened values, while graphite-surface labels use their corrected lighter values; focus and supporting text maintain at least 3:1 contrast in every context.", "section": "colors" },
+      { "name": "The Moderate Scale Rule", "body": "Daily route headings establish place without behaving like marketing headlines; the normal product ceiling is 27–28px.", "section": "typography" },
+      { "name": "The Sentence-Case Rule", "body": "Navigation, actions, structural labels, and statuses read like ordinary interface language. Uppercase is limited to authored asset metadata, never used as routine product decoration.", "section": "typography" },
+      { "name": "The One Work Face Rule", "body": "Every route presents one dominant editor, decision plane, list-detail register, or operating document—not a grid of equal-weight cards.", "section": "layout" },
+      { "name": "The Responsive Recomposition Rule", "body": "Mobile changes composition while preserving labels, hierarchy, and safe action placement; it is never a scaled-down desktop.", "section": "layout" },
+      { "name": "The Facet Before Shadow Rule", "body": "Use tone, shared edges, and one offset face to express rank; shadow never substitutes for structure.", "section": "elevation" },
+      { "name": "The Temporary Lift Rule", "body": "Strong shadow belongs only to a transient layer or the singular focal task, never every permanent panel.", "section": "elevation" },
+      { "name": "The Single Cut Rule", "body": "One clipped corner or offset facet is enough to establish the world; repeating the motif on every control turns structure into ornament.", "section": "shapes" },
+      { "name": "The Intact Object Rule", "body": "Keep the Cutout's chamber, top facet, side facet, and asymmetric mass intact. Do not rotate, outline, flatten into an N or P, add nodes, or convert it into generic isometric decoration.", "section": "shapes" }
     ],
     "dos": [
-      "Do use the persistent neutral sidebar, centered work, and ordinary icon-led controls to make navigation immediately familiar.",
-      "Do keep one dominant task or relationship decision in view and let healthy infrastructure recede.",
-      "Do reserve evergreen for selection, progress, focus, and healthy status.",
-      "Do use the paired open Continuity Thread at 24px or larger and the dedicated optical cut only at 16px favicon scale.",
-      "Do keep the mark static at rest and provide the complete static mark immediately when reduced motion is requested.",
-      "Do use 8–16px corners intentionally and keep permanent work surfaces nearly flat.",
-      "Do preserve visible labels, 44px touch targets, keyboard focus, and reduced-motion behavior on compact screens."
+      "Do use graphite mass, mineral ground, chalk work planes, alloy facets, and Guide Cobalt as a clear material hierarchy.",
+      "Do keep one dominant decision or editor in view and let healthy infrastructure recede.",
+      "Do use asymmetric clipping and offset facets only at focal or structural moments.",
+      "Do preserve the Original Cutout's complete faceted geometry and full NetworkPilot name.",
+      "Do use the shared three-pixel cobalt focus outline, darkened muted labels on mineral and chalk, and corrected lighter labels on graphite.",
+      "Do preserve 44px targets, visible labels, safe wrapping, and static reduced-motion fallbacks on compact screens."
     ],
     "donts": [
-      "Don't copy another company's logo, assets, brand marks, or proprietary visual identity; borrow only the familiar conversational-workspace topology.",
-      "Don't restore oversized editorial headings, stage rails, command-center decoration, or a generic card dashboard.",
-      "Don't flood the canvas with evergreen, semantic colors, gradients, glass, or ornamental effects.",
-      "Don't replace the Continuity Thread with a node graph, N or NP monogram, closed knot, sparkle, rocket, radar, or generic AI symbol.",
-      "Don't recolor or animate the logo to communicate warning, error, progress, success, or any other product status.",
-      "Don't turn every section into a floating rounded card or give permanent panels dialog-level shadows.",
-      "Don't hide lifecycle meaning, primary actions, or navigation labels to make a compact viewport fit."
+      "Don't retain or reintroduce the retired identity, palette, mark, or motion language.",
+      "Don't turn the Cutout into an N or P monogram, node graph, route map, arrow, cockpit, radar, sparkle, rocket, or generic AI symbol.",
+      "Don't flood the canvas with cobalt, gradients, glass, ornamental isometric scenes, or repeated 3D decoration.",
+      "Don't encode success, warning, error, or loading state by recoloring the mark.",
+      "Don't turn every section into a floating card or give permanent planes transient-layer shadow.",
+      "Don't hide primary actions, lifecycle meaning, or navigation labels to make a compact viewport fit."
     ]
   }
 }

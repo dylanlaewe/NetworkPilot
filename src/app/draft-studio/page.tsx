@@ -6,6 +6,7 @@ import { DEFAULT_TARGETING_WEIGHTS, INDUSTRY_PREFERENCES } from "@/domain/target
 import { getSimulationRepository } from "@/infrastructure/sqlite/runtime";
 import { changeDraftStatus, generateRunDrafts } from "./actions";
 import { DraftSafetyNotice } from "./draft-safety-notice";
+import { BrandMark } from "@/app/brand-mark";
 export const dynamic = "force-dynamic";
 
 export default async function DraftStudio({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -15,7 +16,7 @@ export default async function DraftStudio({ searchParams }: { searchParams: Prom
   const base = getDraftStudioData(repository);
   const drafts = repository.listDrafts({ runId: value("run") || undefined, industry: value("industry") || undefined, roleFamilyId: value("family") || undefined, templateId: value("template") || undefined, status: (value("status") || undefined) as DraftStatus | undefined });
   return <main>
-    <nav className="nav"><Link className="brand" href="/"><span className="brand-mark"><i/><i/><i/></span>Network<span>Pilot</span></Link><div className="nav-meta"><Link href="/">Campaign dashboard</Link><span className="mode-pill"><b/>Draft-only simulation</span></div></nav>
+    <nav className="nav"><Link className="brand" href="/"><BrandMark className="brand-mark" size={28}/>NetworkPilot</Link><div className="nav-meta"><Link href="/">Campaign dashboard</Link><span className="mode-pill"><b/>Draft-only simulation</span></div></nav>
     <section className="studio-hero"><DraftSafetyNotice/></section>
     <section className="content-section studio-config"><div><span className="kicker">Current-role strategy</span><h2>Enabled role families</h2><ul className="chip-list">{ENABLED_ROLE_FAMILIES.map((family) => <li key={family.id}>{family.displayName}<small>{family.priorityTier}</small></li>)}</ul></div><div><span className="kicker">Targeting v1</span><h2>Scoring weights</h2><dl className="weights">{Object.entries(DEFAULT_TARGETING_WEIGHTS).map(([key, weight]) => <div key={key}><dt>{key.replace(/([A-Z])/g, " $1")}</dt><dd>{weight}%</dd></div>)}</dl></div></section>
     <section className="content-section pipeline-section"><div className="section-heading"><div><span className="kicker">Generation</span><h2>Create drafts for a completed run</h2></div><p>Variant rotation is deterministic for the fictional prospect, run, lane, and catalog version.</p></div>{base.runs.length ? <form action={generateRunDrafts} className="studio-form"><label>Completed fictional simulation<select name="runId" required>{base.runs.map((run) => <option value={run.id} key={run.id}>{run.campaignDate} · {run.selectedCount} selected</option>)}</select></label><button className="simulate-button">Generate deterministic drafts</button></form> : <div className="empty">No completed fictional simulation runs. Run a weekday simulation first.</div>}</section>

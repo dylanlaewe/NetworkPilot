@@ -26,7 +26,7 @@ export const metadata: Metadata = {
       { url: "/brand/favicon-16.png", type: "image/png", sizes: "16x16" },
     ],
     apple: [{ url: "/brand/apple-touch-icon.png", type: "image/png", sizes: "180x180" }],
-    other: [{ rel: "mask-icon", url: "/brand/networkpilot-mask-icon.svg", color: "#2f7568" }],
+    other: [{ rel: "mask-icon", url: "/brand/networkpilot-mask-icon.svg", color: "#191a1d" }],
   },
   openGraph: {
     type: "website",
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#2f7568",
+  themeColor: "#191a1d",
   colorScheme: "light",
 };
 

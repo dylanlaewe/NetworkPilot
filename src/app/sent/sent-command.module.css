@@ -17,17 +17,17 @@
   .header h1{font-size:clamp(48px,5vw,72px);line-height:.92}
   .filterBar{margin:0;padding:0 6px}
   .workspace{height:calc(100dvh - 226px);min-height:560px;grid-template-columns:370px minmax(0,1fr);border-width:0 1px;border-radius:0;box-shadow:none}
-  .inspector{border-left:6px solid var(--canvas)}.pagination{border-bottom:1px solid var(--line)}
+  .inspector{border-left:1px solid var(--line)}.pagination{border-bottom:1px solid var(--line)}
 }
 
 /* Quiet Ledger refinement */
 .page{background:var(--canvas)}.header h1{font-weight:610;letter-spacing:-.035em}.syncStatus{border-radius:10px;background:#f7f9f7}.filterBar{border-bottom-color:var(--line)}.filters a[aria-current="page"]{font-weight:620}.filters a[aria-current="page"]::after{height:2px;background:#78958d}
 .workspace{border-color:var(--line);box-shadow:0 18px 48px rgba(37,48,45,.045)}.list{background:#f1f3f1}.rowShell{border-bottom-color:var(--line);background:#e7eeeb}.rowShell>button{background:#f1f3f1}.rowShell>button:hover{background:#ecefec}.avatar{border-radius:10px;background:#e5eae7;color:#4c5b56}.rowShell>button[aria-pressed="true"] .avatar{background:#e6eeeb;color:#58756d}.identity strong{font-weight:620}.state,.bucket,.inspector header p{color:#607b73!important}.inspector h2,.message strong{font-weight:610}.timeline i{background:#78909f}.outcome button{border-radius:10px;background:#34413d}.pagination{background:#ebeeec}
 
-/* Conversation workspace: relationship history reads like a thread. */
-.page { background:#fff; }.header h1 { font-size:26px; font-weight:620; letter-spacing:-.025em; }.syncStatus { border-color:#e2e2e4; border-radius:10px; background:#f7f7f8; }
-.filterBar { border:0; }.filters { width:max-content; padding:2px; border-radius:10px; background:#f7f7f8; }.filters a { min-height:38px; border-radius:8px; }.filters a[aria-current="page"] { background:#fff; box-shadow:0 1px 2px #00000012; }.filters a[aria-current="page"]::after { display:none; }
-.workspace { border-color:#e2e2e4; border-radius:14px; box-shadow:none; }.list { background:#f7f7f8; }.rowShell { border-bottom-color:#e5e5e7; background:#e7f0ed; }.rowShell>button { background:#f7f7f8; }.rowShell>button:hover { background:#efeff0; }.rowShell>button[aria-pressed="true"] { background:#fff; box-shadow:inset 3px 0 var(--accent); }.avatar { border-radius:50%; background:#e4e4e6; color:#4d4e52; }.inspector { background:#fff; }.outcome button { border-color:#202123; background:#202123; }.pagination { background:#f1f1f2; }
+/* Cutout Architecture: relationship history on paired register planes. */
+.page{background:var(--canvas)}.header h1{font-size:27px;font-weight:670;letter-spacing:-.03em}.syncStatus{border-color:var(--line);border-radius:10px;background:#f7f6f2}
+.filterBar{border:0}.filters{width:max-content;padding:2px;border-radius:10px;background:#e6e5e0}.filters a{min-height:38px;border-radius:8px}.filters a[aria-current="page"]{background:var(--paper);color:var(--ink);box-shadow:0 5px 16px #1d1e210d}.filters a[aria-current="page"]::after{display:none}
+.workspace{border-color:var(--line);border-radius:14px 14px 5px 14px;background:var(--paper);box-shadow:0 18px 44px #1d1e210d}.list{background:#e9e8e4}.rowShell{border-bottom-color:#d2d0ca;background:#dfe2ff}.rowShell>button{background:#e9e8e4}.rowShell>button:hover{background:#e2e1dc}.rowShell>button[aria-pressed="true"]{background:var(--paper);box-shadow:inset 3px 0 var(--accent)}.avatar{border-radius:10px 10px 3px 10px;background:#d9d8d3;color:#4d4f55}.inspector{background:var(--paper)}.outcome button{border-color:var(--accent);background:var(--accent)}.pagination{background:#deddd8}
 @media(min-width:761px){
-  .page { padding:24px 30px 0; }.header,.filterBar,.workspace,.empty { max-width:1240px; }.header { min-height:68px; margin:0; padding:8px 2px 16px; border:0; }.header h1 { font-size:26px; }.filterBar { margin:0 0 12px; padding:0; }.workspace { height:calc(100dvh - 154px); min-height:560px; grid-template-columns:340px minmax(0,1fr); border-width:1px; }.inspector { border-left:1px solid var(--line); }.message { max-width:72ch; }
+  .page{padding:24px 30px 0}.header,.filterBar,.workspace,.empty{max-width:1240px}.header{min-height:68px;margin:0;padding:8px 2px 16px;border:0}.header h1{font-size:27px}.filterBar{margin:0 0 12px;padding:0}.workspace{height:calc(100dvh - 154px);min-height:560px;grid-template-columns:340px minmax(0,1fr);border-width:1px}.inspector{border-left:1px solid var(--line)}.message{max-width:72ch}
 }

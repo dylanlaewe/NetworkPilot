@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="NetworkPilot maskable app icon">
-  <rect width="64" height="64" fill="#2F7568"/>
-  <path d="M35 13h-9c-6.6 0-12 5.4-12 12s5.4 12 12 12h5" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M29 27h9c6.6 0 12 5.4 12 12s-5.4 12-12 12h-5" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="NetworkPilot"><rect width="512" height="512" fill="#191A1D"/><g transform="translate(34 34) scale(6.94)"><path fill="#F5F4F1" fill-rule="evenodd" d="M10 8h31l13 13v31l-4 4H22L8 42V12l2-4Zm15 15v21h10l10-10V23H25Z"/><path fill="#A2A5AC" d="M41 8l13 13h-9L33 8Z"/><path fill="#60636A" d="M45 21h9v31l-4 4h-9l4-4V34Z"/></g></svg>

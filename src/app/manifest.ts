@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "A private workspace for thoughtful professional outreach and durable relationship history.",
     start_url: "/today",
     display: "standalone",
-    background_color: "#ffffff",
-    theme_color: "#2f7568",
+    background_color: "#f2f1ed",
+    theme_color: "#191a1d",
     icons: [
       { src: "/brand/pwa-192.png", sizes: "192x192", type: "image/png" },
       { src: "/brand/pwa-512.png", sizes: "512x512", type: "image/png" },

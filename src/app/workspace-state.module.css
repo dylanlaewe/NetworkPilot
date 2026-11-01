@@ -6,5 +6,5 @@
 .error small{color:var(--danger);font-size:12px;font-weight:620}.error h1{max-width:640px;margin:8px 0 12px;font-size:clamp(32px,5vw,46px);font-weight:600;line-height:1.1;letter-spacing:-.035em}.error p{max-width:62ch;margin:0;color:var(--muted);font-size:15px;line-height:1.6}.error button{min-height:46px;margin-top:24px;padding:10px 17px;border:1px solid var(--ink);border-radius:10px;background:var(--ink);color:#fff;cursor:pointer;font-size:14px;font-weight:620}.error button:hover{background:#343532;border-color:#343532}
 @media(max-width:760px){.loading,.error{padding:54px 18px 42px}.error button{width:100%}}
 
-/* Signal Ledger */
-.loading,.error{max-width:980px;padding-inline:46px}.loading{color:var(--muted)}.lines i{border-radius:2px;background:#e1dacf}.error small{color:var(--danger);font-weight:750;letter-spacing:.08em}.error h1{font-size:clamp(38px,5vw,58px);font-weight:690;color:var(--ink)}.error button{border-radius:999px;background:var(--ink);font-weight:700}
+/* Cutout Architecture */
+.loading,.error{max-width:920px;padding-inline:46px}.loading{color:var(--muted)}.lines i{border-radius:3px;background:#deddd8}.error small{color:var(--danger);font-weight:680;letter-spacing:.04em}.error h1{font-size:clamp(34px,5vw,50px);font-weight:670;color:var(--ink)}.error button{border-color:var(--accent);border-radius:10px;background:var(--accent);font-weight:650}

@@ -175,7 +175,7 @@
   .controlBar{margin:0;padding:14px 6px;border-bottom:1px solid var(--line)}
   .work{height:calc(100dvh - 282px);min-height:520px;grid-template-columns:86px minmax(360px,.78fr) minmax(390px,1.22fr);border-width:0 1px 0 1px;border-radius:0;box-shadow:none}
   .work::before{content:"QUALIFY\A\A REVIEW\A\A WRITE";grid-column:1;grid-row:1;padding:24px 15px;background:var(--ink);color:#8f89a5;font-size:8px;font-weight:780;line-height:2.3;letter-spacing:.14em;white-space:pre;text-align:center}
-  .list{grid-column:2}.inspector{grid-column:3;border-left:6px solid var(--canvas)}
+  .list{grid-column:2}.inspector{grid-column:3;border-left:1px solid var(--line)}
   .columns{border-top:0}.row{min-height:88px}
 }
 
@@ -196,27 +196,20 @@
   .inspector { border-left-color: var(--canvas); }
 }
 
-/* Conversation workspace: quiet application chrome and one focused decision. */
-.candidates { background:#fff; }
-.header h1 { font-size:26px; font-weight:620; letter-spacing:-.025em; }
-.findPeopleHeader,.findPeopleLink,.reviewCandidates,.primaryAction,.createDraftForm button { border-color:#202123; border-radius:10px; background:#202123; }
-.tools>button,.search input,.filter select { border-color:#dedee0; border-radius:10px; }
-.search input { padding-left:14px; background:#f7f7f8; }
-.work { border-color:#e2e2e4; border-radius:14px; background:#fff; box-shadow:none; }
-.list { background:#f7f7f8; }
-.columns { background:#f1f1f2; color:#77787c; letter-spacing:0; text-transform:none; }
-.row { border-bottom-color:#e5e5e7; }.row::before { display:none; }
-.row:hover { background:#efeff0; }.row[aria-selected="true"] { background:#fff; box-shadow:inset 3px 0 var(--accent); }
-.identity strong,.inspector h2 { font-weight:620; }.candidateLead>small { color:var(--accent); letter-spacing:0; text-transform:none; }
-.inspector { background:#fff; }.candidateLead { background:#fff; }
+/* Cutout Architecture: familiar CRM controls on layered mineral planes. */
+.candidates{background:var(--canvas)}.header h1{font-size:27px;font-weight:670;letter-spacing:-.03em}
+.findPeopleHeader,.findPeopleLink,.reviewCandidates,.primaryAction,.createDraftForm button{border-color:var(--accent);border-radius:10px;background:var(--accent);font-weight:650}.findPeopleHeader:hover,.findPeopleLink:hover,.reviewCandidates:hover,.primaryAction:hover,.createDraftForm button:hover{background:#2f48c9}
+.tools>button,.search input,.filter select{border-color:var(--line);border-radius:10px}.search input{padding-left:14px;background:#f7f6f2}
+.work{border-color:var(--line);border-radius:14px 14px 5px 14px;background:var(--paper);box-shadow:0 18px 44px #1d1e210d}.list{background:#e9e8e4}.columns{background:#deddd8;color:#666970;letter-spacing:0;text-transform:none}
+.row{border-bottom-color:#d2d0ca}.row::before{display:none}.row:hover{background:#e2e1dc}.row[aria-selected="true"]{background:var(--paper);box-shadow:inset 3px 0 var(--accent)}
+.identity strong,.inspector h2{font-weight:650}.candidateLead>small{color:var(--accent);letter-spacing:0;text-transform:none}.inspector{background:var(--paper)}.candidateLead{background:var(--paper)}
 @media(min-width:761px) {
   .candidates { padding:24px 30px 0; }
   .bucketNavigation,.header,.controlBar,.work,.result,.empty { max-width:1240px; }
-  .header { min-height:68px; padding:8px 4px 16px; border:0; background:#fff; }
-  .header h1 { font-size:26px; }.header .findPeopleHeader { border-color:#dedee0; background:#fff; color:#202123; }
+  .header{min-height:68px;padding:8px 4px 16px;border:0;background:transparent}.header h1{font-size:27px}.header .findPeopleHeader{border-color:var(--line);background:var(--paper);color:var(--ink)}
   .bucketNavigation { padding:0; }
   .controlBar { padding:12px 0; border-bottom:0; }
-  .work { height:calc(100dvh - 222px); min-height:540px; grid-template-columns:minmax(360px,.82fr) minmax(430px,1.18fr); border-width:1px; }
+  .work{height:calc(100dvh - 222px);min-height:540px;grid-template-columns:minmax(360px,.82fr) minmax(430px,1.18fr);border-width:1px}
   .work::before { display:none; content:none; }
   .list { grid-column:1; }.inspector { grid-column:2; border-left:1px solid var(--line); }
   .columns { min-height:42px; padding-inline:18px; }.row { min-height:82px; padding:13px 18px; }

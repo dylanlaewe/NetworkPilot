@@ -73,5 +73,5 @@
   .surface *, .surface *::before, .surface *::after { transition: none !important; animation-duration: .01ms !important; }
 }
 
-/* Signal Ledger */
-.surface{--transaction-line:#d8cfc2;--transaction-ink:#17152b;--transaction-muted:#6f6a77;--transaction-accent:#617cf3;--transaction-focus:#7c90ff}.surface :is(button,input,select,textarea,summary):focus-visible{outline-color:var(--transaction-focus)}.field{border-color:#cfc5b7;border-radius:8px;background:#fffdf8}.primary,.secondary{border-radius:999px;font-weight:700}.menu{border-color:#d8cfc2;border-radius:12px;background:#fffdf8;box-shadow:0 20px 48px #17152b24}
+/* Cutout Architecture */
+.surface{--transaction-line:#d7d5d0;--transaction-ink:#191a1d;--transaction-muted:#666970;--transaction-accent:#3d5af1;--transaction-focus:#3d5af1}.surface :is(button,input,select,textarea,summary):focus-visible{outline-color:var(--transaction-focus)}.field{border-color:var(--transaction-line);border-radius:10px;background:#fcfcfa}.primary,.secondary{border-radius:10px;font-weight:650}.primary{border-color:var(--transaction-accent);background:var(--transaction-accent)}.menu{border-color:#b8b9bf;border-radius:14px 14px 5px 14px;background:#fcfcfa;box-shadow:12px 18px 46px #1d1e2126}

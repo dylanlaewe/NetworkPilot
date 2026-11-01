@@ -6,7 +6,7 @@ export default function Loading() {
   return (
     <WorkspaceStateShell status="Loading workspace…">
       <section className={styles.loading} role="status" aria-live="polite">
-        <BrandMark className={styles.loadingMark} size={28} appearance="thread" loading />
+        <BrandMark className={styles.loadingMark} size={28} loading />
         <strong>Loading workspace…</strong>
         <small>Your local work is still here.</small>
         <div className={styles.lines} aria-hidden="true">

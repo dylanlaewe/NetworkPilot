@@ -21,10 +21,9 @@
 .header h1{font-weight:610;letter-spacing:-.035em}.header>strong{border-color:#ccd9d4;background:#edf3f0}.summary{border-color:var(--line)}.summary>header{background:#eef1ef;color:var(--ink)}.summary h2{font-weight:620}.summary>dl>div::before{box-shadow:0 0 0 4px var(--paper)}.groups details[open] summary{background:#f1f3f1}.groups summary:hover{background:#f4f6f4}.groups :global(.sourcing-limits-form button){border-radius:10px;background:#34413d;font-weight:620}
 @media(min-width:761px){.header{min-height:112px;border-bottom-color:var(--line)}.header h1{font-size:clamp(44px,4vw,56px);line-height:1}.summary{grid-template-columns:210px minmax(0,1fr)}.summary>header{border-right-color:var(--line);background:#eef1ef;color:var(--ink)}.summary>header span{color:var(--muted)}}
 
-/* Conversation workspace: settings as a quiet readable document. */
-.page { background:#fff; }.header h1 { font-size:26px; font-weight:620; letter-spacing:-.025em; }.header>strong { border-color:#d4dfdc; border-radius:999px; background:#eef4f2; }
-.summary { border-color:#e2e2e4; border-radius:14px; background:#fff; }.summary>header { background:#f7f7f8; color:#202123; }.groups details[open] summary { background:#f7f7f8; }.groups summary:hover { background:#f1f1f2; }
-.groups :global(.sourcing-limits-form button) { border-color:#202123; background:#202123; }
+/* Cutout Architecture: settings as a layered operating document. */
+.page{background:var(--canvas)}.header h1{font-size:27px;font-weight:670;letter-spacing:-.03em}.header>strong{border-color:#cfd4ff;border-radius:999px;background:#ecefff}
+.summary{border-color:var(--line);border-radius:14px 14px 5px 14px;background:var(--paper);box-shadow:0 18px 44px #1d1e210d}.summary>header{background:#deddd8;color:var(--ink)}.groups details[open] summary{background:#e9e8e4}.groups summary:hover{background:#e2e1dc}.groups :global(.sourcing-limits-form button){border-color:var(--accent);background:var(--accent)}
 @media(min-width:761px){
-  .page { padding:24px 30px 72px; }.header,.summary,.groups { max-width:920px; }.header { min-height:68px; margin:0 auto 18px; padding:8px 2px 16px; border:0; }.header h1 { font-size:26px; }.summary { display:block; border-width:1px; border-radius:14px; }.summary>header { min-height:auto; display:flex; padding:14px 18px; border:0; border-bottom:1px solid var(--line); }.summary>dl>div { grid-template-columns:190px 1fr; }.groups { margin:28px auto 0; border:0; }.groups details { padding:0; }
+  .page{padding:24px 30px 72px}.header,.summary,.groups{max-width:920px}.header{min-height:68px;margin:0 auto 18px;padding:8px 2px 16px;border:0}.header h1{font-size:27px}.summary{display:block;border-width:1px}.summary>header{min-height:auto;display:flex;padding:14px 18px;border:0;border-bottom:1px solid var(--line)}.summary>dl>div{grid-template-columns:190px 1fr}.groups{margin:28px auto 0;border:0}.groups details{padding:0}
 }

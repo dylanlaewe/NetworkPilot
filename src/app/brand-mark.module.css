@@ -4,21 +4,34 @@
   display: block;
   flex: none;
   overflow: visible;
+  --brand-face: #191a1d;
+  --brand-top: #85888f;
+  --brand-side: #3e4045;
 }
 
-.tile { color: #fff; }
-.thread { color: var(--accent, #2f7568); }
+.face { fill: var(--brand-face); }
+.topFacet { fill: var(--brand-top); }
+.sideFacet { fill: var(--brand-side); }
+.thread { --brand-face: currentColor; --brand-top: currentColor; --brand-side: currentColor; color: var(--accent, #3d5af1); }
 
-.loading path {
-  stroke-dasharray: .74 .26;
-  stroke-dashoffset: 1;
-  animation: trace 1.25s cubic-bezier(.2,.8,.2,1) infinite;
+.loading .topFacet {
+  animation: settleTop 1.25s cubic-bezier(.2,.8,.2,1) infinite alternate;
 }
 
-@keyframes trace {
-  55%, 100% { stroke-dashoffset: 0; }
+.loading .sideFacet {
+  animation: settleSide 1.25s cubic-bezier(.2,.8,.2,1) infinite alternate;
+}
+
+@keyframes settleTop {
+  from { transform: translate(4px,-3px); opacity: .45; }
+  to { transform: translate(0,0); opacity: 1; }
+}
+
+@keyframes settleSide {
+  from { transform: translate(4px,0); opacity: .45; }
+  to { transform: translate(0,0); opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .loading path { animation: none; stroke-dasharray: 1 0; stroke-dashoffset: 0; }
+  .loading :is(.topFacet,.sideFacet) { animation: none; }
 }

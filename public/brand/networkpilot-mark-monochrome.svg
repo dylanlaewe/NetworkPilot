@@ -1,4 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="NetworkPilot">
-  <path d="M34 10H24C15.2 10 8 17.2 8 26s7.2 16 16 16h6" fill="none" stroke="#202123" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M30 22h10c8.8 0 16 7.2 16 16s-7.2 16-16 16h-6" fill="none" stroke="#202123" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title"><title id="title">NetworkPilot Cutout monochrome</title><path fill="#191A1D" fill-rule="evenodd" d="M10 8h31l13 13v31l-4 4H22L8 42V12l2-4Zm15 15v21h10l10-10V23H25Z"/></svg>

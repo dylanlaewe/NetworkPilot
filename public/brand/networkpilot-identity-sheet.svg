@@ -1,38 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" role="img" aria-labelledby="title desc">
-  <title id="title">NetworkPilot identity system</title>
-  <desc id="desc">The Continuity Thread logo, horizontal wordmark, app icon, color variants, and small-size tests.</desc>
-  <defs>
-    <g id="thread" fill="none" stroke="currentColor" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M34 10H24C15.2 10 8 17.2 8 26s7.2 16 16 16h6"/>
-      <path d="M30 22h10c8.8 0 16 7.2 16 16s-7.2 16-16 16h-6"/>
-    </g>
-    <g id="thread-small" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M26 10h-2C15.2 10 8 17.2 8 26s7.2 16 16 16h2"/>
-      <path d="M38 22h2c8.8 0 16 7.2 16 16s-7.2 16-16 16h-2"/>
-    </g>
-  </defs>
-  <rect width="1600" height="1000" fill="#F7F7F8"/>
-  <rect x="52" y="52" width="1496" height="896" rx="34" fill="#FFFFFF"/>
-  <text x="112" y="132" fill="#6B6C70" font-family="ui-sans-serif,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="20" font-weight="620">NETWORKPILOT IDENTITY</text>
-  <text x="112" y="205" fill="#202123" font-family="ui-sans-serif,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="56" font-weight="650" letter-spacing="-1.5">Continuity Thread</text>
-  <text x="112" y="253" fill="#6B6C70" font-family="ui-sans-serif,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="24">Two open correspondence turns share a passage to the next useful connection.</text>
-  <g transform="translate(110 324) scale(4)" color="#2F7568"><use href="#thread"/></g>
-  <text x="442" y="484" fill="#202123" font-family="ui-sans-serif,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="66" font-weight="650" letter-spacing="-1.7">NetworkPilot</text>
-  <text x="442" y="538" fill="#6B6C70" font-family="ui-sans-serif,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="22">Primary horizontal wordmark</text>
-  <rect x="1115" y="308" width="300" height="300" rx="68" fill="#2F7568"/>
-  <g transform="translate(1137 330) scale(4)" color="#FFFFFF"><use href="#thread"/></g>
-  <text x="1115" y="650" fill="#6B6C70" font-family="ui-sans-serif,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="22">App icon</text>
-  <path d="M112 692h1376" stroke="#E5E5E7"/>
-  <text x="112" y="752" fill="#202123" font-family="ui-sans-serif,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="24" font-weight="620">One-color variants</text>
-  <g transform="translate(112 790)"><rect width="156" height="104" rx="18" fill="#F1F1F2"/><g transform="translate(48 20)" color="#202123"><use href="#thread"/></g></g>
-  <g transform="translate(294 790)"><rect width="156" height="104" rx="18" fill="#202123"/><g transform="translate(48 20)" color="#FFFFFF"><use href="#thread"/></g></g>
-  <text x="530" y="823" fill="#202123" font-family="ui-sans-serif,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="24" font-weight="620">Small-size test</text>
-  <text x="530" y="858" fill="#6B6C70" font-family="ui-sans-serif,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="18">16px optical</text>
-  <g transform="translate(650 844) scale(.25)" color="#2F7568"><use href="#thread-small"/></g>
-  <text x="710" y="858" fill="#6B6C70" font-family="ui-sans-serif,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="18">24px</text>
-  <g transform="translate(778 840) scale(.375)" color="#2F7568"><use href="#thread" stroke-width="7"/></g>
-  <text x="842" y="858" fill="#6B6C70" font-family="ui-sans-serif,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="18">32px</text>
-  <g transform="translate(910 836) scale(.5)" color="#2F7568"><use href="#thread"/></g>
-  <circle cx="1190" cy="806" r="16" fill="#2F7568"/><circle cx="1234" cy="806" r="16" fill="#202123"/><circle cx="1278" cy="806" r="16" fill="#F7F7F8" stroke="#E5E5E7"/>
-  <text x="1174" y="858" fill="#6B6C70" font-family="ui-sans-serif,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="18">Evergreen · Ink · Mist</text>
+  <title id="title">NetworkPilot Cutout identity</title><desc id="desc">Primary mark, wordmark, reversed mark, app icon, palette, and small-size checks.</desc>
+  <defs><style>.sans{font-family:"Avenir Next",Avenir,"Segoe UI",sans-serif}</style><g id="depth"><path fill="#191A1D" fill-rule="evenodd" d="M10 8h31l13 13v31l-4 4H22L8 42V12l2-4Zm15 15v21h10l10-10V23H25Z"/><path fill="#85888F" d="M41 8l13 13h-9L33 8Z"/><path fill="#3E4045" d="M45 21h9v31l-4 4h-9l4-4V34Z"/></g><g id="reverse"><path fill="#F5F4F1" fill-rule="evenodd" d="M10 8h31l13 13v31l-4 4H22L8 42V12l2-4Zm15 15v21h10l10-10V23H25Z"/><path fill="#A2A5AC" d="M41 8l13 13h-9L33 8Z"/><path fill="#60636A" d="M45 21h9v31l-4 4h-9l4-4V34Z"/></g></defs>
+  <rect width="1600" height="1000" fill="#F2F1ED"/><text x="90" y="92" class="sans" fill="#191A1D" font-size="46" font-weight="680" letter-spacing="-1.6">NetworkPilot — Cutout Architecture</text><text x="90" y="132" class="sans" fill="#666970" font-size="20">A compact faceted object becomes the product’s system for hierarchy, direction, and deliberate action.</text>
+  <rect x="90" y="184" width="650" height="330" rx="22" fill="#FCFCFA"/><g transform="translate(140 244) scale(3.4)"><use href="#depth"/></g><text x="405" y="332" class="sans" fill="#191A1D" font-size="43" font-weight="680" letter-spacing="-1.6">NetworkPilot</text><text x="405" y="374" class="sans" fill="#666970" font-size="18">Primary depth mark · warm ground</text>
+  <rect x="770" y="184" width="740" height="330" rx="22" fill="#191A1D"/><g transform="translate(830 244) scale(3.4)"><use href="#reverse"/></g><text x="1095" y="332" class="sans" fill="#F5F4F1" font-size="55" font-weight="680" letter-spacing="-2">NetworkPilot</text><text x="1095" y="374" class="sans" fill="#A2A5AC" font-size="18">Reversed mark · graphite ground</text>
+  <text x="90" y="595" class="sans" fill="#191A1D" font-size="24" font-weight="650">Product palette</text><g transform="translate(90 625)"><rect width="250" height="110" rx="14" fill="#191A1D"/><text x="20" y="78" class="sans" fill="#F5F4F1" font-size="16">Graphite · #191A1D</text></g><g transform="translate(360 625)"><rect width="250" height="110" rx="14" fill="#F2F1ED" stroke="#D7D5D0"/><text x="20" y="78" class="sans" fill="#191A1D" font-size="16">Mineral · #F2F1ED</text></g><g transform="translate(630 625)"><rect width="250" height="110" rx="14" fill="#FCFCFA" stroke="#D7D5D0"/><text x="20" y="78" class="sans" fill="#191A1D" font-size="16">Chalk · #FCFCFA</text></g><g transform="translate(900 625)"><rect width="250" height="110" rx="14" fill="#85888F"/><text x="20" y="78" class="sans" fill="#FFF" font-size="16">Alloy · #85888F</text></g><g transform="translate(1170 625)"><rect width="250" height="110" rx="14" fill="#3D5AF1"/><text x="20" y="78" class="sans" fill="#FFF" font-size="16">Guide · #3D5AF1</text></g>
+  <text x="90" y="820" class="sans" fill="#191A1D" font-size="24" font-weight="650">Small-size checks</text><g transform="translate(90 858)"><rect width="82" height="82" rx="18" fill="#191A1D"/><g transform="translate(9 9)"><use href="#reverse"/></g></g><g transform="translate(215 875) scale(.75)"><use href="#depth"/></g><g transform="translate(300 883) scale(.5)"><use href="#depth"/></g><text x="380" y="910" class="sans" fill="#666970" font-size="17">App icon · 48px · 32px</text><text x="1510" y="930" text-anchor="end" class="sans" fill="#666970" font-size="16">Selected November 2026</text>
 </svg>
