@@ -35,7 +35,7 @@ type DraftRow={id:string;prospect_id:string;run_id:string|null;template_id:strin
 export class SqliteSimulationRepository implements SimulationRepository, DraftStudioRepository, IngestionRepository, ApolloBudgetRepository, GmailDraftOperationRepository, GmailConnectionMetadataRepository, ManualOutreachRepository, ResumeRepository, CompanyTrustReviewRepository {
   readonly native: Database.Database;
   constructor(databasePath = process.env.NETWORKPILOT_DATABASE_PATH ?? DEFAULT_DATABASE_PATH, options: {readonly?:boolean;fileMustExist?:boolean} = {}) {
-    if (databasePath !== ":memory:" && !options.readonly) mkdirSync(dirname(resolve(databasePath)), { recursive: true });
+    if (databasePath !== ":memory:" && !options.readonly) mkdirSync(dirname(resolve(/* turbopackIgnore: true */ databasePath)), { recursive: true });
     this.native = new Database(databasePath, options);
     this.native.pragma("foreign_keys = ON");
     if(options.readonly)this.native.pragma("query_only = ON");

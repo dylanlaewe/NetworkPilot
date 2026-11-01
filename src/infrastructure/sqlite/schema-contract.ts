@@ -16,8 +16,8 @@ export class DatabaseMigrationRequiredError extends Error {
 
 export function displayDatabasePath(databasePath:string,cwd=process.cwd()):string{
   if(databasePath===":memory:")return databasePath;
-  const absolute=resolve(databasePath),local=relative(cwd,absolute);
-  return local&&!local.startsWith("..")&&!resolve(cwd,local).startsWith(`${resolve(cwd)}/..`)?local:absolute;
+  const absolute=resolve(/* turbopackIgnore: true */ databasePath),local=relative(cwd,absolute);
+  return local&&!local.startsWith("..")&&!resolve(/* turbopackIgnore: true */ cwd,local).startsWith(`${resolve(/* turbopackIgnore: true */ cwd)}/..`)?local:absolute;
 }
 
 export function explicitMigrationCommand(databasePath:string,cwd=process.cwd()):string{

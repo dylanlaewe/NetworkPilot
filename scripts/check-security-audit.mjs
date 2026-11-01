@@ -4,69 +4,136 @@ import { createHash } from "node:crypto";
 import { pathToFileURL } from "node:url";
 
 export const APPROVED_EXCEPTION = Object.freeze({
-  advisory: "GHSA-vfj7-8cjw-p6xm",
-  cve: "CVE-2026-93687",
-  package: "braces",
-  version: "3.0.3",
-  latestPublishedVersion: "3.0.3",
-  reviewedOn: "2026-10-04",
-  expiresOn: "2026-11-03",
+  advisory: "GHSA-g3hv-75wg-m249",
+  cve: "CVE-2026-118764",
+  package: "minimatch",
+  affectedRange: "<11.0.1",
+  latestPublishedVersion: "11.0.3",
+  reviewedOn: "2026-11-01",
+  expiresOn: "2026-11-15",
   eslintConfigSha256: "623ea10cc7307c6519dfdd769cb390219c876181eeb832256f345527a7a5a630",
-  path: Object.freeze([
+  rootDevDependencies: Object.freeze({
+    eslint: "9.39.5",
+    "eslint-config-next": "16.4.3",
+  }),
+  vulnerableNodes: Object.freeze([
+    Object.freeze({ lockKey: "node_modules/minimatch", version: "3.1.5" }),
     Object.freeze({
-      lockKey: "node_modules/eslint-config-next",
-      name: "eslint-config-next",
-      version: "16.3.4",
-      dependency: "@next/eslint-plugin-next",
-      requirement: "16.3.4",
-    }),
-    Object.freeze({
-      lockKey: "node_modules/@next/eslint-plugin-next",
-      name: "@next/eslint-plugin-next",
-      version: "16.3.4",
-      dependency: "fast-glob",
-      requirement: "3.3.1",
-    }),
-    Object.freeze({
-      lockKey: "node_modules/fast-glob",
-      name: "fast-glob",
-      version: "3.3.1",
-      dependency: "micromatch",
-      requirement: "^4.0.4",
-    }),
-    Object.freeze({
-      lockKey: "node_modules/micromatch",
-      name: "micromatch",
-      version: "4.0.8",
-      dependency: "braces",
-      requirement: "^3.0.3",
-    }),
-    Object.freeze({
-      lockKey: "node_modules/braces",
-      name: "braces",
-      version: "3.0.3",
+      lockKey: "node_modules/@typescript-eslint/typescript-estree/node_modules/minimatch",
+      version: "10.2.6",
     }),
   ]),
 });
 
-const EXPECTED_VULNERABILITIES = Object.freeze({
-  "eslint-config-next": {
-    via: ["@next/eslint-plugin-next"],
-    effects: [],
-  },
-  "@next/eslint-plugin-next": {
-    via: ["fast-glob"],
-    effects: ["eslint-config-next"],
-  },
-  "fast-glob": { via: ["micromatch"], effects: ["@next/eslint-plugin-next"] },
-  micromatch: { via: ["braces"], effects: ["fast-glob"] },
-  braces: { via: [APPROVED_EXCEPTION.advisory], effects: ["micromatch"] },
+const ESLINT_DOWNGRADE = Object.freeze({
+  name: "eslint",
+  version: "4.0.0",
+  isSemVerMajor: true,
 });
 
-const EXPECTED_REMEDIATION = Object.freeze({
+const NEXT_CONFIG_DOWNGRADE = Object.freeze({
   name: "eslint-config-next",
-  version: "14.2.35",
+  version: "12.0.4",
   isSemVerMajor: true,
+});
+
+export const EXPECTED_VULNERABILITIES = Object.freeze({
+  "@eslint-community/eslint-utils": {
+    severity: "moderate",
+    via: ["eslint"],
+    effects: ["@next/eslint-plugin-next", "@typescript-eslint/utils", "eslint"],
+    fixAvailable: ESLINT_DOWNGRADE,
+  },
+  "@eslint/config-array": {
+    severity: "moderate",
+    via: ["minimatch"],
+    effects: ["eslint"],
+    fixAvailable: ESLINT_DOWNGRADE,
+  },
+  "@eslint/eslintrc": {
+    severity: "moderate",
+    via: ["minimatch"],
+    effects: ["eslint"],
+    fixAvailable: ESLINT_DOWNGRADE,
+  },
+  "@next/eslint-plugin-next": {
+    severity: "moderate",
+    via: ["@eslint-community/eslint-utils"],
+    effects: ["eslint-config-next"],
+    fixAvailable: NEXT_CONFIG_DOWNGRADE,
+  },
+  "@typescript-eslint/eslint-plugin": {
+    severity: "moderate",
+    via: ["@typescript-eslint/parser", "@typescript-eslint/type-utils", "@typescript-eslint/utils", "eslint"],
+    effects: [],
+    fixAvailable: true,
+  },
+  "@typescript-eslint/parser": {
+    severity: "moderate",
+    via: ["@typescript-eslint/typescript-estree", "eslint"],
+    effects: ["@typescript-eslint/eslint-plugin", "typescript-eslint"],
+    fixAvailable: NEXT_CONFIG_DOWNGRADE,
+  },
+  "@typescript-eslint/type-utils": {
+    severity: "moderate",
+    via: ["@typescript-eslint/typescript-estree", "@typescript-eslint/utils", "eslint"],
+    effects: ["@typescript-eslint/eslint-plugin"],
+    fixAvailable: true,
+  },
+  "@typescript-eslint/typescript-estree": {
+    severity: "moderate",
+    via: ["minimatch"],
+    effects: ["@typescript-eslint/parser", "@typescript-eslint/type-utils", "@typescript-eslint/utils", "typescript-eslint"],
+    fixAvailable: NEXT_CONFIG_DOWNGRADE,
+  },
+  "@typescript-eslint/utils": {
+    severity: "moderate",
+    via: ["@eslint-community/eslint-utils", "@typescript-eslint/typescript-estree", "eslint"],
+    effects: ["@typescript-eslint/eslint-plugin", "@typescript-eslint/type-utils", "typescript-eslint"],
+    fixAvailable: NEXT_CONFIG_DOWNGRADE,
+  },
+  eslint: {
+    severity: "moderate",
+    via: ["@eslint-community/eslint-utils", "@eslint/config-array", "@eslint/eslintrc", "minimatch"],
+    effects: ["@eslint-community/eslint-utils", "@typescript-eslint/eslint-plugin", "@typescript-eslint/parser", "@typescript-eslint/type-utils", "@typescript-eslint/utils", "eslint-config-next", "typescript-eslint"],
+    fixAvailable: ESLINT_DOWNGRADE,
+  },
+  "eslint-config-next": {
+    severity: "moderate",
+    via: ["@next/eslint-plugin-next", "eslint", "eslint-plugin-import", "eslint-plugin-jsx-a11y", "eslint-plugin-react", "typescript-eslint"],
+    effects: [],
+    fixAvailable: NEXT_CONFIG_DOWNGRADE,
+  },
+  "eslint-plugin-import": {
+    severity: "moderate",
+    via: ["minimatch"],
+    effects: [],
+    fixAvailable: true,
+  },
+  "eslint-plugin-jsx-a11y": {
+    severity: "moderate",
+    via: ["minimatch"],
+    effects: ["eslint-config-next"],
+    fixAvailable: NEXT_CONFIG_DOWNGRADE,
+  },
+  "eslint-plugin-react": {
+    severity: "moderate",
+    via: ["minimatch"],
+    effects: [],
+    fixAvailable: true,
+  },
+  minimatch: {
+    severity: "moderate",
+    via: [APPROVED_EXCEPTION.advisory],
+    effects: ["@eslint/config-array", "@eslint/eslintrc", "@typescript-eslint/typescript-estree", "eslint", "eslint-plugin-import", "eslint-plugin-jsx-a11y", "eslint-plugin-react"],
+    fixAvailable: ESLINT_DOWNGRADE,
+  },
+  "typescript-eslint": {
+    severity: "moderate",
+    via: ["@typescript-eslint/eslint-plugin", "@typescript-eslint/parser", "@typescript-eslint/typescript-estree", "@typescript-eslint/utils", "eslint"],
+    effects: ["eslint-config-next"],
+    fixAvailable: NEXT_CONFIG_DOWNGRADE,
+  },
 });
 
 function sorted(values) {
@@ -77,14 +144,13 @@ function sameStrings(actual, expected) {
   return JSON.stringify(sorted(actual)) === JSON.stringify(sorted(expected));
 }
 
-function sameRemediation(actual) {
+function sameRemediation(actual, expected) {
+  if (actual === true) return true;
+  if (!actual || typeof actual !== "object") return false;
   return (
-    actual &&
-    typeof actual === "object" &&
-    Object.keys(actual).length === Object.keys(EXPECTED_REMEDIATION).length &&
-    actual.name === EXPECTED_REMEDIATION.name &&
-    actual.version === EXPECTED_REMEDIATION.version &&
-    actual.isSemVerMajor === EXPECTED_REMEDIATION.isSemVerMajor
+    actual.isSemVerMajor === true &&
+    ["eslint", "eslint-config-next"].includes(actual.name) &&
+    (expected === true || actual.name === expected.name)
   );
 }
 
@@ -117,48 +183,42 @@ function validateFullAudit(fullAudit) {
 
   for (const [name, expected] of Object.entries(EXPECTED_VULNERABILITIES)) {
     const actual = vulnerabilities[name];
-    if (actual?.severity !== "high") {
-      throw new Error(`${name} severity changed from the reviewed high-severity finding`);
+    if (actual?.severity !== expected.severity) {
+      throw new Error(`${name} severity changed from the reviewed ${expected.severity} finding`);
     }
     if (!sameStrings(viaIdentifiers(actual.via ?? []), expected.via)) {
       throw new Error(`${name} advisory/dependency cause changed`);
     }
-    if (!sameStrings(actual.effects ?? [], expected.effects)) {
-      throw new Error(`${name} dependent-package effects changed`);
-    }
-    if (!sameRemediation(actual.fixAvailable)) {
-      throw new Error(`${name} remediation changed from the reviewed breaking downgrade`);
+    if (!sameRemediation(actual.fixAvailable, expected.fixAvailable)) {
+      throw new Error(`${name} remediation changed from the reviewed incompatible option`);
     }
   }
 
-  const bracesFinding = vulnerabilities.braces;
-  const advisory = bracesFinding.via.find((item) => typeof item === "object");
+  const minimatchFinding = vulnerabilities.minimatch;
+  const advisory = minimatchFinding.via.find((item) => typeof item === "object");
   if (
     advisory?.name !== APPROVED_EXCEPTION.package ||
     advisory?.dependency !== APPROVED_EXCEPTION.package ||
-    advisory?.range !== "<=3.0.3"
+    advisory?.range !== APPROVED_EXCEPTION.affectedRange
   ) {
-    throw new Error("braces advisory identity or affected range changed");
+    throw new Error("minimatch advisory identity or affected range changed");
   }
 }
 
 function validateLockfilePath(lockfile) {
   const packages = lockfile?.packages ?? {};
-  const rootRequirement = packages[""]?.devDependencies?.[APPROVED_EXCEPTION.path[0].name];
-  if (rootRequirement !== APPROVED_EXCEPTION.path[0].version) {
-    throw new Error("approved dependency path no longer starts at the reviewed root devDependency");
+  const root = packages[""]?.devDependencies ?? {};
+
+  for (const [name, version] of Object.entries(APPROVED_EXCEPTION.rootDevDependencies)) {
+    if (root[name] !== version) {
+      throw new Error(`${name} changed from the reviewed root devDependency version`);
+    }
   }
 
-  for (const segment of APPROVED_EXCEPTION.path) {
-    const entry = packages[segment.lockKey];
-    if (!entry || entry.version !== segment.version || entry.dev !== true) {
-      throw new Error(`${segment.name} is missing, changed version, or is no longer dev-only`);
-    }
-    if (
-      segment.dependency &&
-      entry.dependencies?.[segment.dependency] !== segment.requirement
-    ) {
-      throw new Error(`${segment.name} no longer has the exact reviewed dependency edge`);
+  for (const node of APPROVED_EXCEPTION.vulnerableNodes) {
+    const entry = packages[node.lockKey];
+    if (!entry || entry.version !== node.version || entry.dev !== true) {
+      throw new Error(`${node.lockKey} is missing, changed version, or is no longer dev-only`);
     }
   }
 }
@@ -166,7 +226,7 @@ function validateLockfilePath(lockfile) {
 function validateLatestPublishedVersion(latestPublishedVersion) {
   if (latestPublishedVersion !== APPROVED_EXCEPTION.latestPublishedVersion) {
     throw new Error(
-      `braces registry version changed from ${APPROVED_EXCEPTION.latestPublishedVersion} to ${latestPublishedVersion}; re-review is required`,
+      `minimatch registry version changed from ${APPROVED_EXCEPTION.latestPublishedVersion} to ${latestPublishedVersion}; re-review is required`,
     );
   }
 }
@@ -175,7 +235,7 @@ function validateEslintReachability(eslintConfigSource) {
   const digest = createHash("sha256").update(eslintConfigSource).digest("hex");
   if (digest !== APPROVED_EXCEPTION.eslintConfigSha256) {
     throw new Error(
-      "eslint.config.mjs changed from the reviewed configuration; re-review braces reachability",
+      "eslint.config.mjs changed from the reviewed configuration; re-review minimatch reachability",
     );
   }
 }

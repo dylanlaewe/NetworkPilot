@@ -5,82 +5,96 @@ are absent from the production dependency tree and are not reachable through the
 NetworkPilot production runtime. It does not change npm severity data or make the
 raw full `npm audit` pass.
 
-## 2026-10-06 production advisory remediation
+## 2026-11-01 production and compatible development remediation
 
-Two newly disclosed production advisories were remediated before controlled activation: `GHSA-wq5f-xc86-pv6w` by updating `sharp` from 0.35.4 to 0.35.5, and `GHSA-68fv-2mgg-jv7q` by updating `source-map-js` from 1.2.1 to 1.2.2. Both were compatible patch updates inside existing transitive ranges; `package.json` and application behavior were unchanged. The resolved production tree contains the patched versions, `npm audit --omit=dev` reports zero vulnerabilities, and an independent security review found no unrelated dependency churn or runtime-compatibility blocker. This remediation does not alter the separately bounded development-only exception below.
+Three newly disclosed Next.js advisories, including two critical remote-code-
+execution findings, were remediated before the Cutout Architecture deployment by
+updating `next` from 16.3.8 to 16.4.3. The matching `eslint-config-next` package
+was updated to 16.4.3. The production dependency audit is empty after the update.
 
-## GHSA-vfj7-8cjw-p6xm / CVE-2026-93687
+Compatible development-only patches were also applied: Vitest 4.1.12,
+Vite 7.3.7, and Zod 4.6.7. Those updates remove the reviewed Vitest mock-server,
+Vite launch-editor/file-serving, and Zod resource-exhaustion advisories without
+using `npm audit fix --force`, dependency downgrades, or major-version changes.
+
+## GHSA-g3hv-75wg-m249 / CVE-2026-118764
 
 | Field | Reviewed value |
 | --- | --- |
 | Status | Temporarily accepted for development tooling only |
-| Severity | High |
-| Affected package | `braces@3.0.3` (`<=3.0.3` is affected) |
-| Weakness | Stack-exhaustion denial of service through deeply nested brace patterns (CWE-674) |
-| Reviewed | 2026-10-04 |
-| Mandatory re-review | 2026-11-03 (the security gate fails on this date) |
-| Upstream patch status | No patched version; `3.0.3` is the latest registry release |
+| Severity | Moderate |
+| Affected package | `minimatch` (`<11.0.1` is reported as affected) |
+| Weakness | Glob-pattern amplification denial of service (CWE-405) |
+| Reviewed | 2026-11-01 |
+| Mandatory re-review | 2026-11-15 (the security gate fails on this date) |
+| Latest registry release at review | `11.0.3` |
 
-### Exact dependency path
+### Exact installed nodes
 
 ```text
-root devDependency
-└─ eslint-config-next@16.3.4
-   └─ @next/eslint-plugin-next@16.3.4
-      └─ fast-glob@3.3.1
-         └─ micromatch@4.0.8
-            └─ braces@3.0.3
+root devDependency eslint@9.39.5
+├─ minimatch@3.1.5
+├─ @eslint/config-array@0.21.2 → minimatch@3.1.5
+└─ @eslint/eslintrc@3.3.7 → minimatch@3.1.5
+
+root devDependency eslint-config-next@16.4.3
+├─ eslint-plugin-import@2.32.0 → minimatch@3.1.5
+├─ eslint-plugin-jsx-a11y@6.10.2 → minimatch@3.1.5
+├─ eslint-plugin-react@7.37.5 → minimatch@3.1.5
+└─ typescript-eslint@8.70.0
+   └─ @typescript-eslint/typescript-estree@8.70.0 → minimatch@10.2.6
 ```
 
-All five package-lock entries in this path are marked `dev: true`.
-`npm ls --omit=dev braces micromatch fast-glob eslint-config-next
-@next/eslint-plugin-next --all` returns an empty tree, and `npm audit --omit=dev`
-reports zero vulnerabilities.
-
-The full raw npm audit reports five high-severity package findings. They are the
-propagated effects of this one advisory: `braces` affects `micromatch`, which
-affects `fast-glob`, which affects `@next/eslint-plugin-next`, which affects the
-direct development dependency `eslint-config-next`.
+Both installed `minimatch` lockfile nodes are marked `dev: true`.
+`npm audit --omit=dev` reports zero vulnerabilities. The full audit propagates
+this one advisory through 16 development-tool package findings; the security
+gate validates the exact names, causes, severities, remediation compatibility,
+versions, dev-only flags, registry version, ESLint configuration digest, and
+review expiry.
 
 ### Reachability assessment
 
-`npm run lint` loads `eslint-config-next` and `@next/eslint-plugin-next`. In the
-plugin, `fast-glob` is required by `dist/utils/get-root-dirs.js`; its `globSync`
-function is called only when repository ESLint settings provide
-`settings.next.rootDir` as a string or array. The current `eslint.config.mjs`
-does not define `settings.next.rootDir`, so the current lint configuration does
-not send a glob pattern through this chain.
+The advisory describes attacker-controlled glob patterns processed at
+`optimizationLevel >= 2`. NetworkPilot does not accept glob patterns from HTTP
+requests, provider data, Gmail data, candidate data, environment values, or
+other production inputs. ESLint runs only as a local development/CI command
+against repository-controlled paths and configuration. Neither ESLint,
+`eslint-config-next`, TypeScript ESLint, nor `minimatch` is present in the
+production dependency tree or loaded by `next start`.
 
-If `settings.next.rootDir` is added later, the brace/glob input would come from
-that repository-controlled ESLint configuration. The `eslint .` file argument
-is not the input to this plugin call. No pattern in this dependency path comes
-from arbitrary user input, network requests, candidate or provider data, Apollo
-responses, Gmail data, or environment variables.
+The upstream description specifically identifies the optimizer implemented in
+minimatch 10.2.6. GitHub's advisory range currently also includes 3.1.5, whose
+applicability is under public clarification because that older source does not
+contain the described optimizer. The gate conservatively treats both installed
+nodes as affected until the advisory range changes.
 
-The dependency is absent from the production dependency tree and production
-bundle. Normal Next.js production requests do not load ESLint or this plugin.
-Accordingly, this advisory is **not reachable through the NetworkPilot
-production runtime**. This is a scoped reachability conclusion, not a claim that
-the upstream vulnerability is unexploitable in every environment.
+Accordingly, the finding is **not reachable through the NetworkPilot production
+runtime**. This is a scoped conclusion about this repository, not a claim that
+the upstream vulnerability is harmless in other environments.
 
-### Upstream and remediation assessment
+### Remediation assessment
 
-Registry metadata reviewed on 2026-10-04 reported `braces@3.0.3` as the latest
-published version. The GitHub advisory reported `<=3.0.3` as affected and no
-patched version. The security command rechecks the latest published version on
-every run. npm's proposed automatic remediation is a breaking downgrade to
-`eslint-config-next@14.2.35`, which is not an acceptable alignment for Next 16.
-No forced audit fix, forked replacement, dependency override, or downgrade is
-approved.
+The patched minimatch line is 11.x, while the current supported ESLint and
+typescript-eslint dependency ranges require older major lines. A global forced
+override would change the module API beneath multiple plugins and is not an
+approved security repair. npm's current automatic proposals are incompatible
+major-version downgrades of ESLint or `eslint-config-next`, not supported updates
+for this Next 16 project. The exact downgrade version npm displays can vary with
+registry resolution, so the gate requires the remediation to remain major and
+incompatible rather than trusting that unstable suggestion. ESLint 10 was evaluated but rejected because the
+current import, React, and accessibility plugins declare support only through
+ESLint 9.
 
-Remediate and remove this exception when any of these occurs:
+No forced audit fix, transitive major override, forked replacement, or framework
+downgrade is approved. Remediate and remove this exception when any of these
+occurs:
 
-- a patched `braces` release becomes available;
-- `eslint-config-next` removes the dependency path;
-- a compatible Next.js toolchain update removes the advisory;
-- the mandatory 30-day re-review date arrives; or
-- any change makes the relevant glob patterns user-, network-, provider-,
-  candidate-, Gmail-, Apollo-, or environment-controlled.
+- current ESLint/Next tooling publishes compatible minimatch 11 dependency ranges;
+- the advisory range is corrected so the installed versions are no longer findings;
+- a supported replacement lint stack removes the dependency;
+- the mandatory re-review date arrives; or
+- any change makes glob patterns user-, network-, provider-, candidate-, Gmail-,
+  Apollo-, or environment-controlled.
 
 ### Enforcement
 
@@ -90,21 +104,15 @@ Run the repository's standard security validation command:
 npm run check:security-audit
 ```
 
-The gate runs both production-only and full npm audits. It passes only when the
-production audit is empty and the full audit contains exactly this advisory
-through the exact reviewed, dev-only package versions and dependency edges. A
-new advisory, changed path, production vulnerability, loss of a `dev: true`
-marker, changed npm remediation, newly published `braces` version, change to
-the reviewed ESLint configuration, or expiration fails the gate. The reviewed
-remediation is specifically the breaking downgrade to
-`eslint-config-next@14.2.35`; a newly offered compatible remediation therefore
-forces review. Pinning the exact reviewed `eslint.config.mjs` digest ensures any
-configuration change forces a fresh reachability review before the exception
-can continue. The expected current result is:
+The gate passes only when the production audit is empty and the full audit is
+exactly the reviewed development-only propagation of GHSA-g3hv-75wg-m249.
+Any new advisory, changed dependency path or version, production finding,
+compatible remediation, registry release, ESLint configuration change, loss of
+a dev-only marker, or expiry fails closed. The expected current result is:
 
 ```text
-PASS WITH APPROVED DEV-ONLY EXCEPTION: GHSA-vfj7-8cjw-p6xm
+PASS WITH APPROVED DEV-ONLY EXCEPTION: GHSA-g3hv-75wg-m249
 ```
 
-The raw full `npm audit` remains nonzero with five high-severity package
-findings; it must not be described as zero vulnerabilities.
+The raw full `npm audit` remains nonzero with moderate development-tool findings;
+it must not be described as zero vulnerabilities.

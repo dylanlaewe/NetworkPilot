@@ -4,6 +4,7 @@ import test from "node:test";
 
 import {
   APPROVED_EXCEPTION,
+  EXPECTED_VULNERABILITIES,
   evaluateSecurityAudit,
 } from "./check-security-audit.mjs";
 
@@ -20,70 +21,29 @@ function reviewedProductionAudit() {
 }
 
 function reviewedFullAudit() {
-  const fixAvailable = {
-    name: "eslint-config-next",
-    version: "14.2.35",
-    isSemVerMajor: true,
-  };
-  return {
-    vulnerabilities: {
-      "eslint-config-next": {
-        severity: "high",
-        via: ["@next/eslint-plugin-next"],
-        effects: [],
-        fixAvailable: { ...fixAvailable },
-      },
-      "@next/eslint-plugin-next": {
-        severity: "high",
-        via: ["fast-glob"],
-        effects: ["eslint-config-next"],
-        fixAvailable: { ...fixAvailable },
-      },
-      "fast-glob": {
-        severity: "high",
-        via: ["micromatch"],
-        effects: ["@next/eslint-plugin-next"],
-        fixAvailable: { ...fixAvailable },
-      },
-      micromatch: {
-        severity: "high",
-        via: ["braces"],
-        effects: ["fast-glob"],
-        fixAvailable: { ...fixAvailable },
-      },
-      braces: {
-        severity: "high",
-        via: [
-          {
-            name: "braces",
-            dependency: "braces",
-            range: "<=3.0.3",
-            url: `https://github.com/advisories/${APPROVED_EXCEPTION.advisory}`,
-          },
-        ],
-        effects: ["micromatch"],
-        fixAvailable: { ...fixAvailable },
-      },
+  const vulnerabilities = structuredClone(EXPECTED_VULNERABILITIES);
+  vulnerabilities.minimatch.via = [
+    {
+      name: APPROVED_EXCEPTION.package,
+      dependency: APPROVED_EXCEPTION.package,
+      range: APPROVED_EXCEPTION.affectedRange,
+      url: `https://github.com/advisories/${APPROVED_EXCEPTION.advisory}`,
     },
-  };
+  ];
+  return { vulnerabilities };
 }
 
 function reviewedLockfile() {
   const packages = {
     "": {
-      devDependencies: {
-        "eslint-config-next": "16.3.4",
-      },
+      devDependencies: { ...APPROVED_EXCEPTION.rootDevDependencies },
     },
   };
 
-  for (const segment of APPROVED_EXCEPTION.path) {
-    packages[segment.lockKey] = {
-      version: segment.version,
+  for (const node of APPROVED_EXCEPTION.vulnerableNodes) {
+    packages[node.lockKey] = {
+      version: node.version,
       dev: true,
-      dependencies: segment.dependency
-        ? { [segment.dependency]: segment.requirement }
-        : undefined,
     };
   }
 
@@ -97,7 +57,7 @@ function reviewedInput() {
     lockfile: reviewedLockfile(),
     latestPublishedVersion: APPROVED_EXCEPTION.latestPublishedVersion,
     eslintConfigSource: reviewedEslintConfigSource,
-    today: "2026-10-04",
+    today: APPROVED_EXCEPTION.reviewedOn,
   };
 }
 
@@ -125,29 +85,29 @@ test("fails for any production vulnerability", () => {
   assert.throws(() => evaluateSecurityAudit(input), /production audit contains/);
 });
 
-test("fails when an approved dependency edge changes", () => {
+test("fails when an approved dependency version changes", () => {
   const input = reviewedInput();
-  input.lockfile.packages["node_modules/fast-glob"].dependencies.micromatch = "^5.0.0";
-  assert.throws(() => evaluateSecurityAudit(input), /exact reviewed dependency edge/);
+  input.lockfile.packages["node_modules/minimatch"].version = "11.0.3";
+  assert.throws(() => evaluateSecurityAudit(input), /changed version/);
 });
 
 test("fails when an approved dependency is no longer dev-only", () => {
   const input = reviewedInput();
-  input.lockfile.packages["node_modules/braces"].dev = false;
+  input.lockfile.packages["node_modules/minimatch"].dev = false;
   assert.throws(() => evaluateSecurityAudit(input), /no longer dev-only/);
 });
 
-test("fails when the latest published braces version changes", () => {
+test("fails when the latest published minimatch version changes", () => {
   const input = reviewedInput();
-  input.latestPublishedVersion = "3.0.4";
+  input.latestPublishedVersion = "11.0.4";
   assert.throws(() => evaluateSecurityAudit(input), /registry version changed/);
 });
 
 test("fails when npm offers a different remediation", () => {
   const input = reviewedInput();
-  input.fullAudit.vulnerabilities.braces.fixAvailable = {
-    name: "eslint-config-next",
-    version: "16.3.9",
+  input.fullAudit.vulnerabilities.minimatch.fixAvailable = {
+    name: "eslint",
+    version: "9.40.0",
     isSemVerMajor: false,
   };
   assert.throws(() => evaluateSecurityAudit(input), /remediation changed/);
@@ -156,7 +116,7 @@ test("fails when npm offers a different remediation", () => {
 test("fails when the reviewed ESLint reachability premise can change", () => {
   const input = reviewedInput();
   input.eslintConfigSource += "\n// configuration changed\n";
-  assert.throws(() => evaluateSecurityAudit(input), /re-review braces reachability/);
+  assert.throws(() => evaluateSecurityAudit(input), /re-review minimatch reachability/);
 });
 
 test("fails on the mandatory re-review date", () => {

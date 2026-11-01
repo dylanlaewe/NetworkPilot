@@ -12,13 +12,13 @@ export const MANUAL_OUTREACH_DATABASE_ENV = "NETWORKPILOT_MANUAL_OUTREACH_DATABA
 export interface ManualOutreachDatabaseSelection { path:string; displayPath:string; source:"default-operational"|"environment"; }
 
 export function resolveManualOutreachDatabaseSelection(env:Readonly<Record<string,string|undefined>>=process.env,cwd=process.cwd()):ManualOutreachDatabaseSelection{
-  const configured=env[MANUAL_OUTREACH_DATABASE_ENV],path=resolve(cwd,configured??DEFAULT_MANUAL_OUTREACH_DATABASE);
+  const configured=env[MANUAL_OUTREACH_DATABASE_ENV],path=resolve(/* turbopackIgnore: true */ cwd,configured??DEFAULT_MANUAL_OUTREACH_DATABASE);
   if(!existsSync(/*turbopackIgnore: true*/ path)||!statSync(/*turbopackIgnore: true*/ path).isFile())throw new Error(`manual-outreach-database-not-found:${sanitizedDatabasePath(path,cwd)}`);
   return{path,displayPath:sanitizedDatabasePath(path,cwd),source:configured?"environment":"default-operational"};
 }
 
 export function sanitizedDatabasePath(path:string,cwd=process.cwd()):string{
-  const local=relative(resolve(cwd),resolve(path));
+  const local=relative(resolve(/* turbopackIgnore: true */ cwd),resolve(/* turbopackIgnore: true */ path));
   return local&&!local.startsWith("..")?local:`<external>/${basename(path)}`;
 }
 

@@ -5,7 +5,7 @@ import {basename,resolve,sep} from "node:path";
 export const DEFAULT_RESUME_STORAGE_PATH="data/resumes";
 export class LocalResumeStore{
   readonly root:string;
-  constructor(path=process.env.NETWORKPILOT_RESUME_STORAGE_PATH??DEFAULT_RESUME_STORAGE_PATH){this.root=resolve(path);}
+  constructor(path=process.env.NETWORKPILOT_RESUME_STORAGE_PATH??DEFAULT_RESUME_STORAGE_PATH){this.root=resolve(/* turbopackIgnore: true */ path);}
   private path(storageKey:string){
     if(storageKey!==basename(storageKey)||!/^[a-f0-9]{64}\.pdf$/.test(storageKey))throw new Error("resume-storage-key-invalid");
     const target=resolve(this.root,storageKey);if(!target.startsWith(`${this.root}${sep}`))throw new Error("resume-storage-path-invalid");return target;
