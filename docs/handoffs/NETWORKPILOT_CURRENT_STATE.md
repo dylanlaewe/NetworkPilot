@@ -1,6 +1,6 @@
 # NetworkPilot current engineering state
 
-Updated 2026-10-15 after targeting-breadth and component-craft corrections were deployed. This document is the canonical starting point for a fresh engineering conversation; verify current Git and runtime state before acting.
+Updated 2026-11-01 after the Cutout Architecture design system and release security patches were deployed. This document is the canonical starting point for a fresh engineering conversation; verify current Git and runtime state before acting.
 
 ## Product
 
@@ -10,11 +10,21 @@ The five relationship buckets are Recruiters, Peers & practitioners, Managers & 
 
 ## Current Git and runtime state
 
-- Activated runtime build: `5b16ae8758b1077757aeb56445c1f28ccbb61f4f` (`Align send confirmation contract test`). The handoff update is a later documentation-only commit.
+- Activated runtime code build: `18b6ef222e7ab821da5f1ddbbb3fde5e87fc9b30` (`security: patch production dependencies for release`). The handoff update is a later documentation-only commit.
 - `v1.2.0` remains at `01586350c87bb49dc2b056d8fd7e55831a4f4663`; do not move existing tags.
 - Five-bucket production integration, explicit migration boundary, datastore/capability preflight, production scoped Apollo adapter, audited company trust, and bounded security exception are merged.
 - `NETWORKPILOT_FIVE_BUCKET_ENABLED` still defaults fail-closed but is deliberately configured `true` in the local production environment.
-- The validated Next.js 16.3.8 production build is listening on port 3000 as PID 17617 (parent `npm run app:start` PID 17601), started 2026-10-15 at 17:49:08 America/New_York.
+- The validated Next.js 16.4.3 production build is listening on port 3000 as PID 85017, started 2026-11-01 at approximately 12:33 EST (America/New_York).
+
+## Cutout Architecture design deployment
+
+- Main fast-forwarded and was pushed through design commit `387f0cce33ee476834bc5b9d626dc6b9548be791` and release-security commit `18b6ef222e7ab821da5f1ddbbb3fde5e87fc9b30`. The feature branch `codex/finish-premium-personal-networkpilot` points to the same reviewed code revision.
+- The NetworkPilot application shell, Today, Drafts, Candidates, Sent, Resumes, Settings/system surfaces, command menu, transactional states, loading state, favicon, PWA assets, Open Graph asset, and documented brand system now use the selected Original Cutout mark and Cutout Architecture visual language. `DESIGN.md`, `BRAND.md`, and the Impeccable surface briefs are the current design authority.
+- Integrated validation passed zero-warning lint, strict typecheck, 112 test files and 1,285 tests, the Next.js 16.4.3 production build, the production security gate, remote-font guard, Gmail-send guard, implicit-migration guard, raster-provenance scan, and `git diff --check`.
+- Next.js output tracing was verified to exclude `.env` files, `data/`, SQLite files, and `.git` content. Dynamic runtime datastore paths are explicitly excluded from Turbopack tracing without changing their runtime behavior.
+- Read-only production acceptance returned HTTP 200 for `/`, `/today`, `/drafts`, `/candidates`, `/sent`, `/resumes`, the canonical SVG mark, Open Graph PNG, and web app manifest. No POST, server action, provider workflow, Gmail action, or email send was invoked.
+- The aggregate SHA-256 fingerprint of all local SQLite/database files was identical before and after production startup: `731d433ac6199fd04e037cc4af005795b2f44141976487e70c4c7dec265b4bba`. No migration, seed, schema operation, or production-data write was run.
+- Browser screenshot and responsive visual-matrix recapture were not available because local browser access was disabled in the Work environment. Deployment proceeded under Dylan's explicit production authorization after code-level accessibility, build, route, asset, and runtime acceptance passed. Do not retroactively describe this release as browser-visual-QA complete.
 
 ## Targeting-breadth and component-craft deployment
 
@@ -155,9 +165,10 @@ The separately authorized October 4 staged validation then moved account usage f
 ## Dependency security
 
 - `npm audit --omit=dev` reports zero production vulnerabilities.
-- The raw full audit reports five propagated high-severity findings from one development-only advisory: `GHSA-vfj7-8cjw-p6xm` / `CVE-2026-93687` in `braces@3.0.3`.
-- `npm run check:security-audit` accepts only the exact reviewed dev-only dependency path, advisory graph, breaking remediation, registry version, ESLint configuration, and review window. Any drift fails closed.
-- The exception expires on 2026-11-03 and must be re-reviewed then or earlier if a compatible fix appears. Do not force npm's breaking Next 14 downgrade.
+- Next.js and its lint configuration are pinned to patched `16.4.3`; Vitest is `4.1.12`, Vite is `7.3.7`, Zod is `4.6.7`, and ESLint remains on the compatible patched 9.x line at `9.39.5`.
+- The raw full audit remains nonzero because one development-only advisory, `GHSA-g3hv-75wg-m249` / `CVE-2026-118764`, propagates through the lint/test toolchain's `minimatch` nodes. It does not appear in the production dependency audit.
+- `npm run check:security-audit` accepts only that exact reviewed development-only graph, lockfile state, latest registry version, ESLint configuration hash, remediation classification, and review window. Any drift or any production finding fails closed.
+- The exception expires on 2026-11-15 and must be re-reviewed then or sooner if a compatible upstream release appears. Do not claim the raw full audit is zero.
 
 ## Gmail safety
 
@@ -196,7 +207,7 @@ There is no deployment blocker. Dylan should use the restored production CRM wor
 - Protected candidate, draft, outreach, Gmail, provider-accounting, resume, and trust fingerprints were unchanged by migration except for the authorized schema ledger and recruiter-default preference.
 - `data/networkpilot.sqlite` remains the application/system datastore. Its accepted additive 0021/0022 schema drift does not change role ownership or capabilities. Do not restore or down-migrate it.
 - The operator-targeting incident and guard are documented in `docs/explicit-migration-boundary.md`; `db:migrate` now requires and prints an explicit absolute target and rejects missing, nonexistent, or conflicting configuration.
-- Production dependency audit is zero after patching `sharp@0.35.5` and `source-map-js@1.2.2`; the exact accepted dev-only `braces` exception remains enforced.
+- Production dependency audit is zero after the 2026-11-01 Next.js 16.4.3 release patch; the exact accepted development-only `minimatch` exception remains enforced through 2026-11-15.
 - The 2026-10-12 experience-reset deployment made zero Apollo calls, Gmail calls, Gmail drafts, or emails and did not change the canonical logical database fingerprint.
 - The 2026-10-12 first-run workflow deployment likewise made zero Apollo calls, Gmail calls, Gmail drafts, or emails. The canonical logical database fingerprint remained `0ebcbb9f03b32019184451fee6909c569f09c9d2382a4cfd4ba48db1ab3d356f`; provider operations remained 130 with 130 total attempts, candidate refresh events remained 5, and daily refresh runs remained 8.
 - The 2026-10-13 preferred-workflow deployment ran no migration. Pre/post application table hashes matched exactly; the stable table-set fingerprint was `7f9e1442cc8cd3d1ab662ba2b2f08f1de883bfa7e6bfccaf2d97bf6c5cc3d71d`. The canonical database remained `d8b5309b022db85299a6c2e309be294494ad93b6a55c5c4f0e520e114482bd42`, WAL remained empty at `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`, and SHM remained `fd4c9fda9cd3f9ae7c962b0ddf37232294d55580e1aa165aa06129b8549389eb`. Schema remained `0022_company_trust.sql`; provider operations remained 136, candidate refresh events 6, Gmail draft operations 52, Gmail send audit rows 60, manual outreach records 47, and company-trust audit rows 0.
