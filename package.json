@@ -15,6 +15,8 @@
     "check:no-email-send": "node scripts/check-no-email-send.mjs",
     "check:no-implicit-migrations": "node scripts/check-no-implicit-migrations.mjs",
     "check:security-audit": "node scripts/check-security-audit.mjs && node --test scripts/check-security-audit.test.mjs",
+    "launcher:build": "node scripts/build-macos-launcher.mjs",
+    "launcher:test": "node scripts/test-macos-launcher.mjs",
     "copy:review:offline": "tsx scripts/offline-intent-review.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

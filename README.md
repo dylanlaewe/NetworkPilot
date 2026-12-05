@@ -30,6 +30,8 @@ npm run app:start
 
 Open [http://localhost:3000/today](http://localhost:3000/today). Stop the local server with `Ctrl+C`. On ordinary days, Dylan only needs to start the app and use Today; daily pipeline refresh, draft approval, Gmail draft creation, manual-send confirmation, and outcome reporting are available in the UI.
 
+On Apple Silicon macOS, `npm run launcher:build` creates the local **NetworkPilot Personal** app launcher. It starts or reuses only its own loopback server and opens the same production application without copying databases, resumes, `.env.local`, or Keychain credentials. See [the macOS launcher guide](docs/macos-personal-launcher.md) for requirements, installation, failure behavior, and signing limitations.
+
 The simulation-only [Candidate Review](http://localhost:3000/candidate-review) and [Draft Studio](http://localhost:3000/draft-studio) workspaces are local. Run `npm run db:migrate` and `npm run db:seed` after upgrading so import, review, strategy-registry, fictional-evidence, and draft schema are present.
 
 ## Local database
@@ -72,6 +74,7 @@ New plans rank by versioned `targeting-v2`, which consumes persisted `recipient-
 
 - `npm run dev` — start local development
 - `npm run build` / `npm run app:start` — build and serve the supported local production application
+- `npm run launcher:build` / `npm run launcher:test` — package and acceptance-test the Apple Silicon macOS launcher against isolated fictional data
 - `npm test` / `npm run test:watch` — run the isolated Vitest suite
 - `npm run copy:review:offline` — print 40 fictional intent-aware messages without databases or providers; see [the review](docs/outreach-intent-v1-review.md) and [additive Drafts QA](docs/additive-drafts-intent-correction.md)
 - `npm run typecheck` — strict TypeScript validation
