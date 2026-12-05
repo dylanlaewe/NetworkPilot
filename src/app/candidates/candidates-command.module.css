@@ -349,3 +349,58 @@
   .personalSearchGroups label > input { opacity:1; position:static; appearance:auto; }
   .personalSearchGroups label > i { display:none; }
 }
+
+.personalSearchHeading { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 12px; }
+.personalSearchHeading h2 { padding-block: 10px; }
+.aiSearch { display: contents; }
+.aiSearchTrigger {
+  order: 1;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 15px;
+  border: 1px solid #a9afc8;
+  border-radius: 999px;
+  background: #f2f4ff;
+  color: #202650;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.aiSearchTrigger:hover, .aiSearchTrigger:focus-visible { background: #e3e8ff; border-color: #3d5af1; }
+.aiSearchTrigger:focus-visible { outline: 3px solid #3d5af1; outline-offset: 3px; }
+.aiSearchPanel {
+  order: 2;
+  flex: 1 0 100%;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line, #ddd);
+  background: #f7f7fa;
+  color: #313442;
+  overflow-wrap: anywhere;
+}
+.aiSearchPanel p { margin: 0 0 8px; max-width: 68ch; }
+.aiSearchAttribution { color: #282d40; font-weight: 650; }
+.aiSearchPanel dl { display: grid; gap: 4px; margin: 8px 0 12px; }
+.aiSearchPanel dl > div { display: flex; flex-wrap: wrap; gap: 0 8px; }
+.aiSearchPanel dt { font-weight: 640; }
+.aiSearchPanel dd { margin: 0; }
+.aiSearchPanel a { color: #263db0; text-decoration: underline; text-underline-offset: 3px; }
+.aiSearchPanel button + div:not(:empty) { margin-top: 8px; }
+.aiSearchProposal { border-top: 1px solid var(--line, #ddd); margin-top: 12px; padding-top: 10px; }
+.aiSearchProposal strong { display: block; margin-bottom: 5px; }
+.aiSearchError { color: #922c28; }
+.aiSearchPanel .aiSearchError { margin: 8px 0 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .aiSearchTrigger { transition: background-color 145ms ease-out, border-color 145ms ease-out; }
+  .aiSearchTrigger svg { transition: transform 145ms ease-out; }
+  .aiSearchTrigger:is(:hover, :focus-visible) svg { transform: translateY(-2px); }
+}
+@media (forced-colors: active) {
+  .aiSearchTrigger { border-color: ButtonText; }
+  .aiSearchTrigger:focus-visible { outline-color: Highlight; }
+}

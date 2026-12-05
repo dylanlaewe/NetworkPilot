@@ -195,3 +195,16 @@ Only the reviewed text is sent to the OpenAI Responses API. A résumé file and 
 saved profile are not sent, and the returned suggestions are only saved after
 your review. The `--rehearsal` start option exercises the same screens with local
 fictional suggestions and makes no model, Apollo, or Gmail requests.
+
+In the private workspace, open **Candidates → All → Search with AI** to prepare
+editable role and group filters. The disclosure lists the recognized role
+titles, checked goals, and career stage sent on request. The proposal only fills
+the search form. Company, industry, and quantity selections stay in place.
+Profile notes, custom goal text, retained résumé files, and contact records
+stay local during this step.
+
+The rehearsal uses fictional people for the separate **Find people** action.
+For owner-authorized live sourcing, add `--apollo` to the private workspace's
+start command. This reuses the configured Personal Apollo credential and
+reads existing Personal suppression/contact history. New search records stay
+in the private workspace. Gmail remains disabled in that workspace.

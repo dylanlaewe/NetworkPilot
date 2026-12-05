@@ -3,10 +3,12 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
+import { requireOwner } from "@/infrastructure/personal/owner-request";
+import { privateWorkspaceEnabled } from "@/infrastructure/personal/owner-store";
 import { DEFAULT_PERSONAL_TARGET, parsePersonalLiveCriteria } from "@/domain/candidates/personal-live-search";
 import { RECIPIENT_BUCKETS } from "@/domain/recipient-buckets";
 import {
-  createPersonalLocalDraft, findPersonalPeople, openPersonalLive, personalApolloErrorCode, refreshPersonalApolloBalance,
+  createPersonalLocalDraft, findPersonalPeople, openPersonalLive, personalApolloErrorCode, personalLiveApolloConfigured, refreshPersonalApolloBalance,
   savePersonalDraftEdit, searchPersonalApollo, setPersonalResultDismissed,
 } from "@/infrastructure/sqlite/personal-live-discovery";
 
@@ -25,6 +27,10 @@ export async function saveLivePersonalDraftEdit(form: FormData): Promise<boolean
 }
 
 async function openLocalApolloAction() {
+  if (privateWorkspaceEnabled()) {
+    await requireOwner(true);
+    return openPersonalLive();
+  }
   const port = process.env.NETWORKPILOT_PERSONAL_LIVE_PORT;
   const request = await headers();
   const host = request.get("host");
@@ -54,6 +60,7 @@ export async function searchLivePersonalCandidates(form: FormData) {
     const view = viewBucket(form.get("bucket"));
     const retained = form.getAll("retainSearch").map(String).filter(id => /^[a-zA-Z0-9_-]{8,96}$/.test(id)).slice(0, 5);
     retained.forEach(id => query.append("liveSearch", id));
+    if (!personalLiveApolloConfigured()) throw new Error("personal-apollo-key-unavailable");
     if (previous) {
       const result = await searchPersonalApollo(repository, { id: requestId, previous });
       if (result) {

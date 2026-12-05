@@ -1,3 +1,7 @@
+import { requireOwner } from "@/infrastructure/personal/owner-request";
+import { privateWorkspaceEnabled } from "@/infrastructure/personal/owner-store";
+import { readProfile } from "@/infrastructure/personal/profile-storage";
+import { aiSearchSetup } from "@/infrastructure/personal/ai-search";
 import { NetworkCommandShell } from "@/app/network-command-shell";
 import { loadDailyCommandCenter } from "@/infrastructure/sqlite/daily-command-center";
 import { CandidateRefreshControl } from "./refresh-control";
@@ -128,6 +132,7 @@ async function renderCandidatesPage({
     apolloConfig = readApolloConfig(process.env),
     operationalRepository=openRuntimeRepository(resolveManualOutreachDatabaseSelection().path,{readonly:true});
   let sourcingUsage:ReturnType<typeof loadSourcingUsage>;
+  let aiSetup: ReturnType<typeof aiSearchSetup> | undefined;
   let goals: ReturnType<typeof listPersonalGoals> | undefined;
   let liveSearch: ReturnType<typeof readPersonalSearch>;
   const searchesByGroup: Partial<Record<RecipientBucket, NonNullable<typeof liveSearch>>> = {};
@@ -146,6 +151,10 @@ async function renderCandidatesPage({
   const sources = new Map<string, ReturnType<typeof operationalRepository.listImportedCandidates>[number]["source"]>();
   try {
     sourcingUsage=loadSourcingUsage(operationalRepository,apolloConfig);
+    if (privateWorkspaceEnabled() && selectedBucket === "all") {
+      await requireOwner();
+      aiSetup = aiSearchSetup(readProfile(operationalRepository.native));
+    }
     if (testbench || live) {
       goals = listPersonalGoals(operationalRepository);
       for (const candidate of operationalRepository.listImportedCandidates()) sources.set(candidate.id, candidate.source);
@@ -231,7 +240,7 @@ async function renderCandidatesPage({
   const refresh = live ? <PersonalLiveSearchForm key={
     `${selectedBucket}:${findRunId ?? liveSearch?.id ?? "fresh"}:${params.apolloStatus ?? ""}`
   } initial={searchInitial} bucket={scopedBucket} available={personalLiveApolloConfigured()} retained={retainedSearchIds} requestId={refreshRequestId} companies={companyChoices}
-    target={findRun?.target}
+    target={findRun?.target} aiSetup={aiSetup} rehearsal={process.env.NETWORKPILOT_PERSONAL_MOCK === "true"}
     industryLabels={Object.fromEntries((searchInitial?.industries ?? []).map(value => [value,personalIndustryLabel(value)]))} /> : (
     <CandidateRefreshControl
       available={metrics?.actionableCapacity??allMetrics?.actionableCapacity??scopedAvailable.length}

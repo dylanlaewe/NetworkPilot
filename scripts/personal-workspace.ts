@@ -1,18 +1,22 @@
 import { execFileSync, spawn } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { userInfo } from "node:os";
-import { resolve } from "node:path";
+import { resolve, sep } from "node:path";
+import { parseEnv } from "node:util";
 import { assertPrivatePath, issueOwnerUnlock, openPrivateWorkspace, privateWorkspaceLocation, privateWorkspaceOrigin } from "../src/infrastructure/personal/owner-store";
 
-const [command = "", name = "", portInput = "3342", modelFlag = ""] = process.argv.slice(2);
+const [command = "", name = "", portInput = "3342", ...flags] = process.argv.slice(2);
+const rehearsal = flags.includes("--rehearsal");
+const useOpenAI = flags.includes("--openai");
+const useApollo = flags.includes("--apollo");
 const { directory, database, resumes } = privateWorkspaceLocation(name);
 const port = Number(portInput);
 if (!["initialize", "sign-in-file", "start"].includes(command) ||
     !/^\d{4,5}$/.test(portInput) || port < 1024 || port > 65535 ||
-    (modelFlag && !["--rehearsal", "--openai"].includes(modelFlag)) ||
-    (modelFlag && command !== "start") || process.argv.length > 6)
-  throw new Error("Use initialize, sign-in-file, or start, followed by a workspace name and optional port. Start also accepts --rehearsal or --openai.");
+    flags.some((flag) => !["--rehearsal", "--openai", "--apollo"].includes(flag)) ||
+    (flags.length > 0 && command !== "start") || (rehearsal && (useOpenAI || useApollo)))
+  throw new Error("Use initialize, sign-in-file, or start, followed by a workspace name and optional port. Start accepts --rehearsal, or --openai and optionally --apollo.");
 
 const environment: NodeJS.ProcessEnv = {
   ...Object.fromEntries(["PATH", "HOME", "TMPDIR", "USER", "LOGNAME", "LANG", "LC_ALL"]
@@ -73,8 +77,11 @@ if (command === "initialize") {
   if (readdirSync(".").some((file) => /^\.env(?:\.(?:local|development|production)(?:\.local)?)?$/.test(file)))
     throw new Error("Start from a Personal worktree without shared .env files.");
   openPrivateWorkspace(name, "read").close();
-  if (modelFlag === "--rehearsal") environment.NETWORKPILOT_PROFILE_MODEL_MODE = "rehearsal";
-  if (modelFlag === "--openai") {
+  if (rehearsal) {
+    environment.NETWORKPILOT_PROFILE_MODEL_MODE = "rehearsal";
+    environment.NETWORKPILOT_PERSONAL_MOCK = "true";
+  }
+  if (useOpenAI) {
     try {
       environment.NETWORKPILOT_PROFILE_OPENAI_KEY = execFileSync("/usr/bin/security", [
         "find-generic-password", "-a", userInfo().username, "-s", "NetworkPilot Personal Profile OpenAI", "-w",
@@ -84,6 +91,23 @@ if (command === "initialize") {
     }
     if (!environment.NETWORKPILOT_PROFILE_OPENAI_KEY) throw new Error("The dedicated OpenAI Keychain item is empty.");
     environment.NETWORKPILOT_PROFILE_MODEL_MODE = "openai";
+  }
+  if (useApollo) {
+    const sourceCheckout = resolve("../network-pilot");
+    const configPath = resolve(sourceCheckout, ".env.local");
+    const config = existsSync(configPath) ? parseEnv(readFileSync(configPath, "utf8")) : {};
+    const historyPath = resolve(sourceCheckout, config.NETWORKPILOT_MANUAL_OUTREACH_DATABASE_PATH ??
+      "data/apollo-operational-scale-enrichment.sqlite");
+    const history = existsSync(historyPath) ? realpathSync(historyPath) : null;
+    if (config.NETWORKPILOT_APOLLO_ENABLED !== "true" || !config.APOLLO_API_KEY ||
+        !history || lstatSync(historyPath).isSymbolicLink() || !lstatSync(history).isFile() || !history.startsWith(realpathSync(sourceCheckout) + sep) ||
+        history.startsWith(resolve("data", "personal-workspaces") + sep))
+      throw new Error("Approve and configure Apollo and its read-only suppression history in the existing Personal checkout first.");
+    Object.assign(environment, {
+      NETWORKPILOT_PERSONAL_APOLLO_ENABLED: "true",
+      NETWORKPILOT_PERSONAL_APOLLO_KEY: config.APOLLO_API_KEY,
+      NETWORKPILOT_PERSONAL_HISTORY_DATABASE: history,
+    });
   }
   const require = createRequire(import.meta.url);
   const next = require.resolve("next/dist/bin/next");

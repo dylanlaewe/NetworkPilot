@@ -1,17 +1,19 @@
 "use client";
 
-import {useEffect, useId, useState, type KeyboardEvent} from "react";
+import {useEffect, useId, useRef, useState, type KeyboardEvent} from "react";
 import {useFormStatus} from "react-dom";
 import { BUCKET_LABELS, RECIPIENT_BUCKETS, type RecipientBucket } from "@/domain/recipient-buckets";
 import { PERSONAL_TARGET_ROLES } from "@/domain/candidates/personal-discovery";
 import { DEFAULT_PERSONAL_TARGET, MAX_PERSONAL_TARGET, PERSONAL_SEARCH_PAGES_PER_GROUP, personalLookupAllowance, normalizeSearchText, type PersonalLiveSearchCriteria } from "@/domain/candidates/personal-live-search";
 import type {PersonalReferenceChoice} from "@/domain/candidates/reference-catalog";
 import { searchLivePersonalCandidates } from "@/app/personal-apollo-actions";
+import type { AISearchProposal, AISearchSetup } from "@/application/personal-profile/search-proposal";
+import { AISearchControl } from "./ai-search-control";
 import styles from "./candidates-command.module.css";
 import transaction from "@/app/transactional-surface.module.css";
 
-function SearchChips({label, name, choices, initial, initialLabels, maxLength = 120}: {
-  label: string; name: string; choices: readonly string[]; initial: readonly string[]; initialLabels?: Readonly<Record<string,string>>; maxLength?: number;
+function SearchChips({label, name, choices, initial, initialLabels, maxLength = 120, onEdit}: {
+  label: string; name: string; choices: readonly string[]; initial: readonly string[]; initialLabels?: Readonly<Record<string,string>>; maxLength?: number; onEdit?: () => void;
 }) {
   const uid = useId();
   const [selected, setSelected] = useState([...initial]);
@@ -51,6 +53,7 @@ function SearchChips({label, name, choices, initial, initialLabels, maxLength = 
   function add(value: string, label?: string) {
     const next = value.trim();
     if (next && selected.length < 12 && !selected.some(item => normalizeSearchText(item) === normalizeSearchText(next))) {
+      onEdit?.();
       setSelected([...selected, next]);
       if (label) setLabels(current => ({...current,[next]:label}));
     }
@@ -79,12 +82,13 @@ function SearchChips({label, name, choices, initial, initialLabels, maxLength = 
       aria-activedescendant={expanded && active >= 0 ? `${uid}-${active}` : undefined}
       placeholder={`Search or add ${name === "title" ? "a role" : name === "industry" ? "an industry" : "a company or domain"}`}
       value={query} maxLength={maxLength} autoComplete="off" onFocus={() => setOpen(true)} onBlur={() => {setOpen(false);setActive(-1);}}
-      onChange={event => {setQuery(event.target.value);setActive(-1);setOpen(true);setBrowseCount(25);}} onKeyDown={keyDown} />
+      onChange={event => {onEdit?.();setQuery(event.target.value);setActive(-1);setOpen(true);setBrowseCount(25);}} onKeyDown={keyDown} />
     <div className={styles.personalSearchChips} aria-live="polite">
       {selected.map(value => <span key={value}>
         <input type="hidden" name={name} value={value} />
         <button type="button" aria-label={`Remove ${labels[value] ?? value}`} onClick={event => {
           if (event.detail === 0) document.getElementById(`${uid}-input`)?.focus();
+          onEdit?.();
           setSelected(selected.filter(item => item !== value));
         }}>{labels[value] ?? value} <span aria-hidden="true">×</span></button>
       </span>)}
@@ -101,40 +105,73 @@ function SearchChips({label, name, choices, initial, initialLabels, maxLength = 
   </div>;
 }
 
-function SearchSubmit() {
+function SearchSubmit({ unavailable }: { unavailable: boolean }) {
   const {pending} = useFormStatus();
-  return <button className={`${transaction.primary} ${styles.livePrimary}`} disabled={pending}>{pending ? "Finding people…" : "Find people"}</button>;
+  return <button className={`${transaction.primary} ${styles.livePrimary}`} disabled={pending || unavailable}>{pending ? "Finding people…" : "Find people"}</button>;
 }
 
-export function PersonalLiveSearchForm({ initial, bucket, available, requestId, retained, companies, industryLabels, target }: {
+export function PersonalLiveSearchForm({ initial, bucket, available, requestId, retained, companies, industryLabels, target, aiSetup, rehearsal = false }: {
   initial?: PersonalLiveSearchCriteria; bucket?: RecipientBucket; available: boolean; requestId: string; retained: string[]; companies: string[];
   industryLabels: Readonly<Record<string,string>>;
   target?: number;
+  aiSetup?: AISearchSetup;
+  rehearsal?: boolean;
 }) {
   const initialTarget = target ?? DEFAULT_PERSONAL_TARGET;
   const presets = [1,3,5,10];
   const [custom,setCustom] = useState(!presets.includes(initialTarget));
   const [desired,setDesired] = useState(String(initialTarget));
-  if (!available) return <p role="status">Apollo is unavailable. Check the connection in Settings.</p>;
-  const selected = initial?.groups ?? RECIPIENT_BUCKETS;
+  const [prepared, setPrepared] = useState<{ proposal: AISearchProposal; revision: number }>();
+  const manualRevision = useRef(0);
+  const [groupOverride, setGroupOverride] = useState<readonly RecipientBucket[]>();
+  const [proposalMessage, setProposalMessage] = useState("");
+  const [awaitingProposal, setAwaitingProposal] = useState(false);
+  const selected = groupOverride ?? initial?.groups ?? RECIPIENT_BUCKETS;
+  const requestRevision = useRef(0);
+  function markManualEdit() {
+    manualRevision.current++;
+  }
+  function prepareProposal(proposal: AISearchProposal) {
+    if (manualRevision.current !== requestRevision.current) {
+      setProposalMessage("Filters changed while the proposal was running. Your edits were kept. Generate a new proposal to try again.");
+      return;
+    }
+    setGroupOverride(proposal.groups);
+    setPrepared((prior) => ({ proposal, revision: (prior?.revision ?? 0) + 1 }));
+    setProposalMessage("");
+  }
+  if (!available && !aiSetup) return <p role="status">Apollo is unavailable. Check the connection in Settings.</p>;
   const initialCompanies = initial?.companies ?? (initial?.company ? [initial.company] : []);
-  return <form className={styles.personalSearch} action={searchLivePersonalCandidates}>
+  return <form className={styles.personalSearch} action={searchLivePersonalCandidates}
+    onSubmit={(event) => { if (!available || awaitingProposal) event.preventDefault(); }}>
     <input type="hidden" name="confirmation" value="confirmed" />
     <input type="hidden" name="requestId" value={requestId} />
     <input type="hidden" name="bucket" value={bucket ?? "all"} />
     {retained.map(id => <input key={id} type="hidden" name="retainSearch" value={id} />)}
-    <h2>{bucket ? `Find people in ${BUCKET_LABELS[bucket]}` : "Find people"}</h2>
+    <div className={styles.personalSearchHeading}>
+      <h2>{bucket ? `Find people in ${BUCKET_LABELS[bucket]}` : "Find people"}</h2>
+      {!bucket && aiSetup && <AISearchControl setup={aiSetup} proposal={prepared?.proposal ?? null}
+        onPrepare={prepareProposal} onComplete={() => setAwaitingProposal(false)}
+        onRequest={() => { requestRevision.current = manualRevision.current; setProposalMessage(""); setAwaitingProposal(true); }} />}
+    </div>
+    {proposalMessage && <p role="status" className={styles.aiSearchError}>{proposalMessage}</p>}
     {!bucket ? <fieldset className={styles.personalSearchGroups}>
       <legend>Who do you want to meet?</legend>
       {RECIPIENT_BUCKETS.map(group => <label key={group}>
-        <input type="checkbox" name="groups" value={group} defaultChecked={selected.includes(group)} /> <i data-cutout-checkbox aria-hidden="true" /> {BUCKET_LABELS[group]}
+        <input type="checkbox" name="groups" value={group} checked={selected.includes(group)} onChange={event => {
+          markManualEdit();
+          setGroupOverride(event.target.checked ? [...selected, group] : selected.filter(value => value !== group));
+        }} /> <i data-cutout-checkbox aria-hidden="true" /> {BUCKET_LABELS[group]}
       </label>)}
     </fieldset> : null}
     <div className={styles.personalSearchFilters}>
-      <SearchChips label="Target roles" name="title" choices={PERSONAL_TARGET_ROLES} initial={initial?.titles ?? []} />
+      <SearchChips key={prepared?.revision ?? 0} label="Target roles" name="title" choices={PERSONAL_TARGET_ROLES}
+        initial={prepared?.proposal.roles ?? initial?.titles ?? []} onEdit={markManualEdit} />
       <SearchChips label="Industries (optional)" name="industry" choices={[]} initial={initial?.industries ?? []} initialLabels={industryLabels} maxLength={160} />
       <SearchChips label="Companies (optional)" name="company" choices={companies} initial={initialCompanies} maxLength={160} />
     </div>
+    {!available && <p role="status">Apollo sourcing is unavailable in this workspace. You can still prepare and edit filters.</p>}
+    {rehearsal && <p role="status">Fictional people only. Find people here uses no Apollo credits.</p>}
     <div className={styles.personalSearchActions}>
       <div>
         <label>People to find <select name={custom ? undefined : "target"} value={custom ? "custom" : desired}
@@ -148,12 +185,12 @@ export function PersonalLiveSearchForm({ initial, bucket, available, requestId, 
         </select></label>
         {custom ? <label>Custom target <input name="target" type="number" min={1} max={MAX_PERSONAL_TARGET} step={1} required value={desired}
           onChange={event=>setDesired(event.target.value)} aria-describedby="personal-apollo-credit-help" /></label> : null}
-        <p id="personal-apollo-credit-help">Across all selected groups. Reuses verified contacts first, then checks up to {PERSONAL_SEARCH_PAGES_PER_GROUP} result pages per group.
+        {available && !rehearsal ? <p id="personal-apollo-credit-help">Across all selected groups. Reuses verified contacts first, then checks up to {PERSONAL_SEARCH_PAGES_PER_GROUP} result pages per group.
           {/^\d+$/.test(desired) && Number(desired)>=1 && Number(desired)<=MAX_PERSONAL_TARGET
             ? ` Up to ${personalLookupAllowance(Number(desired))} new lookups and included Apollo credits total. A lookup can use a credit even if no usable email is returned.`
-            : ` Choose 1–${MAX_PERSONAL_TARGET} people to see the maximum credit use.`}</p>
+            : ` Choose 1–${MAX_PERSONAL_TARGET} people to see the maximum credit use.`}</p> : <p id="personal-apollo-credit-help">Across all selected groups.</p>}
       </div>
-      <SearchSubmit />
+      <SearchSubmit unavailable={!available || awaitingProposal} />
     </div>
   </form>;
 }

@@ -34,6 +34,12 @@ export function personalReferenceCompanyWebsite(company: string) {
 
 const titleDefaults = defaultTitles.map(label => ({label}));
 const companyDefaults = defaultCompanies.flatMap(label => knownCompanies.get(key(label)) ?? []);
+const knownTitles = new Map([...onetTitles, ...defaultTitles].map(title => [key(title), title]));
+
+export function personalReferenceTitle(value: string) {
+  return knownTitles.get(key(value));
+}
+
 const indexes = {
   title: makeIndex([...titleDefaults, ...onetTitles.map(label => ({label}))]),
   company: makeIndex([...companyDefaults, ...curatedCompanies, ...publicCompanies]),

@@ -20,6 +20,7 @@ import { commandCenterSnapshotId, type CommandCenterDraftReview } from "@/applic
 import { initialResumeSelection } from "@/application/resumes/recruiter-default";
 import { SqliteSimulationRepository } from "./database";
 import { resolveDatastoreTopology } from "./datastore-topology";
+import { openPrivateWorkspace, privateWorkspaceEnabled, runtimeWorkspace } from "../personal/owner-store";
 import { listPersonalGoals } from "./personal-discovery-goals";
 import { completeScopedCandidateRecords } from "./scoped-candidate-completion";
 import { readConfirmedContactIndex } from "./draft-queue";
@@ -36,6 +37,10 @@ const ENRICHMENT_RECONCILIATION = "personal.apollo-enrichment-reconciliation";
 const hash = (value: string) => createHash("sha256").update(value).digest("hex");
 
 export function personalLiveEnabled(): boolean {
+  if (privateWorkspaceEnabled()) {
+    openPrivateWorkspace(runtimeWorkspace().name, "read").close();
+    return true;
+  }
   if (process.env.NETWORKPILOT_PERSONAL_LIVE_DISCOVERY !== "true") return false;
   const paths = resolveDatastoreTopology();
   const directory = resolve("data/personal-live", process.env.NETWORKPILOT_PERSONAL_MOCK === "true" ? "mock" : "live");
@@ -601,9 +606,10 @@ export function personalSearchPages(repository: SqliteSimulationRepository, sear
 function priorContacts(repository: SqliteSimulationRepository, {includeImported = true} = {}) {
   const path = process.env.NETWORKPILOT_PERSONAL_HISTORY_DATABASE;
   const mock = process.env.NETWORKPILOT_PERSONAL_MOCK === "true";
-  if (!mock && (!path || path === resolveDatastoreTopology().canonical.path || !lstatSync(path).isFile()))
+  const useLocalOnly = mock || (privateWorkspaceEnabled() && !personalLiveApolloConfigured());
+  if (!useLocalOnly && (!path || path === resolveDatastoreTopology().canonical.path || !lstatSync(path).isFile()))
     throw new Error("personal-apollo-history-unavailable");
-  const history = mock ? null : new SqliteSimulationRepository(path!, { readonly: true, fileMustExist: true });
+  const history = useLocalOnly ? null : new SqliteSimulationRepository(path!, { readonly: true, fileMustExist: true });
   try {
     const repositories = history ? [history, repository] : [repository];
     const candidates = repositories.flatMap(store => store.listImportedCandidates());
