@@ -8,9 +8,10 @@ const require = createRequire(import.meta.url);
 const [port = "3331", fixture = "default", mode = "dev"] = process.argv.slice(2);
 if (!/^[a-z0-9-]{1,32}$/.test(fixture) || !["dev", "start"].includes(mode))
   throw new Error("Use a short fixture name and dev or start.");
-const live = fixture === "live";
+const mocked = fixture === "apollo-rehearsal";
+const live = fixture === "live" || mocked;
 const base = resolve(live ? "data/personal-live" : "data/personal-testbench");
-const data = fixture === "default" ? base : resolve(base, fixture);
+const data = fixture === "default" ? base : resolve(base, mocked ? "mock" : fixture);
 const database = resolve(data, live ? "personal.sqlite" : "fixture.sqlite");
 const resumes = resolve(data, "resumes");
 if (!/^\d{4,5}$/.test(port) || Number(port) < 1024 || Number(port) > 65535)
@@ -23,11 +24,11 @@ if (projectFiles.some(file => /^\.env(?:\.(?:local|development|production)(?:\.l
 // load its Gmail, database, or other environment into the isolated process.
 const owner = resolve("../network-pilot");
 const credentialPath = resolve(owner, ".env.local");
-const ownerConfig = live && existsSync(credentialPath)
+const ownerConfig = live && !mocked && existsSync(credentialPath)
   ? parseEnv(readFileSync(credentialPath, "utf8")) : {};
 const ownerDatabase = resolve(owner, ownerConfig.NETWORKPILOT_MANUAL_OUTREACH_DATABASE_PATH ??
   "data/apollo-operational-scale-enrichment.sqlite");
-if (live && !existsSync(ownerDatabase))
+if (live && !mocked && !existsSync(ownerDatabase))
   throw new Error("Personal live discovery needs read-only access to the existing contact and suppression history.");
 for (const directory of new Set([resolve("data"), base, data, resumes])) {
   mkdirSync(directory, { mode: 0o700, recursive: true });
@@ -59,9 +60,16 @@ if (live) Object.assign(environment, {
   NETWORKPILOT_PERSONAL_TESTBENCH: "false",
   NETWORKPILOT_PERSONAL_LIVE_DISCOVERY: "true",
   NETWORKPILOT_PERSONAL_LIVE_PORT: port,
-  NETWORKPILOT_PERSONAL_HISTORY_DATABASE: ownerDatabase,
+  NETWORKPILOT_PERSONAL_HISTORY_DATABASE: mocked ? "" : ownerDatabase,
+  NETWORKPILOT_PERSONAL_MOCK: mocked ? "true" : "false",
   NETWORKPILOT_PERSONAL_APOLLO_ENABLED: ownerConfig.NETWORKPILOT_APOLLO_ENABLED === "true" ? "true" : "false",
   NETWORKPILOT_PERSONAL_APOLLO_KEY: ownerConfig.APOLLO_API_KEY ?? "",
+  NETWORKPILOT_GMAIL_ENABLED: ownerConfig.NETWORKPILOT_GMAIL_ENABLED === "true" &&
+    ownerConfig.GOOGLE_OAUTH_CLIENT_ID && ownerConfig.GOOGLE_OAUTH_REDIRECT_URI ? "true" : "false",
+  NETWORKPILOT_GMAIL_LIFECYCLE_SYNC_ENABLED: "false",
+  GOOGLE_OAUTH_CLIENT_ID: ownerConfig.GOOGLE_OAUTH_CLIENT_ID ?? "",
+  GOOGLE_OAUTH_CLIENT_SECRET: ownerConfig.GOOGLE_OAUTH_CLIENT_SECRET ?? "",
+  GOOGLE_OAUTH_REDIRECT_URI: ownerConfig.GOOGLE_OAUTH_REDIRECT_URI ?? "",
 });
 
 const Database = require("better-sqlite3");
@@ -69,6 +77,10 @@ if (fresh) {
   for (const command of live ? ["db:migrate"] : ["db:migrate", "db:seed"]) {
     const setupEnv = { ...environment };
     delete setupEnv.NETWORKPILOT_PERSONAL_APOLLO_KEY;
+    delete setupEnv.GOOGLE_OAUTH_CLIENT_ID;
+    delete setupEnv.GOOGLE_OAUTH_CLIENT_SECRET;
+    delete setupEnv.GOOGLE_OAUTH_REDIRECT_URI;
+    setupEnv.NETWORKPILOT_GMAIL_ENABLED = "false";
     const result = spawnSync("npm", ["run", command], { env: setupEnv, stdio: "inherit" });
     if (result.status !== 0) throw new Error(`Isolated Personal setup failed during ${command}.`);
   }
@@ -98,7 +110,7 @@ try {
 } finally {
   db.close();
 }
-console.log(`${live ? "Personal · Live Apollo" : "Fictional Personal preview"}: http://127.0.0.1:${port}/candidates?bucket=peers`);
+console.log(`${mocked ? "Fictional Apollo rehearsal" : live ? "Personal · Live Apollo" : "Fictional Personal preview"}: http://127.0.0.1:${port}/candidates?bucket=peers`);
 const child = spawn(process.execPath, [require.resolve("next/dist/bin/next"), mode, ...(mode === "dev" ? ["--webpack"] : []), "--hostname", "127.0.0.1", "--port", port], {
   env: environment,
   stdio: "inherit",

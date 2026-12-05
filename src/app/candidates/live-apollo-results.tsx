@@ -1,58 +1,58 @@
 import Link from "next/link";
+import { personalSearchName } from "@/domain/candidates/personal-live-search";
+import { BUCKET_LABELS } from "@/domain/recipient-buckets";
 import type { readPersonalSearch } from "@/infrastructure/sqlite/personal-live-discovery";
-import { revealLivePersonalEmail, searchLivePersonalCandidates } from "@/app/personal-apollo-actions";
+import { createLivePersonalDraft, searchLivePersonalCandidates } from "@/app/personal-apollo-actions";
+import { PersonalApolloLookup } from "@/app/personal-apollo-lookup";
 import styles from "./candidates-command.module.css";
-import transactionStyles from "@/app/transactional-surface.module.css";
+import transaction from "@/app/transactional-surface.module.css";
 
-export function LiveApolloResults({ search, includedOnly, imported }: {
+export function LiveApolloResults({ search, includedOnly, drafted, details, viewBucket }: {
   search: NonNullable<ReturnType<typeof readPersonalSearch>>;
   includedOnly: boolean;
-  imported: ReadonlySet<string>;
+  drafted: ReadonlySet<string>;
+  details: ReadonlyMap<string, {name: string; verified: boolean}>;
+  viewBucket: string;
 }) {
   return <section className={styles.liveApolloResults} aria-label="Apollo search results">
     <header>
-      <h2>Apollo results</h2>
-      <p>{search.goal.role} · page {search.page} · {search.matches.length} relevant results</p>
+      <h2>Search results</h2>
+      <p>Page {search.page} · {search.matches.length} {search.matches.length === 1 ? "match" : "matches"}</p>
     </header>
-    {!search.matches.length ? <p>No relevant people on this page. Review exclusions, try the next page, or change the search filters.</p> : null}
+    {!search.matches.length ? <p>No matches on this page. {search.next ? "Try the next page or change your filters." : "Change the titles, groups, or filters and search again."}</p> : null}
     <ul>
-      {search.matches.map(({ record, reason }) => {
-        const id = `zz-import:apollo:${record.providerRecordId}`;
-        return <li key={record.providerRecordId}>
+      {search.matches.map(({ record, bucket = search.bucket }) => {
+        const personId = record.providerRecordId;
+        const id = `zz-import:apollo:${personId}`;
+        const contact = details.get(personId);
+        return <li key={personId}>
           <div>
-            <strong>{record.person.firstName} {record.person.lastName}</strong>
+            <strong>{contact?.name ?? personalSearchName(record)}</strong>
             <p>{record.currentTitle} · {record.currentOrganization.name}</p>
-            <small>{reason}</small>
+            <small>{BUCKET_LABELS[bucket]}</small>
           </div>
-          {imported.has(id) ? <Link href={`/candidates?bucket=${search.bucket}&selected=${encodeURIComponent(id)}`}>Review candidate</Link> :
-            includedOnly ? <details>
-              <summary>Check work email</summary>
-              <p>Apollo may use one included lead credit, even without a verified address. The app checks the balance before requesting enrichment.</p>
-              {!record.currentOrganization.domain ? <p>This result only has an employer name. It can move forward if Apollo confirms the same employer and returns a verified work address on its domain.</p> : null}
-              <form action={revealLivePersonalEmail}>
-                <input type="hidden" name="confirmation" value="included-credit-confirmed" />
-                <input type="hidden" name="personId" value={record.providerRecordId} />
+          <div className={styles.personalResultActions}>
+            {drafted.has(id) ? <Link href={`/drafts?${new URLSearchParams({bucket, candidate: id})}`} className={transaction.secondary}>Open draft</Link> :
+              <form action={createLivePersonalDraft}>
+                <input type="hidden" name="personId" value={personId} />
                 <input type="hidden" name="searchId" value={search.id} />
-                <input type="hidden" name="bucket" value={search.bucket} />
-                <button className={transactionStyles.secondary}>Confirm included credit</button>
-              </form>
-            </details> : <small>Work-email enrichment requires included-only billing. <Link href="/#apollo-usage">Apollo usage</Link></small>}
+                <input type="hidden" name="bucket" value={bucket} />
+                <input type="hidden" name="returnBucket" value={viewBucket} />
+                <button className={transaction.primary}>Create draft</button>
+              </form>}
+            {search.criteria && !contact ? <PersonalApolloLookup searchId={search.id} personId={personId} bucket={viewBucket} includedOnly={includedOnly} /> : null}
+          </div>
         </li>;
       })}
     </ul>
-    {Object.keys(search.exclusions).length ? <details>
-      <summary>Excluded this page</summary>
-      <ul>{Object.entries(search.exclusions).map(([label, count]) => <li key={label}>{count} · {label}</li>)}</ul>
-    </details> : null}
     <footer>
-      {search.previous ? <Link href={`/candidates?bucket=${search.bucket}&findMore=true&liveSearch=${encodeURIComponent(search.previous)}`}>Previous page</Link> : null}
+      {search.previous ? <Link href={`/candidates?${new URLSearchParams({bucket: viewBucket, findMore: "true", liveSearch: search.previous})}`}>Previous page</Link> : null}
       {search.next ? <form action={searchLivePersonalCandidates}>
         <input type="hidden" name="confirmation" value="confirmed" />
-        <input type="hidden" name="bucket" value={search.bucket} />
-        <input type="hidden" name="goalId" value={search.goal.id} />
+        <input type="hidden" name="bucket" value={viewBucket} />
         <input type="hidden" name="requestId" value={crypto.randomUUID()} />
         <input type="hidden" name="previous" value={search.id} />
-        <button className={transactionStyles.secondary}>Load next page</button>
+        <button className={transaction.secondary}>Load next page</button>
       </form> : null}
     </footer>
   </section>;

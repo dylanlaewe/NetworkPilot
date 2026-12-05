@@ -569,15 +569,15 @@ export function CandidatesWorkspace({
       if (value) personalSearchParams.set(key, value);
     }
   }
-  const sourcingHref = candidateSourcingHref(
+  const sourcingHref = live ? `/candidates?${new URLSearchParams({bucket: bucketSelection === "legacy" ? "all" : bucketSelection, findMore: "true"})}` : candidateSourcingHref(
     selectedScope ?? sourcingBucket,
     Boolean(selectedScope === "peers" && earlyCareerOnly),
   ) + (personalSearchParams.size ? `&${personalSearchParams}` : "");
   const showScopedConfirmation = Boolean(
-    findMoreOpen &&
+    findMoreOpen && (live ? bucketSelection !== "legacy" : (
       selectedScope &&
       refreshScope === selectedScope &&
-      refreshEarlyCareerOnly === earlyCareerOnly,
+      refreshEarlyCareerOnly === earlyCareerOnly)),
   );
   const reviewCandidates = () => {
     const candidate =
@@ -625,7 +625,7 @@ export function CandidatesWorkspace({
           Find people
         </button>
       )}
-      {(!sourcingStatus.available || !simulated) && (
+      {(!sourcingStatus.available || !simulated && !live) && (
         <small>{sourcingStatus.available
           ? live ? "Apollo People Search uses no credits." : "Search may use Apollo credits. You’ll review people before drafting."
           : sourcingStatus.detail}</small>
@@ -635,7 +635,7 @@ export function CandidatesWorkspace({
   const findPeopleControl = showScopedConfirmation ? null : sourcingStatus.available ? (
     <Link className={styles.findPeopleHeader} href={sourcingHref}>
       <span>Find people</span>
-      {!simulated && <small>{live ? "Zero-credit search" : "May use Apollo credits"}</small>}
+      {!simulated && !live && <small>May use Apollo credits</small>}
     </Link>
   ) : (
     <button className={styles.findPeopleHeader} disabled>

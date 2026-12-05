@@ -16,6 +16,9 @@ export type {
 } from "./client-contract";
 
 export interface CommandCenterDraftReview {
+  personalDraft?: boolean;
+  personalSavedEdit?: {subject: string; body: string; resumeId?: string; continueWithoutAttachment?: boolean};
+  personalLookup?: {searchId: string; personId: string; bucket: import("@/domain/recipient-buckets").RecipientBucket};
   recipientBucket?:import("@/domain/recipient-buckets").RecipientBucketClassification|null;
   classificationChange?:{previous:import("@/domain/recipient-buckets").RecipientBucketClassification|null;current:import("@/domain/recipient-buckets").RecipientBucketClassification;decisionRequired:true};
   bucketLabel?:string;bucketReviewState?:string;bucketReviewReason?:string|null;bucketEvidenceReferences?:string[];bucketClassifierVersion?:string|null;

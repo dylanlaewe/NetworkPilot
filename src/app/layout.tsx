@@ -50,13 +50,15 @@ export const viewport: Viewport = {
   colorScheme: "light",
 };
 
+export const dynamic = "force-dynamic";
+
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const gmailLifecycleEnabled =
     process.env.NETWORKPILOT_GMAIL_ENABLED === "true" &&
     process.env.NETWORKPILOT_GMAIL_LIFECYCLE_SYNC_ENABLED !== "false";
   return (
     <html lang="en" data-scroll-behavior="smooth">
-      <body>
+      <body data-personal-square={process.env.NETWORKPILOT_PERSONAL_LIVE_DISCOVERY === "true" ? "true" : undefined}>
         {children}
         <GmailLifecyclePulse enabled={gmailLifecycleEnabled} />
       </body>

@@ -2,6 +2,9 @@ export function personalApolloStatus(code?: string) {
   if (!code) return null;
   const messages: Record<string, string> = {
     verified: "Verified work email added. Open the candidate to review draft eligibility.",
+    "details-updated": "Apollo contact details updated.",
+    "personal-apollo-filters-invalid": "Enter at least one job title and check the length of the search filters.",
+    "personal-apollo-group-required": "Select at least one group in Who do you want to meet?",
     "balance-updated": "Apollo credit balance refreshed.",
     "provider-authentication-failed": "Apollo could not authenticate the existing key.",
     "provider-authorization-failed": "Apollo denied this endpoint. The key scope or account plan may not allow it.",

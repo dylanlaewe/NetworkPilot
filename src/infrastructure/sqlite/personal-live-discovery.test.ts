@@ -6,10 +6,13 @@ import { SqliteSimulationRepository } from "./database";
 import { migrateTestDatabase } from "./test-migrations";
 import { savePersonalGoal } from "./personal-discovery-goals";
 import {
-  personalLiveUsage, refreshPersonalApolloBalance, revealPersonalWorkEmail,
+  createPersonalLocalDraft, personalLiveUsage, personalLocalDraftReviews, readPersonalApolloDetails, readPersonalLocalDrafts, refreshPersonalApolloBalance, revealPersonalWorkEmail, savePersonalDraftEdit,
   searchPersonalApollo, setIncludedEnrichment,
 } from "./personal-live-discovery";
 import type { ApolloHttpTransport } from "@/infrastructure/providers/apollo/types";
+import { parsePersonalLiveCriteria, personalSearchName } from "@/domain/candidates/personal-live-search";
+import { RECIPIENT_BUCKETS } from "@/domain/recipient-buckets";
+import { approvedSnapshot, prepareEditedDraft } from "@/application/command-center-drafts";
 
 let repository: SqliteSimulationRepository;
 let directory: string;
@@ -53,6 +56,63 @@ afterEach(() => {
 });
 
 describe("isolated Personal Apollo operations", () => {
+  const five = ["Technical Recruiter", "Climate Risk Modeler", "Engineering Manager", "Research Director", "Chief Executive Officer"];
+
+  it("uses literal titles, all five groups individually and together, and truthful name formatting", async () => {
+    const all = five.map((title, i) => ({ ...person, id: `person-${i}`, title, last_name: i === 2 ? "Example" : undefined }));
+    all.push({ ...person, id: "wrong", title: "Climate Risk Modeler Intern", last_name: undefined });
+    const wire = transport(...Array.from({length: 6}, () => response({ people: all })));
+    for (const [i, bucket] of RECIPIENT_BUCKETS.entries()) {
+      const criteria = parsePersonalLiveCriteria({title: five.join(","), groups: [bucket], company: "", industries: []});
+      const saved = await searchPersonalApollo(repository, {id: `individual-${i}`, criteria}, wire);
+      expect(saved?.matches.map(match => match.bucket)).toEqual([bucket]);
+      expect(personalSearchName(saved!.matches[0]!.record)).toBe(i === 2 ? "Pat Example" : "Pat");
+      createPersonalLocalDraft(repository, { searchId: saved!.id, personId: `person-${i}` });
+    }
+    const criteria = parsePersonalLiveCriteria({title: five.join(","), groups: [...RECIPIENT_BUCKETS], company: "Fixture Labs", industries: ["software", "financial services"]});
+    const saved = await searchPersonalApollo(repository, {id: "mixed-search", criteria}, wire);
+    expect(saved?.matches.map(match => match.bucket)).toEqual(RECIPIENT_BUCKETS);
+    expect(wire.request.mock.lastCall?.[0].body).toMatchObject({ person_titles: five, organization_industries: ["software", "financial services"] });
+    expect(readPersonalLocalDrafts(repository)).toHaveLength(5);
+    const drafts = personalLocalDraftReviews(repository);
+    expect(drafts.map(({review}) => review.blockedReason)).toEqual(Array(5).fill("personal-professional-recipient-required"));
+    expect(drafts.every(({review}) => !review.body.includes("***") && review.body.includes(review.title) && !review.recipientEmail)).toBe(true);
+    expect(wire.request).toHaveBeenCalledTimes(6);
+  });
+
+  it("keeps a local draft idempotent and allows only a verified matching work-email recipient", async () => {
+    const arbitrary = { ...person, title: "Climate Risk Modeler" };
+    const criteria = parsePersonalLiveCriteria({title: arbitrary.title, groups: ["peers"], company: "", industries: []});
+    const wire = transport(response({people:[arbitrary]}), response(credit), response({person:{...arbitrary, last_name:"Example", email:"pat@fixture-labs.example", email_status:"verified"}}));
+    const saved = await searchPersonalApollo(repository, {id:"review-draft", criteria}, wire);
+    const selection = {searchId:saved!.id, personId:arbitrary.id};
+    expect(createPersonalLocalDraft(repository, selection)).toBe(createPersonalLocalDraft(repository, selection));
+    const first = personalLocalDraftReviews(repository)[0]!.review;
+    savePersonalDraftEdit(repository, {candidateId:first.candidateId, snapshotId:first.snapshotId, edit:{subject:"Climate risk research", body:first.body}});
+    expect(personalLocalDraftReviews(repository)[0]!.review.personalSavedEdit?.subject).toBe("Climate risk research");
+    expect(() => approvedSnapshot(first, new Date())).toThrow("personal-professional-recipient-required");
+    setIncludedEnrichment(repository, true);
+    await revealPersonalWorkEmail(repository, selection, wire);
+    expect(personalSearchName(readPersonalApolloDetails(repository, arbitrary.id)!)).toBe("Pat Example");
+    const ready = personalLocalDraftReviews(repository)[0]!.review;
+    expect(ready.snapshotId).toBe(first.snapshotId);
+    const edited = prepareEditedDraft(ready, {subject:"Climate risk research", body:ready.body});
+    expect(approvedSnapshot(edited, new Date())).toMatchObject({recipientProfessionalEmail:"pat@fixture-labs.example", subject:"Climate risk research"});
+    expect(repository.native.prepare("SELECT COUNT(*) FROM gmail_draft_operations").pluck().get()).toBe(0);
+  });
+
+  it("can retain a full name without promoting an unverified address", async () => {
+    const {name} = person.organization;
+    const row = {...person, organization:{name}, title:"Climate Risk Modeler"};
+    const criteria = parsePersonalLiveCriteria({title:row.title, groups:["peers"], company:"", industries:[]});
+    const wire = transport(response({people:[row]}), response(credit), response({person:{...row, last_name:"Example", email:"pat@fixture-labs.example", email_status:"verified"}}));
+    const page = await searchPersonalApollo(repository, {id:"name-only-match", criteria}, wire);
+    setIncludedEnrichment(repository, true);
+    const selection = {searchId:page!.id, personId:row.id};
+    createPersonalLocalDraft(repository, selection);
+    await revealPersonalWorkEmail(repository, selection, wire);
+    expect(personalLocalDraftReviews(repository)[0]!.review).toMatchObject({recipient:"Pat Example", recipientEmail:"", blockedReason:"personal-professional-recipient-required"});
+  });
   it("browses with search only, preserves page boundaries and deduplicates results", async () => {
     const wire = transport(
       response({ people: [person, { ...person, id: "wrong", title: "Product Marketing Analyst" }], total_entries: 26 }),

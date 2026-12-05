@@ -4,6 +4,7 @@ export interface ApproveAndCreateDraftInput {
   snapshotId: string;
   candidateId: string;
   subject: string;
+  recipientEmail?: string;
   body: string;
   resumeId?: string;
   resumeDecision?: string;

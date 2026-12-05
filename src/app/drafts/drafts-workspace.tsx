@@ -12,8 +12,12 @@ import {
   type RefObject,
 } from "react";
 import { useFormStatus } from "react-dom";
+import { PersonalApolloLookup } from "@/app/personal-apollo-lookup";
+import { saveLivePersonalDraftEdit } from "@/app/personal-apollo-actions";
 import {
   confirmAlreadySent,
+  approveAndCreateGmailDraft,
+  createGmailDraft,
   generateMoreDraftsInline,
   permanentlyExcludeDraft,
   reconcileGmailSendStatus,
@@ -343,6 +347,7 @@ export function DraftsWorkspace({
   sendAction = sendDraft,
   simulated = false,
   personalLive = false,
+  personalIncludedOnly = false,
 }: {
   drafts: WorkspaceDraft[];
   resumes: WorkspaceResume[];
@@ -360,6 +365,7 @@ export function DraftsWorkspace({
   sendAction?: (formData: FormData) => void | Promise<void>;
   simulated?: boolean;
   personalLive?: boolean;
+  personalIncludedOnly?: boolean;
 }) {
   const [bucketSelection, setBucketSelection] = useState<BucketSelection>(bucketNavigation?.selected ?? "all");
   const [earlyCareerOnly, setEarlyCareerOnly] = useState(Boolean(bucketNavigation?.earlyCareerOnly));
@@ -378,6 +384,7 @@ export function DraftsWorkspace({
   const [draftEdits, setDraftEdits] = useState<Record<string, DraftEdit>>({});
   const [savedEdits, setSavedEdits] = useState<Record<string, DraftEdit>>({});
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
   const [editsLoaded, setEditsLoaded] = useState(false);
   const [resumePrompt, setResumePrompt] = useState<string | null>(null);
   const [additionState, additionAction, additionPending] = useActionState(generateMoreDraftsInline, initialDraftAdditionActionState);
@@ -453,9 +460,9 @@ export function DraftsWorkspace({
         document.getElementById(`queue-${candidateId}`)?.focus();
     });
   }, [selected?.candidateId]);
-  const selectedEdit =
-    selected?.state === "ready" ? draftEdits[selected.snapshotId] ?? savedEdits[selected.snapshotId] : undefined;
-  const draftSaved = Boolean(selectedEdit && selected && JSON.stringify(selectedEdit) === JSON.stringify(savedEdits[selected.snapshotId]));
+  const savedEdit = selected ? savedEdits[selected.snapshotId] ?? selected.personalSavedEdit : undefined;
+  const selectedEdit = selected?.state === "ready" ? draftEdits[selected.snapshotId] ?? savedEdit : undefined;
+  const draftSaved = Boolean(selectedEdit && JSON.stringify(selectedEdit) === JSON.stringify(savedEdit));
   const editedSubject = selectedEdit?.subject ?? selected?.subject ?? "";
   const editedBody = selectedEdit?.body ?? selected?.body ?? "";
   const requestedResumeId =
@@ -500,6 +507,7 @@ export function DraftsWorkspace({
       : "";
   const primaryReason = !editsLoaded
     ? "Restoring this draft’s local edits."
+    : selected?.blockedReason === "personal-professional-recipient-required" ? selected.blockedMessage
     : resumeDecisionRequired && !resumeDecisionResolved
       ? "Choose an active resume or explicitly continue without an attachment before approval."
       : workspacePrimaryBlockReason(selected, gmailAvailable, gmailReason);
@@ -556,9 +564,19 @@ export function DraftsWorkspace({
     return () => cancelAnimationFrame(frame);
   }, [mobileReview, selected?.candidateId]);
 
-  const saveDraftEdits = () => {
+  const saveDraftEdits = async () => {
     if (!selected || !selectedEdit) return;
     try {
+      if (selected.personalDraft) {
+        setSaving(true);
+        const payload = new FormData();
+        for (const [key, value] of Object.entries({ ...selectedEdit, candidateId:selected.candidateId, snapshotId:selected.snapshotId }))
+          if (value !== undefined) payload.set(key, String(value));
+        if (!await saveLivePersonalDraftEdit(payload)) throw new Error("local-save-failed");
+        setSavedEdits(current => ({ ...current, [selected.snapshotId]: selectedEdit }));
+        setSaveError(null);
+        return;
+      }
       const existing = localStorage.getItem(savedDraftEditsKey);
       const next = {
         ...(existing ? JSON.parse(existing) as Record<string, DraftEdit> : {}),
@@ -567,9 +585,8 @@ export function DraftsWorkspace({
       localStorage.setItem(savedDraftEditsKey, JSON.stringify(next));
       setSavedEdits(next);
       setSaveError(null);
-    } catch {
-      setSaveError("This browser couldn’t save your changes. Keep this tab open to retain them.");
-    }
+    } catch { setSaveError(selected.personalDraft ? "This draft couldn’t be saved. Your changes are still in the editor." : "This browser couldn’t save your changes. Keep this tab open to retain them."); }
+    finally { setSaving(false); }
   };
   const updateSelectedEdit = useCallback(
     (patch: Partial<DraftEdit>) => {
@@ -904,7 +921,7 @@ export function DraftsWorkspace({
                       >
                         <span>
                           <strong>{draft.recipient}</strong>
-                          <small>{draftEdits[draft.snapshotId]?.subject ?? savedEdits[draft.snapshotId]?.subject ?? draft.subject}</small>
+                          <small>{draftEdits[draft.snapshotId]?.subject ?? savedEdits[draft.snapshotId]?.subject ?? draft.personalSavedEdit?.subject ?? draft.subject}</small>
                         </span>
                         <span className={styles.queueMeta}>
                           <em>{draft.company}</em>
@@ -1254,11 +1271,28 @@ export function DraftsWorkspace({
                   <div className={styles.secondaryActions}>
                     {selected.state === "ready" ? (
                       <div className={styles.saveGroup}>
-                        <button type="button" onClick={saveDraftEdits} disabled={!selectedEdit || draftSaved}>
-                          Save draft
+                        <button type="button" onClick={saveDraftEdits} disabled={!selectedEdit || draftSaved || saving}>
+                          {saving ? "Saving…" : "Save draft"}
                         </button>
-                        <small role="status">{saveError ?? (draftSaved ? "Saved in this browser" : selectedEdit ? "Unsaved changes" : "")}</small>
+                        <small role="status">{saveError ?? (draftSaved ? selected.personalDraft ? "Draft saved" : "Saved in this browser" : selectedEdit ? "Unsaved changes" : "")}</small>
                       </div>
+                    ) : null}
+                    {personalLive && selected.personalLookup && selected.state === "ready" ? <PersonalApolloLookup {...selected.personalLookup} includedOnly={personalIncludedOnly} fromDraft /> : null}
+                    {personalLive && !primaryReason && (selected.state === "ready" || selected.state === "approved") ? (
+                      <details>
+                        <summary>Create Gmail draft</summary>
+                        <form action={selected.state === "ready" ? approveAndCreateGmailDraft : createGmailDraft}>
+                          <p>Save this exact message and attachment in Gmail.</p>
+                          <input type="hidden" name="candidateId" value={selected.candidateId} />
+                          <input type="hidden" name="snapshotId" value={selected.snapshotId} />
+                          <input type="hidden" name="subject" value={editedSubject} />
+                          <input type="hidden" name="body" value={editedBody} />
+                          <input type="hidden" name="resumeId" value={selectedResumeId} />
+                          <input type="hidden" name="resumeDecision" value={confirmationResumeDecision} />
+                          <input type="hidden" name="recipientEmail" value={selected.recipientEmail} />
+                          <button name="confirmation" value="create-gmail-draft-now">Confirm Gmail draft</button>
+                        </form>
+                      </details>
                     ) : null}
                     {selected.state !== "needs-send-verification" ? (
                       <>
@@ -1409,6 +1443,7 @@ export function DraftsWorkspace({
           <input type="hidden" name="nextCandidateId" value={nextCandidateId} />
           <input type="hidden" name="subject" value={editedSubject} />
           <input type="hidden" name="body" value={editedBody} />
+          <input type="hidden" name="recipientEmail" value={selected?.recipientEmail ?? ""} />
           <input type="hidden" name="resumeId" value={selectedResumeId} />
           <input
             type="hidden"

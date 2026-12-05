@@ -8,7 +8,8 @@ import { activeDrafts } from "@/application/product-workflow";
 import { loadCommandCenterDraftReviews } from "@/infrastructure/sqlite/command-center-drafts";
 import { loadDailyCommandCenter } from "@/infrastructure/sqlite/daily-command-center";
 import { personalTestbenchEnabled } from "@/infrastructure/sqlite/personal-testbench";
-import { personalLiveEnabled } from "@/infrastructure/sqlite/personal-live-discovery";
+import { openPersonalLive, personalLiveEnabled, personalLiveUsage } from "@/infrastructure/sqlite/personal-live-discovery";
+import { personalApolloStatus } from "@/app/personal-apollo-status";
 import { DraftsWorkspace } from "./drafts-workspace";
 import { buildWorkspaceDrafts, buildWorkspaceResumes } from "./workspace-data";
 import {
@@ -39,6 +40,7 @@ export interface DraftsSearchParams {
   bucket?: string;
   earlyCareerOnly?: string;
   gmailStatus?: string;
+  apolloStatus?: string;
   add?: string;
 }
 
@@ -122,6 +124,11 @@ export async function DraftsScreen({
 }) {
   const simulated = personalTestbenchEnabled();
   const personalLive = personalLiveEnabled();
+  let includedOnly = false;
+  if (personalLive) {
+    const repository = openPersonalLive(true);
+    try { includedOnly = personalLiveUsage(repository).allowed; } finally { repository.close(); }
+  }
   const workflowPromise = loadCommandCenterDraftReviews();
   const commandCenter = loadDailyCommandCenter();
   const workflow = await workflowPromise;
@@ -192,6 +199,7 @@ export async function DraftsScreen({
       gmailAvailable={simulated || workflow.gmail.readiness.available}
       simulated={simulated}
       personalLive={personalLive}
+      personalIncludedOnly={includedOnly}
       gmailReason={
         workflow.gmail.readiness.reason
           ? humanDraftError(workflow.gmail.readiness.reason)
@@ -202,7 +210,7 @@ export async function DraftsScreen({
       earlyCareerPeerCapacity={reserveMetrics?.byScope["peers:early-career"]?.actionableCapacity}
       initialCandidateId={candidateId}
       initialMobileReview={reviewMode || Boolean(candidateId)}
-      feedback={feedback(params, simulated)}
+      feedback={(personalLive && params.apolloStatus ? {tone: params.apolloStatus === "details-updated" ? "success" : "error", message: personalApolloStatus(params.apolloStatus) ?? ""} : null) ?? feedback(params, simulated)}
       bucketNavigation={bucketNavigation}
       addRequestId={crypto.randomUUID()}
       initialAddOpen={params.add === "true"}

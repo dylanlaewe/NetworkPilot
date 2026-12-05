@@ -139,12 +139,12 @@ export function companiesWithExistingOutreach(
   }
   return repository.listImportedCandidates()
     .filter((candidate) => candidateIds.has(candidate.id))
-    .map((candidate) => candidate.source.currentOrganization);
+    .map((candidate) => ({candidateId: candidate.id, employer: candidate.source.currentOrganization}));
 }
 
 export function unavailableCompanyDomains(repository: SqliteSimulationRepository): ReadonlySet<string> {
   return new Set(companiesWithExistingOutreach(repository)
-    .flatMap(({ domain }) => domain ? [domain.toLowerCase()] : []));
+    .flatMap(({ employer: { domain } }) => domain ? [domain.toLowerCase()] : []));
 }
 
 export function scopedApolloProviderConfigured(

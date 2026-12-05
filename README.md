@@ -58,16 +58,26 @@ and stores live state in `data/personal-live/`. It reads suppression and
 contact history from the owner’s operational database in read-only mode.
 Keep the fixture and live URLs on separate ports.
 
-Live **Find people** uses zero-credit People Search in pages of 25, with
-explicit **Load next page** controls. **Settings → Apollo usage** shows the
-operation ledger and requests a balance only when you choose to refresh it.
-Open searches can show relevant titles when Apollo supplies only an employer
-name. Exact-company and industry filters require supporting provider evidence.
-Enrichment requires the operator to verify the workspace’s included-only
-billing settings, and the application checks a positive lead-credit balance
-immediately before each explicitly confirmed work-email request. The app
-adds the person only if Apollo confirms the employer and returns a verified
-work address on its domain. The live preview keeps Gmail disabled.
+Live **Find people** accepts exact job titles, any combination of the five
+recipient groups, an optional company name or domain, and optional Apollo
+industry names. Zero-credit People Search loads 25 rows at a time with **Load
+next page**. A search result can open a local draft before it has a verified
+address. **Save draft** persists edits to the isolated Personal database.
+
+**Settings → Apollo usage** shows the operation ledger and can refresh the
+balance. Looking up contact details requires included-only billing, a fresh
+positive balance, and explicit confirmation. A full name can be available
+even when an address cannot be verified.
+
+**Settings → Sending mailbox** can check the existing Personal account or
+start same-account Gmail OAuth with the configured loopback callback. A new
+authorization is saved in the preview's own Keychain entry. Gmail creation
+and sending each require a verified work address and explicit confirmation.
+The preview leaves background mailbox synchronization disabled.
+
+For the same five-group UI with fictional Apollo responses, use
+`npm run personal:testbench -- 3338 apollo-rehearsal start` after building.
+The rehearsal has no provider credentials and cannot access Gmail.
 
 ## Local database
 
