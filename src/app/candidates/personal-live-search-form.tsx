@@ -4,7 +4,7 @@ import {useEffect, useId, useState, type KeyboardEvent} from "react";
 import {useFormStatus} from "react-dom";
 import { BUCKET_LABELS, RECIPIENT_BUCKETS, type RecipientBucket } from "@/domain/recipient-buckets";
 import { PERSONAL_TARGET_ROLES } from "@/domain/candidates/personal-discovery";
-import { normalizeSearchText, type PersonalLiveSearchCriteria } from "@/domain/candidates/personal-live-search";
+import { DEFAULT_PERSONAL_LOOKUPS, normalizeSearchText, type PersonalLiveSearchCriteria } from "@/domain/candidates/personal-live-search";
 import type {PersonalReferenceChoice} from "@/domain/candidates/reference-catalog";
 import { searchLivePersonalCandidates } from "@/app/personal-apollo-actions";
 import styles from "./candidates-command.module.css";
@@ -103,19 +103,13 @@ function SearchChips({label, name, choices, initial, initialLabels, maxLength = 
 
 function SearchSubmit() {
   const {pending} = useFormStatus();
-  return <button className={`${transaction.primary} ${styles.livePrimary}`} disabled={pending}>{pending ? "Searching…" : "Search Apollo"}</button>;
+  return <button className={`${transaction.primary} ${styles.livePrimary}`} disabled={pending}>{pending ? "Finding people…" : "Find people"}</button>;
 }
 
-export function PersonalVerifySubmit() {
-  const {pending} = useFormStatus();
-  return <button disabled={pending} className={`${transaction.secondary} ${styles.liveSecondary}`} name="confirmation" value="included-credit-confirmed">
-    {pending ? "Verifying…" : "Verify work emails"}
-  </button>;
-}
-
-export function PersonalLiveSearchForm({ initial, bucket, available, requestId, retained, companies, industryLabels }: {
+export function PersonalLiveSearchForm({ initial, bucket, available, requestId, retained, companies, industryLabels, lookupLimit }: {
   initial?: PersonalLiveSearchCriteria; bucket?: RecipientBucket; available: boolean; requestId: string; retained: string[]; companies: string[];
   industryLabels: Readonly<Record<string,string>>;
+  lookupLimit?: number;
 }) {
   if (!available) return <p role="status">Apollo is unavailable. Check the connection in Settings.</p>;
   const selected = initial?.groups ?? RECIPIENT_BUCKETS;
@@ -137,6 +131,12 @@ export function PersonalLiveSearchForm({ initial, bucket, available, requestId, 
       <SearchChips label="Industries (optional)" name="industry" choices={[]} initial={initial?.industries ?? []} initialLabels={industryLabels} maxLength={160} />
       <SearchChips label="Companies (optional)" name="company" choices={companies} initial={initialCompanies} maxLength={160} />
     </div>
-    <div className={transaction.actions}><SearchSubmit /></div>
+    <div className={styles.personalSearchActions}>
+      <div>
+        <label>Maximum new work-email lookups <input name="limit" type="number" min={0} step={1} required defaultValue={lookupLimit ?? DEFAULT_PERSONAL_LOOKUPS} aria-describedby="personal-apollo-credit-help" /></label>
+        <p id="personal-apollo-credit-help">Up to one included Apollo lead credit per lookup, shared across the selected groups. Choose 0 to use only previously verified contacts.</p>
+      </div>
+      <SearchSubmit />
+    </div>
   </form>;
 }

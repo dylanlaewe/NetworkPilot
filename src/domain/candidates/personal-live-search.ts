@@ -6,6 +6,8 @@ import { AUTHORITATIVE_OPERATING_COMPANY_DOMAINS } from "@/domain/targeting/auth
 import { TARGET_COMPANIES } from "@/domain/targeting";
 import { personalIndustryFilters, personalIndustryMatches, type PersonalIndustryFilter } from "./personal-industries";
 
+export const DEFAULT_PERSONAL_LOOKUPS = 3;
+
 export interface PersonalLiveSearchCriteria {
   titles: string[];
   groups: RecipientBucket[];

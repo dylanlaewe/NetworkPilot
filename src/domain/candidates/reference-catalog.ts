@@ -28,6 +28,10 @@ const publicCompanies: PersonalReferenceChoice[] = companyWebsites.flatMap(([lab
   typeof label === "string" ? [{label, detail: typeof domain === "string" ? domain : undefined}] : []);
 const knownCompanies = new Map([...publicCompanies, ...curatedCompanies].map(choice => [key(choice.label), choice]));
 
+export function personalReferenceCompanyWebsite(company: string) {
+  return knownCompanies.get(key(company))?.detail;
+}
+
 const titleDefaults = defaultTitles.map(label => ({label}));
 const companyDefaults = defaultCompanies.flatMap(label => knownCompanies.get(key(label)) ?? []);
 const indexes = {

@@ -1275,7 +1275,7 @@ export function DraftsWorkspace({
                         <small role="status">{saveError ?? (draftSaved ? selected.personalDraft ? "Draft saved" : "Saved in this browser" : selectedEdit ? "Unsaved changes" : "")}</small>
                       </div>
                     ) : null}
-                    {personalLive && selected.personalLookup && selected.state === "ready" ? <Link href={`/candidates?bucket=${selected.personalLookup.bucket}&findMore=true&liveSearch=${encodeURIComponent(selected.personalLookup.searchId)}#verified-work-emails`}>Verify work emails in Candidates</Link> : null}
+                    {personalLive && selected.personalLookup && selected.state === "ready" ? <Link href={`/candidates?bucket=${selected.personalLookup.bucket}&findMore=true&liveSearch=${encodeURIComponent(selected.personalLookup.searchId)}`}>Find people in Candidates</Link> : null}
                     {personalLive && !primaryReason && (selected.state === "ready" || selected.state === "approved") ? (
                       <details>
                         <summary>Create Gmail draft</summary>

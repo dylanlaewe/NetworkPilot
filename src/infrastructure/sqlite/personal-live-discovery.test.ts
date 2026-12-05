@@ -7,7 +7,8 @@ import { migrateTestDatabase } from "./test-migrations";
 import { savePersonalGoal } from "./personal-discovery-goals";
 import {
   availablePersonalSearches, createPersonalLocalDraft, personalLiveUsage, personalLocalDraftReviews, personalLookupAvailability, readPersonalApolloDetails, readPersonalLocalDrafts, refreshPersonalApolloBalance, revealPersonalWorkEmail, savePersonalDraftEdit,
-  searchPersonalApollo, verifyPersonalSearchRecipients, personalVerifiedRecipient, personalResultIsDismissed, setPersonalResultDismissed,
+  searchPersonalApollo, findPersonalPeople, verifyPersonalSearchRecipients, personalVerifiedRecipient, personalResultIsDismissed, setPersonalResultDismissed,
+  readPersonalSearch, personalDraftableSearchRecipient,
 } from "./personal-live-discovery";
 import type { ApolloHttpTransport } from "@/infrastructure/providers/apollo/types";
 import { parsePersonalLiveCriteria, personalSearchName } from "@/domain/candidates/personal-live-search";
@@ -346,5 +347,70 @@ describe("isolated Personal Apollo operations", () => {
     expect(readPersonalApolloDetails(repository,person.id)).toBeUndefined();
     await expect(verifyPersonalSearchRecipients(repository,{...selection,requestId:"anomaly-retry"},wire)).rejects.toThrow("preflight-required");
     expect(wire.request).toHaveBeenCalledTimes(4);
+  });
+
+  it("uses one Find People request for all five routes, shares the bound fairly, and makes replay and pagination free of lookups", async () => {
+    const titles = ["Product Recruiter","Product Analyst","Product Analytics Manager","Director of Product Analytics","Chief Executive Officer"];
+    const people = titles.map((title,i)=>({...person,id:`one-click-${i}`,first_name:`Fiction${i}`,title}));
+    const extra = {...person,id:"one-click-peer-alias",title:"Technical Product Analyst"};
+    const criteria = parsePersonalLiveCriteria({title:"Product Analyst",groups:[...RECIPIENT_BUCKETS],company:"",companies:["fixture-labs.example"],industries:[],targetRoles:true});
+    const balance = (used:number) => response({...credit,credit_usage_stats:{lead_credit:{limit:10,consumed:used,left_over:10-used}}});
+    const matches = [people[1],people[0],people[2]];
+    const wire = transport(...Array.from({length:5},()=>response({people:[...people,extra],total_entries:30})), balance(0),
+      ...matches.flatMap((p,i)=>[response({person:{...p,last_name:"Example",email:`verified-${i}@fixture-labs.example`,email_status:"verified"}}),balance(i+1)]),
+      response({people:[],total_entries:30}));
+    const request = {requestId:"one-click-all-groups",criteria,max:3};
+    const inFlight = findPersonalPeople(repository,request,wire);
+    await expect(findPersonalPeople(repository,request,wire)).resolves.toMatchObject({status:"personal-apollo-search-in-progress"});
+    const run = await inFlight;
+    expect(run).toMatchObject({errors:{}});
+    expect(run.status).toBeUndefined();
+    const pages = run.searches.map(id=>readPersonalSearch(repository,id)!);
+    expect(pages.map(page=>page.matches.map(match=>match.bucket))).toEqual([
+      ["recruiters"],["peers","peers"],["managers"],["executives"],["ceos"],
+    ]);
+    const project = personalDraftableSearchRecipient(repository);
+    expect(pages.flatMap(page=>page.matches.map(match=>project(page,match)).filter(Boolean))).toHaveLength(3);
+    expect(wire.request.mock.calls.filter(([r])=>r.path.endsWith("/match")).map(([r])=>r.body)).toEqual(matches.map(p=>expect.objectContaining({id:p.id})));
+    expect(wire.request.mock.calls.slice(0,5).every(([r])=>JSON.stringify(r.body).includes('"contact_email_status":["verified"]'))).toBe(true);
+    await expect(findPersonalPeople(repository,request,wire)).resolves.toEqual(run);
+    await expect(findPersonalPeople(repository,{...request,max:4},wire)).rejects.toThrow("request-conflict");
+    expect(wire.request).toHaveBeenCalledTimes(12);
+    await searchPersonalApollo(repository,{id:"one-click-next-free",previous:pages[1].id},wire);
+    expect(wire.request).toHaveBeenCalledTimes(13);
+    expect(personalLiveUsage(repository).enrichments).toBe(3);
+  });
+
+  it("handles no matches, a zero-credit selection, and cached identities without a balance or enrichment call", async () => {
+    const criteria = parsePersonalLiveCriteria({title:"Product Analyst",groups:["peers"],company:"",industries:[],targetRoles:true});
+    const wire = transport(response({people:[]}),response({people:[person]}));
+    const empty = await findPersonalPeople(repository,{requestId:"one-click-empty",criteria,max:3},wire);
+    expect(readPersonalSearch(repository,empty.searches[0])?.matches).toEqual([]);
+    await findPersonalPeople(repository,{requestId:"one-click-cached-only",criteria,max:0},wire);
+    expect(wire.request).toHaveBeenCalledTimes(2);
+
+    vi.stubEnv("NETWORKPILOT_PERSONAL_MOCK","true");
+    const rehearsed = await findPersonalPeople(repository,{requestId:"one-click-rehearsal",criteria,max:3});
+    const page = readPersonalSearch(repository,rehearsed.searches[0])!;
+    expect(personalDraftableSearchRecipient(repository)(page,page.matches[0])).toMatchObject({email:"riley@research.example"});
+    const cacheWire = transport(response({people:[{...person,id:"personal-mock-product",organization:{name:"Fictional Research Lab"}}]}));
+    const cached = await findPersonalPeople(repository,{requestId:"one-click-reuse",criteria:{...criteria,companies:["research.example"]},max:3},cacheWire);
+    expect(cached.status).toBeUndefined();
+    const cachedPage = readPersonalSearch(repository,cached.searches[0])!;
+    expect(personalDraftableSearchRecipient(repository)(cachedPage,cachedPage.matches[0])?.email).toBe("riley@research.example");
+    expect(createPersonalLocalDraft(repository,{searchId:cachedPage.id,personId:"personal-mock-product",requireVerified:true})).toBe("zz-import:apollo:personal-mock-product");
+    expect(cacheWire.request).toHaveBeenCalledTimes(1);
+  });
+
+  it("stops a Find People request on a provider 429 and never retries it on replay", async () => {
+    const criteria = parsePersonalLiveCriteria({title:"Product Analyst",groups:["peers","managers"],company:"",industries:[],targetRoles:true});
+    const wire = transport(response({people:[person]}),response({people:[{...person,id:"one-click-manager",title:"Product Analytics Manager"}]}),
+      response(credit),response({},429,{"retry-after":"120"}),response(credit));
+    const request = {requestId:"one-click-limited",criteria,max:3};
+    const result = await findPersonalPeople(repository,request,wire);
+    expect(result.status).toBe("provider-rate-limited");
+    await expect(findPersonalPeople(repository,request,wire)).resolves.toEqual(result);
+    expect(wire.request).toHaveBeenCalledTimes(5);
+    expect(personalLiveUsage(repository).enrichments).toBe(1);
   });
 });

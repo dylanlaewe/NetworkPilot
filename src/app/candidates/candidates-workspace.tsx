@@ -599,10 +599,10 @@ function CandidatesWorkspaceView({
     Boolean(selectedScope === "peers" && earlyCareerOnly),
   ) + (personalSearchParams.size ? `&${personalSearchParams}` : "");
   const showScopedConfirmation = Boolean(
-    findMoreOpen && (live ? bucketSelection !== "legacy" : (
+    live ? bucketSelection !== "legacy" : findMoreOpen && (
       selectedScope &&
       refreshScope === selectedScope &&
-      refreshEarlyCareerOnly === earlyCareerOnly)),
+      refreshEarlyCareerOnly === earlyCareerOnly),
   );
   const reviewCandidates = () => {
     const candidate =
@@ -652,7 +652,7 @@ function CandidatesWorkspaceView({
       )}
       {(!sourcingStatus.available || !simulated && !live) && (
         <small>{sourcingStatus.available
-          ? live ? "Apollo People Search uses no credits." : "Search may use Apollo credits. You’ll review people before drafting."
+          ? live ? "Find people with verified work emails. New lookups may use included Apollo credits." : "Search may use Apollo credits. You’ll review people before drafting."
           : sourcingStatus.detail}</small>
       )}
     </div>
@@ -687,7 +687,7 @@ function CandidatesWorkspaceView({
         </section>
       ) : null}
       {liveResults}
-      {!isFirstRun && (!liveResults || scopeCandidates.length > 0) ? (
+      {!isFirstRun && (!live || bucketSelection === "legacy") && (!liveResults || scopeCandidates.length > 0) ? (
         <div className={styles.controlBar}>
           <div className={styles.tools}>
             <label className={styles.search}>
@@ -890,7 +890,7 @@ function CandidatesWorkspaceView({
           ) : sourcingAction}
         </section>
       ) : null}
-      {rows.length === 0 ? (liveResults && !hasCandidateFilters ? null : (
+      {rows.length === 0 ? ((liveResults || live && showScopedConfirmation) && !hasCandidateFilters ? null : (
         <div
           className={`${styles.empty} ${showScopedConfirmation ? styles.expandedSourcingEmpty : ""}`}
         >
