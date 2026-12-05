@@ -89,3 +89,18 @@
   border-radius: 0;
 }
 .shell[data-appearance="angular"] button:active:not(:disabled) { transform: none; }
+
+.demoSignOut button {
+  border: 1px solid #82848c;
+  background: transparent;
+  color: inherit;
+  min-height: 36px;
+  padding: 5px 11px;
+  font: inherit;
+  cursor: pointer;
+}
+.demoSignOut button:hover { border-color: #92a1ff; }
+.demoSignOut button:focus-visible { outline: 3px solid #8799ff; outline-offset: 2px; }
+.sidebar .demoSignOut { margin: auto 14px 9px; }
+.sidebar .demoSignOut + .profile { margin-top: 0; }
+.mobileHeader .demoSignOut { margin-inline-start: auto; }

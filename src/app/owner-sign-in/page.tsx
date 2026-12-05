@@ -3,6 +3,8 @@ import { cookies } from "next/headers";
 import { BrandMark } from "../brand-mark";
 import { openPrivateWorkspace, ownerSessionIsValid, privateWorkspaceEnabled, runtimeWorkspace } from "@/infrastructure/personal/owner-store";
 import { profileModelStatus } from "@/infrastructure/personal/profile-model";
+import { demoAccountExists, demoLoginConfigured } from "@/infrastructure/personal/demo-login";
+import { DemoLoginForm } from "./demo-login-form";
 import { UnlockForm } from "./unlock-form";
 import styles from "../personal-info/personal-info.module.css";
 
@@ -12,10 +14,14 @@ export default async function OwnerSignIn({ searchParams }: { searchParams: Prom
   if (!privateWorkspaceEnabled()) notFound();
   const workspace = runtimeWorkspace();
   const token = (await cookies()).get(workspace.cookie)?.value;
-  if (token) {
+  const demo = demoLoginConfigured();
+  const params = await searchParams;
+  let accountExists = false;
+  if (token || demo) {
     const db = openPrivateWorkspace(workspace.name, "read");
     try {
-      if (ownerSessionIsValid(db, token)) redirect("/personal-info");
+      if (token && ownerSessionIsValid(db, token)) redirect(demo ? "/drafts" : "/personal-info");
+      if (demo) accountExists = demoAccountExists(db);
     } finally {
       db.close();
     }
@@ -23,9 +29,9 @@ export default async function OwnerSignIn({ searchParams }: { searchParams: Prom
   return <main className={styles.signIn}>
     <div className={styles.brand}><span><BrandMark size={27} /><strong>NetworkPilot</strong></span></div>
     <section className={styles.signInBody}>
-      <h1>Sign in to Personal</h1>
+      <h1>{demo ? accountExists ? "Sign in to the demo" : "Create demo login" : "Sign in to Personal"}</h1>
       <p>{profileModelStatus() === "rehearsal" ? "Fictional rehearsal on this Mac." : "Open your private workspace on this Mac."}</p>
-      <UnlockForm workspace={workspace.name} error={(await searchParams).error} />
+      {demo ? <DemoLoginForm creating={!accountExists} error={params.error} /> : <UnlockForm workspace={workspace.name} error={params.error} />}
     </section>
   </main>;
 }

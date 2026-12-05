@@ -357,6 +357,7 @@ export function DraftsWorkspace({
   sendAction = sendDraft,
   simulated = false,
   personalLive = false,
+  demoLogin = false,
 }: {
   drafts: WorkspaceDraft[];
   resumes: WorkspaceResume[];
@@ -374,6 +375,7 @@ export function DraftsWorkspace({
   sendAction?: (formData: FormData) => void | Promise<void>;
   simulated?: boolean;
   personalLive?: boolean;
+  demoLogin?: boolean;
 }) {
   const [bucketSelection, setBucketSelection] = useState<BucketSelection>(bucketNavigation?.selected ?? "all");
   const [earlyCareerOnly, setEarlyCareerOnly] = useState(Boolean(bucketNavigation?.earlyCareerOnly));
@@ -803,7 +805,7 @@ export function DraftsWorkspace({
       data-five-bucket={bucketNavigation ? "true" : undefined}
     >
       <a className={styles.skipLink} href="#workspace-content">Skip to workspace</a>
-      <NetworkNavigation current="drafts" status={simulated ? "Simulation" : gmailAvailable ? `${drafts.length} active drafts · Gmail ready` : `${drafts.length} active drafts · Gmail unavailable`} />
+      <NetworkNavigation current="drafts" demoLogin={demoLogin} status={simulated ? "Simulation" : gmailAvailable ? `${drafts.length} active drafts · Gmail ready` : `${drafts.length} active drafts · Gmail unavailable`} />
       <section id="workspace-content" className={styles.workspace} tabIndex={-1}>
         <header className={styles.contextBar}>
           <div>

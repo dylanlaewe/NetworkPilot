@@ -1,3 +1,4 @@
+import { demoLoginConfigured } from "@/infrastructure/personal/demo-login";
 import { notFound } from "next/navigation";
 import {
   humanDraftError,
@@ -194,6 +195,7 @@ export async function DraftsScreen({
       gmailAvailable={simulated || workflow.gmail.readiness.available}
       simulated={simulated}
       personalLive={personalLive}
+      demoLogin={demoLoginConfigured()}
       gmailReason={
         workflow.gmail.readiness.reason
           ? humanDraftError(workflow.gmail.readiness.reason)

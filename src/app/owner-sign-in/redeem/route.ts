@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
+import { demoLoginConfigured } from "@/infrastructure/personal/demo-login";
 import { privateWorkspaceEnabled, openPrivateWorkspace, redeemOwnerUnlock, sessionSeconds } from "@/infrastructure/personal/owner-store";
 import { requirePrivateOrigin } from "@/infrastructure/personal/owner-request";
 
 export async function POST(request: Request) {
-  if (!privateWorkspaceEnabled()) return new Response(null, { status: 404 });
+  if (!privateWorkspaceEnabled() || demoLoginConfigured()) return new Response(null, { status: 404 });
   let workspace: ReturnType<typeof requirePrivateOrigin>;
   try {
     workspace = requirePrivateOrigin(request.headers, true);

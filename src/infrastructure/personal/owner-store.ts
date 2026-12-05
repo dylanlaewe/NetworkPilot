@@ -116,12 +116,16 @@ export function issueOwnerUnlock(db: Database.Database, now = Date.now()) {
   return token;
 }
 
+export function issueOwnerSession(db: Database.Database, now = Date.now()) {
+  const session = newToken();
+  writePrivateSetting(db, accessKey, JSON.stringify({ session: authValue(session, now + sessionSeconds * 1000) }));
+  return session;
+}
+
 export function redeemOwnerUnlock(db: Database.Database, token: string, now = Date.now()) {
   return db.transaction(() => {
     if (!matches(readAccess(db).unlock, token, now)) return null;
-    const session = newToken();
-    writePrivateSetting(db, accessKey, JSON.stringify({ session: authValue(session, now + sessionSeconds * 1000) }));
-    return session;
+    return issueOwnerSession(db, now);
   }).immediate();
 }
 

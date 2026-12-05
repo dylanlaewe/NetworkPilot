@@ -35,7 +35,9 @@
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
     "artifacts/personal-next/types/**/*.ts",
-    "artifacts/personal-next/dev/types/**/*.ts"
+    "artifacts/personal-next/dev/types/**/*.ts",
+    "artifacts/personal-next-demo-review/types/**/*.ts",
+    "artifacts/personal-next-demo-review/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules",

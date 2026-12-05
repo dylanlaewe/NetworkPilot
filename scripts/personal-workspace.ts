@@ -4,19 +4,21 @@ import { createRequire } from "node:module";
 import { userInfo } from "node:os";
 import { resolve, sep } from "node:path";
 import { parseEnv } from "node:util";
+import { enableFictionalDemoLogin } from "../src/infrastructure/personal/demo-login";
 import { assertPrivatePath, issueOwnerUnlock, openPrivateWorkspace, privateWorkspaceLocation, privateWorkspaceOrigin } from "../src/infrastructure/personal/owner-store";
 
 const [command = "", name = "", portInput = "3342", ...flags] = process.argv.slice(2);
 const rehearsal = flags.includes("--rehearsal");
 const useOpenAI = flags.includes("--openai");
 const useApollo = flags.includes("--apollo");
+const demoLogin = flags.includes("--demo-login");
 const { directory, database, resumes } = privateWorkspaceLocation(name);
 const port = Number(portInput);
 if (!["initialize", "sign-in-file", "start"].includes(command) ||
     !/^\d{4,5}$/.test(portInput) || port < 1024 || port > 65535 ||
-    flags.some((flag) => !["--rehearsal", "--openai", "--apollo"].includes(flag)) ||
-    (flags.length > 0 && command !== "start") || (rehearsal && (useOpenAI || useApollo)))
-  throw new Error("Use initialize, sign-in-file, or start, followed by a workspace name and optional port. Start accepts --rehearsal, or --openai and optionally --apollo.");
+    flags.some((flag) => !["--rehearsal", "--openai", "--apollo", "--demo-login"].includes(flag)) ||
+    (flags.length > 0 && command !== "start") || (rehearsal && (useOpenAI || useApollo)) || (demoLogin && !rehearsal))
+  throw new Error("Use initialize, sign-in-file, or start, followed by a workspace name and optional port. Start accepts --rehearsal, optionally with --demo-login, or --openai and optionally --apollo.");
 
 const environment: NodeJS.ProcessEnv = {
   ...Object.fromEntries(["PATH", "HOME", "TMPDIR", "USER", "LOGNAME", "LANG", "LC_ALL"]
@@ -25,7 +27,7 @@ const environment: NodeJS.ProcessEnv = {
 };
 Object.assign(environment, {
   NEXT_TELEMETRY_DISABLED: "1",
-  NETWORKPILOT_PRIVATE_BUILD: "true",
+  NETWORKPILOT_PRIVATE_BUILD: process.env.NETWORKPILOT_PRIVATE_BUILD ?? "true",
   NETWORKPILOT_PRIVATE_WORKSPACE: "true",
   NETWORKPILOT_PRIVATE_WORKSPACE_PORT: portInput,
   NETWORKPILOT_PRIVATE_WORKSPACE_NAME: name,
@@ -108,6 +110,14 @@ if (command === "initialize") {
       NETWORKPILOT_PERSONAL_APOLLO_KEY: config.APOLLO_API_KEY,
       NETWORKPILOT_PERSONAL_HISTORY_DATABASE: history,
     });
+  }
+  if (demoLogin) {
+    environment.NETWORKPILOT_PERSONAL_DEMO_LOGIN = "true";
+    Object.assign(process.env, environment);
+    const db = openPrivateWorkspace(name, "write");
+    try {
+      enableFictionalDemoLogin(db);
+    } finally { db.close(); }
   }
   const require = createRequire(import.meta.url);
   const next = require.resolve("next/dist/bin/next");
