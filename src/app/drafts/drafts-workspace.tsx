@@ -340,8 +340,6 @@ export function DraftsWorkspace({
   initialAddOpen = false,
   sendAction = sendDraft,
   simulated = false,
-  appearance,
-  typePreview,
 }: {
   drafts: WorkspaceDraft[];
   resumes: WorkspaceResume[];
@@ -358,8 +356,6 @@ export function DraftsWorkspace({
   initialAddOpen?: boolean;
   sendAction?: (formData: FormData) => void | Promise<void>;
   simulated?: boolean;
-  appearance?: "angular";
-  typePreview?: "din" | "condensed" | "tahoma";
 }) {
   const [bucketSelection, setBucketSelection] = useState<BucketSelection>(bucketNavigation?.selected ?? "all");
   const [earlyCareerOnly, setEarlyCareerOnly] = useState(Boolean(bucketNavigation?.earlyCareerOnly));
@@ -737,8 +733,7 @@ export function DraftsWorkspace({
   return (
     <main
       className={styles.shell}
-      data-appearance={appearance}
-      data-type-preview={typePreview}
+      data-appearance={simulated ? "angular" : undefined}
       data-mobile-review={mobileReview ? "true" : undefined}
       data-five-bucket={bucketNavigation ? "true" : undefined}
     >

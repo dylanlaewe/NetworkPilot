@@ -117,7 +117,8 @@ export class SqliteScopedDiscoveryStore implements ScopedDiscoveryStore {
     assertFiveBucketEnabled();
     if (!input.policy.hardStop || ![input.policy.maximumPerBatch, input.policy.maximumPerDay, input.policy.maximumSearchCalls].every(n => Number.isInteger(n) && n > 0)) throw new Error("scoped-refresh-policy-invalid");
     return this.repository.transaction(() => {
-      const operationId = `bucket-discovery:${createHash("sha256").update(input.requestId).digest("hex")}`, scopeJson = JSON.stringify(input.scope);
+      const operationId = `bucket-discovery:${createHash("sha256").update(input.requestId).digest("hex")}`,
+        scopeJson = JSON.stringify({ ...input.scope, requestFingerprint: input.requestFingerprint });
       const prior = this.repository.native.prepare("SELECT bucket_scope_json,state FROM provider_operations WHERE id=?").get(operationId) as { bucket_scope_json: string | null; state: string } | undefined;
       if (prior) {
         if (prior.bucket_scope_json !== scopeJson) throw new Error("scoped-refresh-request-conflict");
@@ -216,11 +217,18 @@ export class SqliteScopedDiscoveryStore implements ScopedDiscoveryStore {
   fail(
     operationId: string,
     reason: string,
-    accounting?: { attempts: number; observedCredits: number | null; at: Date },
+    accounting?: Parameters<ScopedDiscoveryStore["fail"]>[2],
   ) {
     this.repository.transaction(() => {
       this.repository.failApolloOperation(operationId, reason);
       if (accounting) {
+        if (accounting.traffic) {
+          this.repository.setSetting(
+            `personal.discovery-failure.${operationId}`,
+            JSON.stringify({ ...accounting.traffic, attempts: accounting.attempts, observedCredits: accounting.observedCredits }),
+            accounting.at,
+          );
+        }
         const attempts =
             Number.isInteger(accounting.attempts) && accounting.attempts >= 0
               ? accounting.attempts

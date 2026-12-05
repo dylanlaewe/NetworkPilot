@@ -16,6 +16,7 @@ import {readApolloConfig} from "@/infrastructure/providers/apollo/config";
 import {loadSourcingUsage} from "@/infrastructure/sqlite/sourcing-limits";
 import {Icon} from "@/app/ui/glyph";
 import {BrandMark} from "@/app/brand-mark";
+import {personalTestbenchEnabled} from "@/infrastructure/sqlite/personal-testbench";
 
 export const dynamic="force-dynamic";
 export const metadata = { title: "Today" };
@@ -44,7 +45,7 @@ async function renderTodayPage(){
   const later=tasks.slice(1);
   const lifecycle=["Candidate","Draft","Sent","Reply"] as const;
   const lifecycleIndex=!primary?3:primary.href==="/candidates"?0:primary.href==="/drafts"?1:primary.href==="/sent"?3:1;
-  return <NetworkCommandShell current="today" status={health}>
+  return <NetworkCommandShell current="today" status={health} personalTestbench={personalTestbenchEnabled()}>
     <div className={styles.today}>
       <header className={styles.topbar}><strong>Today</strong><span>{date}</span></header>
       <section className={styles.conversation}>

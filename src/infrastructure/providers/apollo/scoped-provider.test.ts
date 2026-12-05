@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ScopedDiscoveryProviderFailure } from "@/application/candidate-refresh/scoped";
+import { DEFAULT_PERSONAL_GOALS, type PersonalSearchGoal } from "@/domain/candidates/personal-discovery";
 import {
   type ApolloSearchProgressStore,
   type ApolloPersonReservationStore,
@@ -90,7 +91,7 @@ class Reservations implements ApolloPersonReservationStore {
     {
       owner: string;
       attempted: boolean;
-      outcome?: "usable" | "uncertain";
+      outcome?: "usable" | "uncertain" | "discarded";
       observedConsumption?: number | null;
       providerViolation?: string;
       resultRetained?: boolean;
@@ -116,7 +117,7 @@ class Reservations implements ApolloPersonReservationStore {
   retainAttempted(input: {
     personId: string;
     operationId: string;
-    outcome: "usable" | "uncertain";
+    outcome: "usable" | "uncertain" | "discarded";
     record?: unknown;
     observedConsumption: number | null;
     providerViolation?: "provider-credit-model-exceeded";
@@ -156,6 +157,7 @@ function provider(
     reservations?: ApolloPersonReservationStore;
     strictProviderShape?: boolean;
     searchProgress?: ApolloSearchProgressStore;
+    personalGoal?: PersonalSearchGoal;
   } = {},
 ) {
   return new ScopedApolloProvider({
@@ -169,6 +171,7 @@ function provider(
     existingProviderIds: () => options.existing ?? new Set(),
     strictProviderShape: options.strictProviderShape,
     searchProgress: options.searchProgress,
+    personalGoal: options.personalGoal,
   });
 }
 
@@ -183,6 +186,53 @@ const discover = (
     operationId: `offline-${bucket}`,
     maximumSearchCalls: 5,
   });
+
+describe("Personal goal-scoped traffic", () => {
+  const goal = { ...DEFAULT_PERSONAL_GOALS[0]!, companyDomain: "fixture-operating-company.example" };
+  const run = (transport: Transport, reservations = new Reservations()) =>
+    provider(transport, { personalGoal: goal, reservations, existing: new Set(["known"]) }).discover({
+      scope: { bucket: "peers" }, maximum: 3, maximumSearchCalls: 1, operationId: "personal-gold",
+    });
+
+  it("ranks before spending and retains only suitable verified work addresses", async () => {
+    const exact = { ...person("exact", "Product Analyst", "entry"), email: "exact@fixture-operating-company.example" };
+    const noAddress = { ...person("missing", "Product Analyst", "entry"), email: "", email_status: "unavailable" };
+    const adjacent = { ...person("adjacent", "Product Operations Analyst", "entry"), email: "adjacent@fixture-operating-company.example" };
+    const reservations = new Reservations();
+    const options = [
+      adjacent, person("known", "Product Analyst", "entry"), person("wrong", "Product Marketing Analyst", "entry"),
+      person("offsite", "Product Analyst", "entry", { primary_domain: "another.example" }), noAddress, exact,
+    ];
+    const transport = new Transport([response(200, { people: options.map(searchPerson) })], [
+      response(200, { person: exact, credits_consumed: 1 }),
+      response(200, { person: noAddress }),
+      response(200, { person: adjacent, credits_consumed: 1 }),
+    ]);
+    const result = await run(transport, reservations);
+    expect(transport.calls).toHaveLength(4);
+    expect(transport.calls[0]?.body).toMatchObject({
+      q_organization_domains_list: [goal.companyDomain], include_similar_titles: false,
+    });
+    expect(transport.calls.slice(1).map(call => call.body)).toEqual(
+      ["exact", "missing", "adjacent"].map(id => expect.objectContaining({
+        id, reveal_personal_emails: false, reveal_phone_number: false, run_waterfall_email: false,
+      })),
+    );
+    expect(result.records.map(record => record.providerRecordId)).toEqual(["exact", "adjacent"]);
+    expect(result).toMatchObject({ searchCalls: 1, enrichmentAttempts: 3, observedCredits: null, rejectionReasons: {
+      "work-email-missing": 1, "duplicate-or-already-known": 1, "target-company-mismatch": 1, "unrelated-title": 1,
+    } });
+    expect(reservations.states.get("missing")).toMatchObject({ outcome: "discarded", resultRetained: false, observedConsumption: null });
+  });
+
+  it("records a failed search once, without automatic retry or enrichment", async () => {
+    const transport = new Transport([response(503, {})], []);
+    await expect(run(transport)).rejects.toMatchObject({
+      accounting: { attempts: 0, observedCredits: 0 }, traffic: { searchCalls: 1, searchedCandidates: 0 },
+    });
+    expect(transport.calls).toHaveLength(1);
+  });
+});
 
 describe("concrete scoped Apollo provider", () => {
   it.each([

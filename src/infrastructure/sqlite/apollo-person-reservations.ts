@@ -237,7 +237,7 @@ export class SqliteApolloPersonReservationStore
     personId: string;
     operationId: string;
     at: Date;
-    outcome: "usable" | "uncertain";
+    outcome: "usable" | "uncertain" | "discarded";
     record?: CandidateSourceRecord;
     observedConsumption: number | null;
     providerViolation?: "provider-credit-model-exceeded";
@@ -263,7 +263,9 @@ export class SqliteApolloPersonReservationStore
       const lifecycle: ApolloPersonReservationLifecycle =
         input.outcome === "usable"
           ? "attempted-result-usable"
-          : "reconciliation-required";
+          : input.outcome === "discarded" && input.observedConsumption !== null
+            ? "consumed-no-import"
+            : "reconciliation-required";
       const providerViolation =
         input.providerViolation ??
         (input.observedConsumption !== null && input.observedConsumption > 1
@@ -297,6 +299,8 @@ export class SqliteApolloPersonReservationStore
                 ? providerViolation
                 : input.outcome === "usable"
                 ? "normalized-enrichment-result-retained"
+                : input.outcome === "discarded"
+                ? "enrichment-result-ineligible"
                 : "provider-outcome-remains-uncertain",
           }),
         ],

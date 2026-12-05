@@ -6,7 +6,8 @@ import {
   humanScopedDiscoveryReadiness,
   type ScopedDiscoveryReadiness,
 } from "@/application/candidate-refresh/scoped-readiness";
-import { refreshCandidates } from "./actions";
+import { refreshCandidates, updatePersonalDiscoveryGoal } from "./actions";
+import { PERSONAL_TARGET_ROLES, PERSONAL_FIXTURE_INDUSTRIES, type PersonalIndustry, type PersonalSearchGoal } from "@/domain/candidates/personal-discovery";
 import transactionStyles from "@/app/transactional-surface.module.css";
 import { closeDetailsOnEscape } from "@/app/use-transactional-surface";
 
@@ -46,6 +47,10 @@ export function CandidateRefreshControl({
   readiness,
   simulated = false,
   open = false,
+  goals,
+  initialGoal,
+  goalError,
+  initialIndustries,
 }: {
   available: number;
   totalReserve?: number;
@@ -60,10 +65,19 @@ export function CandidateRefreshControl({
   readiness?: ScopedDiscoveryReadiness;
   simulated?: boolean;
   open?: boolean;
+  goals?: PersonalSearchGoal[];
+  initialGoal?: string;
+  goalError?: string;
+  initialIndustries?: readonly PersonalIndustry[];
 }) {
   const [preset, setPreset] = useState<"5" | "10" | "custom">("5");
   const [custom, setCustom] = useState(5);
   const [expanded, setExpanded] = useState(open);
+  const [goalId, setGoalId] = useState(initialGoal ?? goals?.[0]?.id ?? "");
+  const [industries, setIndustries] = useState<readonly PersonalIndustry[]>(initialIndustries ?? []);
+  const [industrySearch, setIndustrySearch] = useState("");
+  const matchingIndustries = PERSONAL_FIXTURE_INDUSTRIES.filter(industry =>
+    industry.toLowerCase().includes(industrySearch.trim().toLowerCase()));
   const triggerRef = useRef<HTMLElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const close = useCallback(() => {
@@ -119,6 +133,8 @@ export function CandidateRefreshControl({
         groups.
       </p>
     );
+  if (simulated && bucket && bucket !== "peers" && bucket !== "recruiters")
+    return <p className="budget-message" role="status">Choose Peers or Recruiters to search using a saved goal.</p>;
   if (remaining === 0)
     return (
       <p className="budget-message" role="status">
@@ -153,6 +169,60 @@ export function CandidateRefreshControl({
           <h3>Find {label}</h3>
           {!simulated && <p>Choose a useful target, then confirm the maximum provider exposure.</p>}
         </header>
+        {goals ? (
+          <div className={transactionStyles.goalPicker}>
+            <label>
+              Saved goal
+              <select value={goalId} onChange={event => setGoalId(event.currentTarget.value)}>
+                {goals.map(goal => <option key={goal.id} value={goal.id}>
+                  {goal.role}{goal.companyDomain ? ` · ${goal.companyDomain}` : ""}
+                </option>)}
+              </select>
+            </label>
+            <details open={goalError ? true : undefined}>
+              <summary>Manage saved goals</summary>
+              <form action={updatePersonalDiscoveryGoal}>
+                <input type="hidden" name="bucket" value={bucket} />
+                <input type="hidden" name="earlyCareerOnly" value={String(earlyCareerOnly)} />
+                <label>Target role
+                  <select name="role" defaultValue={goals.find(goal => goal.id === goalId)?.role} required>
+                    {PERSONAL_TARGET_ROLES.map(role => <option key={role}>{role}</option>)}
+                  </select>
+                </label>
+                <label>Company domain (optional)
+                  <input name="companyDomain" placeholder="example.com" maxLength={253} autoCapitalize="none" />
+                </label>
+                <button type="submit" name="intent" value="save">Save goal</button>
+              </form>
+              {goals.length > 1 ? <form action={updatePersonalDiscoveryGoal}>
+                <input type="hidden" name="bucket" value={bucket} />
+                <input type="hidden" name="earlyCareerOnly" value={String(earlyCareerOnly)} />
+                <input type="hidden" name="goalId" value={goalId} />
+                <button type="submit" name="intent" value="remove">Remove selected goal</button>
+              </form> : null}
+              {goalError ? <p role="alert">{goalError === "personal-goal-domain-invalid"
+                ? "Enter an exact domain such as example.com."
+                : goalError === "personal-goal-limit" ? "Remove a goal before saving another."
+                : "Keep at least one supported role as a saved goal."}</p> : null}
+            </details>
+            <details>
+              <summary>Industry · {industries.length ? industries.join(", ") : "All industries"}</summary>
+              <label>Search industries
+                <input type="search" value={industrySearch} onChange={event => setIndustrySearch(event.currentTarget.value)} />
+              </label>
+              {matchingIndustries.map(industry => (
+                <label key={industry} className={transactionStyles.industryOption}>
+                  <input type="checkbox" checked={industries.includes(industry)} onChange={event => {
+                    setIndustries(event.currentTarget.checked ? [...industries, industry] : industries.filter(item => item !== industry));
+                  }} />
+                  {industry}
+                </label>
+              ))}
+              {!matchingIndustries.length ? <p>No industries match. Try another term.</p> : null}
+              {industries.length ? <button type="button" onClick={() => { setIndustries([]); setIndustrySearch(""); }}>Clear industries</button> : null}
+            </details>
+          </div>
+        ) : null}
         <div
           className="sourcing-target"
           role="group"
@@ -207,6 +277,8 @@ export function CandidateRefreshControl({
           <input type="hidden" name="confirmation" value="confirmed" />
           <input type="hidden" name="allowProvider" value="yes" />
           <input type="hidden" name="requested" value={desired} />
+          {goals ? <input type="hidden" name="goalId" value={goalId} /> : null}
+          {industries.map(industry => <input key={industry} type="hidden" name="industry" value={industry} />)}
           {bucket ? <input type="hidden" name="bucket" value={bucket} /> : null}
           {earlyCareerOnly ? <input type="hidden" name="earlyCareerOnly" value="true" /> : null}
           {requestId ? <input type="hidden" name="requestId" value={requestId} /> : null}

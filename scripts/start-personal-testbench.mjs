@@ -4,17 +4,20 @@ import { createRequire } from "node:module";
 import { resolve } from "node:path";
 
 const require = createRequire(import.meta.url);
-const data = resolve("data/personal-testbench");
+const [port = "3331", fixture = "default", mode = "dev"] = process.argv.slice(2);
+if (!/^[a-z0-9-]{1,32}$/.test(fixture) || !["dev", "start"].includes(mode))
+  throw new Error("Use a short fixture name and dev or start.");
+const base = resolve("data/personal-testbench");
+const data = fixture === "default" ? base : resolve(base, fixture);
 const database = resolve(data, "fixture.sqlite");
 const resumes = resolve(data, "resumes");
-const port = process.argv[2] ?? "3331";
 if (!/^\d{4,5}$/.test(port) || Number(port) < 1024 || Number(port) > 65535)
   throw new Error("Use an available loopback port between 1024 and 65535.");
 
 const projectFiles = readdirSync(".");
-if ([".env", ".env.local", ".env.development", ".env.development.local"].some((file) => projectFiles.includes(file)))
+if (projectFiles.some(file => /^\.env(?:\.(?:local|development|production)(?:\.local)?)?$/.test(file)))
   throw new Error("Start the test bench from a credential-free Personal worktree.");
-for (const directory of [resolve("data"), data, resumes]) {
+for (const directory of new Set([resolve("data"), base, data, resumes])) {
   mkdirSync(directory, { mode: 0o700, recursive: true });
   if (realpathSync(directory) !== directory) throw new Error("Test bench directories must stay inside the worktree.");
 }
@@ -37,6 +40,7 @@ Object.assign(environment, {
   NETWORKPILOT_APOLLO_ENABLED: "false",
   NETWORKPILOT_GMAIL_ENABLED: "false",
   NETWORKPILOT_PERSONAL_TESTBENCH: "true",
+  NETWORKPILOT_PERSONAL_FIXTURE: fixture,
   NEXT_TELEMETRY_DISABLED: "1",
 });
 
@@ -48,7 +52,16 @@ if (fresh) {
   }
   const db = new Database(database, { fileMustExist: true });
   try {
-    db.prepare("INSERT INTO campaign_settings VALUES (?, ?, ?)").run("personalTestbench", "v1", new Date().toISOString());
+    const set = db.prepare("INSERT INTO campaign_settings VALUES (?, ?, ?)");
+    const at = new Date().toISOString();
+    db.transaction(() => {
+      set.run("personalTestbench", "v1", at);
+      set.run("personal.discovery-goals.v1", JSON.stringify([
+        { id: "product-analyst", role: "Product Analyst", companyDomain: "" },
+        { id: "data-analyst", role: "Data Analyst", companyDomain: "" },
+        { id: "juniper-product", role: "Product Analyst", companyDomain: "juniper-product.example" },
+      ]), at);
+    })();
   } finally {
     db.close();
   }
@@ -62,7 +75,7 @@ try {
   db.close();
 }
 console.log(`Fictional Personal preview: http://127.0.0.1:${port}/candidates?bucket=peers`);
-const child = spawn(process.execPath, [require.resolve("next/dist/bin/next"), "dev", "--webpack", "--hostname", "127.0.0.1", "--port", port], {
+const child = spawn(process.execPath, [require.resolve("next/dist/bin/next"), mode, ...(mode === "dev" ? ["--webpack"] : []), "--hostname", "127.0.0.1", "--port", port], {
   env: environment,
   stdio: "inherit",
 });

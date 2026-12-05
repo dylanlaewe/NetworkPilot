@@ -40,8 +40,13 @@ An optional port argument follows `--`. Setup initializes a fictional SQLite
 database under that worktree's `data/personal-testbench/` on first launch.
 Subsequent launches reuse the fixture and its local Sent history.
 
-Use **Find people** in Peers or Recruiters, open the resulting candidate,
-and select **Create draft**. **Save draft** keeps edits in this browser.
+Use `npm run personal:testbench -- 3333 rehearsal start` after `npm run build`
+to run a built preview on port 3333 with a separate named fixture. Paste the
+printed `http://127.0.0.1:…` address into Safari or Firefox on the same Mac.
+Use **Find people** in Peers or Recruiters and choose a saved target. The
+optional exact company domain and Industry filter narrow results. Each
+search allows one fixture search and up to three fixture enrichments.
+Open a candidate and select **Create draft**. **Save draft** keeps edits in this browser.
 **Simulate send** uses the normal final confirmation and records fictional
 history in **Sent**. The preview disables Apollo and Gmail credentials and
 binds to IPv4 loopback.

@@ -52,8 +52,8 @@ export function NetworkNavigation({ current, status }: { current: NetworkDestina
   </>;
 }
 
-export function NetworkCommandShell({ current, status, children, bucketNavigation }: { current: NetworkDestination; status: string; children: ReactNode; bucketNavigation?: BucketNavigationData }) {
-  return <main className={styles.shell} data-five-bucket={bucketNavigation ? "true" : undefined}>
+export function NetworkCommandShell({ current, status, children, bucketNavigation, personalTestbench }: { current: NetworkDestination; status: string; children: ReactNode; bucketNavigation?: BucketNavigationData; personalTestbench?: boolean }) {
+  return <main className={styles.shell} data-appearance={personalTestbench ? "angular" : undefined} data-five-bucket={bucketNavigation ? "true" : undefined}>
     <a className={styles.skipLink} href="#workspace-content">Skip to workspace</a>
     <NetworkNavigation current={current} status={status} />
     <section id="workspace-content" tabIndex={-1} className={styles.workspace}>{bucketNavigation ? <div className={styles.recipientViews}><RecipientBucketNavigation data={bucketNavigation} /></div> : null}{children}</section>

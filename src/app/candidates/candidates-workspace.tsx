@@ -1,4 +1,6 @@
 "use client";
+
+import type { GoalEvidence } from "@/domain/candidates/personal-discovery";
 import Link from "next/link";
 import {
   useCallback,
@@ -31,6 +33,7 @@ import {
 import { Icon } from "@/app/ui/glyph";
 
 export type CandidateWorkspaceRow = ReserveCandidate & {
+  goalEvidence?: GoalEvidence;
   companyTrustReview?: { commandId: string; reviewedAt: string };
   draftRequestId?: string;
 };
@@ -50,6 +53,15 @@ const stageLabel: Record<ReserveStage, string> = {
   "already-contacted": "Contacted",
   "enriched-unqualified": "Not eligible",
   "search-only": "Needs more evidence",
+};
+const personalExclusionLabels: Record<string, string> = {
+  "unrelated-title": "Title outside this goal’s role, aliases, or adjacent roles",
+  "work-email-missing": "No work email returned",
+  "work-email-unverified": "Work email or identity could not be verified",
+  "work-email-employer-mismatch": "Work email domain differs from current employer",
+  "industry-outside-filter": "Employer industry outside selected filters",
+  "industry-evidence-missing": "Employer industry missing or ambiguous",
+  "run-credit-limit-reached": "Run limit reached before this candidate",
 };
 const roleLabel = (value: string) =>
   value === "product-management" || value === "product"
@@ -357,7 +369,7 @@ export function CandidatesWorkspace({
     [sourcingBucket, setSourcingBucket] = useState<RecipientBucket>(
       bucketNavigation && bucketNavigation.selected !== "all" && bucketNavigation.selected !== "legacy"
         ? bucketNavigation.selected
-        : "recruiters",
+        : simulated ? "peers" : "recruiters",
     ),
     [search, setSearch] = useState(""),
     [filters, setFilters] = useState<Filters>(initialFilters);
@@ -546,10 +558,17 @@ export function CandidatesWorkspace({
     enabled: apolloEnabled,
     ready: apolloReady,
   });
+  const personalSearchParams = new URLSearchParams();
+  if (simulated) {
+    for (const key of ["goal", "industries"]) {
+      const value = bucketNavigation?.preservedQuery?.[key];
+      if (value) personalSearchParams.set(key, value);
+    }
+  }
   const sourcingHref = candidateSourcingHref(
     selectedScope ?? sourcingBucket,
     Boolean(selectedScope === "peers" && earlyCareerOnly),
-  );
+  ) + (personalSearchParams.size ? `&${personalSearchParams}` : "");
   const showScopedConfirmation = Boolean(
     findMoreOpen &&
       selectedScope &&
@@ -589,9 +608,11 @@ export function CandidatesWorkspace({
           >
             <option value="recruiters">Recruiters</option>
             <option value="peers">Peers &amp; practitioners</option>
-            <option value="managers">Managers &amp; team leaders</option>
-            <option value="executives">Executives</option>
-            <option value="ceos">CEOs &amp; presidents</option>
+            {!simulated ? <>
+              <option value="managers">Managers &amp; team leaders</option>
+              <option value="executives">Executives</option>
+              <option value="ceos">CEOs &amp; presidents</option>
+            </> : null}
           </select>
         </label>
       ) : null}
@@ -779,7 +800,7 @@ export function CandidatesWorkspace({
                 {Object.entries(rejectionReasons).map(([reason, count]) => (
                   <li key={reason}>
                     <strong>{count}</strong>{" "}
-                    {reason.replace(/^eligibility:/, "eligibility: ").replaceAll("-", " ")}
+                    {(simulated && personalExclusionLabels[reason]) || reason.replace(/^eligibility:/, "eligibility: ").replaceAll("-", " ")}
                   </li>
                 ))}
               </ul>
@@ -1027,7 +1048,11 @@ export function CandidatesWorkspace({
                 </section>
                 <section>
                   <h3>Why this person</h3>
-                  <p>{relevance(selected)}</p>
+                  <p>{selected.goalEvidence
+                    ? "reason" in selected.goalEvidence
+                      ? selected.goalEvidence.reason
+                      : `No match for the selected goal · ${selected.goalEvidence.rejected.replaceAll("-", " ")}.`
+                    : relevance(selected)}</p>
                 </section>
                 <section>
                   <h3>Role relevance</h3>

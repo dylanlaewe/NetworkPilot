@@ -111,7 +111,7 @@ export class SqliteApolloSearchProgressStore
   }
 }
 
-function unavailableCompanyDomains(
+export function unavailableCompanyDomains(
   repository: SqliteSimulationRepository,
 ): ReadonlySet<string> {
   const candidateIds = new Set(

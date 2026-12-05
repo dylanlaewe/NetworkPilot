@@ -11,6 +11,8 @@ import {resolveManualOutreachDatabaseSelection} from "@/infrastructure/sqlite/ma
 import {openRuntimeRepository} from "@/infrastructure/sqlite/runtime";
 import {createExactCandidateDraft} from "@/infrastructure/sqlite/daily-refresh";
 import {recordCandidateDispositionInRepository} from "@/infrastructure/sqlite/candidate-disposition";
+import {personalTestbenchEnabled} from "@/infrastructure/sqlite/personal-testbench";
+import {savePersonalGoal,removePersonalGoal} from "@/infrastructure/sqlite/personal-discovery-goals";
 
 const TRUST_DECISIONS = [
   "trusted-operating",
@@ -149,10 +151,13 @@ export async function reviewCandidateCompanyTrust(formData: FormData) {
 export async function refreshCandidates(formData:FormData){
   if(formData.get("confirmation")!=="confirmed")throw new Error("candidate-refresh-confirmation-required");
   const bucket=formData.get("bucket"),scope=typeof bucket==="string"?parseBucketScope({bucket,earlyCareerOnly:formData.get("earlyCareerOnly")==="true"}):undefined,requestId=formData.get("requestId");
+  const goalId = String(formData.get("goalId") ?? "");
+  const industries = formData.getAll("industry").map(String);
+  const simulated = personalTestbenchEnabled();
   let result;
   try{
     const requested=Number(formData.get("requested")??5);
-    result=await runCandidateRefresh({allowProvider:formData.get("allowProvider")==="yes",scope,requestId:typeof requestId==="string"?requestId:undefined,requested:scope?requested:undefined});
+    result=await runCandidateRefresh({allowProvider:formData.get("allowProvider")==="yes",scope,requestId:typeof requestId==="string"?requestId:undefined,requested:scope?requested:undefined,goalId,industries});
   }catch(error){
     if(scope&&error instanceof ScopedDiscoveryReadinessError){
       const query=new URLSearchParams({bucket:scope.bucket,refreshError:error.readiness.reason==="provider-budget-unavailable"?"local-allowance-exhausted":"scoped-readiness-blocked"});
@@ -168,6 +173,20 @@ export async function refreshCandidates(formData:FormData){
       const query=new URLSearchParams({bucket:scope.bucket,refreshError:"provider-limit-unavailable"});
       if(scope.earlyCareerOnly)query.set("earlyCareerOnly","true");
       redirect(`/candidates?${query}`);
+    }
+    if (scope && simulated && error instanceof Error) {
+      const status = error instanceof ScopedDiscoveryProviderFailure
+        ? error.accounting.attempts ? "personal-uncertain" : "personal-retry"
+        : ["personal-goal-required", "personal-industry-invalid"].includes(error.message) ? "personal-goal-required"
+        : error.message === "scoped-refresh-in-progress" ? "personal-in-progress"
+        : error.message === "scoped-refresh-request-conflict" ? "personal-request-conflict"
+        : error.message === "scoped-refresh-reconciliation-required" ? "personal-uncertain" : null;
+      if (status) {
+        const query = new URLSearchParams({ bucket: scope.bucket, refreshError: status });
+        if (goalId) query.set("goal", goalId);
+        if (scope.earlyCareerOnly) query.set("earlyCareerOnly", "true");
+        redirect(`/candidates?${query}`);
+      }
     }
     throw error;
   }
@@ -191,5 +210,39 @@ export async function refreshCandidates(formData:FormData){
   query.set("qualified",String(result.qualifiedCandidatesAdded));
   if(result.shortfallCode)query.set("shortfallCode",result.shortfallCode);
   if(scope){query.set("bucket",scope.bucket);if(scope.earlyCareerOnly)query.set("earlyCareerOnly","true");}
+  if (goalId && simulated) {
+    query.set("goal", goalId);
+    if (industries.length) query.set("industries", industries.join(","));
+  }
+  redirect(`/candidates?${query}`);
+}
+
+export async function updatePersonalDiscoveryGoal(formData: FormData) {
+  if (!personalTestbenchEnabled()) throw new Error("personal-testbench-required");
+  const bucket = formData.get("bucket") === "recruiters" ? "recruiters" : "peers";
+  const query = new URLSearchParams({ bucket, findMore: "true" });
+  if (bucket === "peers" && formData.get("earlyCareerOnly") === "true")
+    query.set("earlyCareerOnly", "true");
+  const repository = openRuntimeRepository(resolveManualOutreachDatabaseSelection().path);
+  try {
+    if (formData.get("intent") === "remove") {
+      removePersonalGoal(repository, String(formData.get("goalId") ?? ""), new Date());
+    } else {
+      const goal = savePersonalGoal(repository, {
+        role: String(formData.get("role") ?? ""),
+        companyDomain: String(formData.get("companyDomain") ?? ""),
+        at: new Date(),
+      });
+      query.set("goal", goal.id);
+    }
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "";
+    if (!["personal-goal-domain-invalid", "personal-goal-role-invalid", "personal-goal-limit", "personal-goal-keep-one"].includes(reason))
+      throw error;
+    query.set("goalError", reason);
+  } finally {
+    repository.close();
+  }
+  revalidatePath("/candidates");
   redirect(`/candidates?${query}`);
 }
