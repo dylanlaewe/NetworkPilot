@@ -1,3 +1,4 @@
+import { demoLoginConfigured } from "@/infrastructure/personal/demo-login";
 import Link from "next/link";
 import { privateWorkspaceEnabled } from "@/infrastructure/personal/owner-store";
 import {getDashboardData} from "@/application/simulation/dashboard";
@@ -56,6 +57,14 @@ export default async function Home({searchParams}:{searchParams?:Promise<{fixtur
       {!live ? <details><summary><span>Sourcing limits</span><strong>{sourcing.remainingAllowance} {simulated ? "simulated credits left" : "remaining today"}</strong></summary><div><dl><div><dt>Accounted or held</dt><dd>{sourcing.accountedOrHeldExposure}</dd></div><div><dt>Confirmed usage</dt><dd>{sourcing.confirmedConsumption}{sourcing.hasUnknownConsumption?" + unknown attempted usage":""}</dd></div><div><dt>Remaining local allowance</dt><dd>{sourcing.remainingAllowance}</dd></div><div><dt>Next reset</dt><dd>{sourcing.nextResetLabel}</dd></div></dl><p>{simulated ? "These figures apply to fictional searches in this test bench." : "These limits control NetworkPilot usage. They do not add credits to Apollo."}</p>{demo?<p>Limit editing is disabled in demo mode.</p>:<SourcingLimitsForm dailyAllowance={sourcing.dailyAllowance} maximumPerRun={sourcing.maximumPerRun}/>}</div></details> : null}
       <a className={styles.settingsLink} href="/resumes"><span><strong>Résumé library</strong><small>Manage versions and the recruiter default</small></span><Icon name="chevron" /></a>
     </section>
+    {demoLoginConfigured() && (
+      <section className={styles.groups} aria-labelledby="settings-demo-login">
+        <h2 id="settings-demo-login">Demo account</h2>
+        <form action="/owner-sign-in/logout" method="post" className={styles.accountActions}>
+          <button type="submit">Sign out</button>
+        </form>
+      </section>
+    )}
     <details className={styles.operations} open={Boolean(migrationRequired)}>
       <summary><span><strong>Operator tools</strong><small>Health, data, and simulation</small></span><Icon name="chevron" /></summary>
     <details className={styles.summary} open={Boolean(migrationRequired)}><summary><span>Operational health</span><strong className={tone(!migrationRequired&&databaseReady)}>{migrationRequired?"Migration required":databaseReady?"Data ready":"Check data"}</strong></summary><dl>

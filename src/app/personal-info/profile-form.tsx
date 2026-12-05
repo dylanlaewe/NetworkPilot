@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useId, useRef, useState, useTransition } from "react";
 import { careerStages, emptyProfile, sourceLimit, type ProfileFields } from "@/application/personal-profile/profile";
 import type { ProposedProfileFact } from "@/application/personal-profile/approved-facts";
 import { prepareResume, removeCareerSource, saveCareerProfile, saveCareerSource, suggestCareerProfile } from "./actions";
@@ -32,8 +32,11 @@ export function CareerProfileForm({ profile, model, modelName, retainedText, ret
   const [sourceMessage, setSourceMessage] = useState<Message | null>(null);
   const [profileMessage, setProfileMessage] = useState<Message | null>(null);
   const [busy, start] = useTransition();
+  const uploadId = useId();
   const upload = useRef<HTMLInputElement>(null);
+  const [selectedFileName, setSelectedFileName] = useState("");
   const reviewTitle = useRef<HTMLHeadingElement>(null);
+  const contextField = useRef<HTMLTextAreaElement>(null);
 
   function update<Key extends keyof ProfileFields>(field: Key, value: ProfileFields[Key]) {
     setFields((current) => ({ ...current, [field]: value }));
@@ -58,28 +61,42 @@ export function CareerProfileForm({ profile, model, modelName, retainedText, ret
   return <>
     <section className={styles.section} aria-labelledby="career-source">
       <h2 id="career-source">Career context <span>Optional</span></h2>
-      <p>Upload a résumé or paste career context. Review the text before sharing it with a model.</p>
-      <div className={styles.fileLine}>
-        <label className={styles.field}>Résumé file
-          <input ref={upload} type="file" accept=".pdf,.txt,.md" disabled={busy} />
-        </label>
-        <button type="button" className={styles.secondary} disabled={busy} onClick={() => run(async () => {
-          setSourceMessage(null);
-          const result = await prepareResume(sourceForm());
-          if (result.error !== undefined) setSourceMessage({ text: result.error, error: true });
-          else {
-            setContext(result.text);
-            setConsent(false);
-            setSourceMessage({ text: "Text is ready to review." });
-          }
-        }, setSourceMessage)}>Read file locally</button>
-      </div>
+      <p>Paste career context or choose a résumé. Then generate suggestions, approve the facts you want to use, and save your profile.</p>
       <label className={styles.field}>Career context to review
-        <textarea value={context} maxLength={sourceLimit} rows={6} disabled={busy} onChange={(event) => {
+        <textarea ref={contextField} value={context} maxLength={sourceLimit} rows={6} disabled={busy} onChange={(event) => {
           setContext(event.target.value);
           setConsent(false);
-        }} placeholder="Experience, education, skills, or projects you’d like to include" />
+        }} placeholder="Paste experience, education, skills, or projects" />
       </label>
+      <div className={styles.resumePicker}>
+        <div className={styles.fileLine}>
+          <div className={styles.fileChoice}>
+            <input ref={upload} id={uploadId} name="resume" type="file" accept=".pdf,.txt,.md"
+              className={styles.nativeFile} disabled={busy} aria-describedby={`${uploadId}-help ${uploadId}-status`}
+              onChange={(event) => {
+                setSelectedFileName(event.currentTarget.files?.[0]?.name ?? "");
+                setSourceMessage(null);
+              }} />
+            <label htmlFor={uploadId} className={styles.secondary}>Choose résumé file</label>
+          </div>
+          <button type="button" className={styles.secondary} disabled={busy || !selectedFileName} onClick={() => run(async () => {
+            setSourceMessage(null);
+            const data = new FormData();
+            const file = upload.current?.files?.[0];
+            if (file) data.set("resume", file);
+            const result = await prepareResume(data);
+            if (result.error !== undefined) setSourceMessage({ text: result.error, error: true });
+            else {
+              setContext(result.text);
+              setConsent(false);
+              setSourceMessage({ text: "Text is ready to review." });
+              requestAnimationFrame(() => contextField.current?.focus());
+            }
+          }, setSourceMessage)}>Read file locally</button>
+        </div>
+        <p id={`${uploadId}-help`}>Optional · PDF, TXT, or Markdown up to 4 MB.</p>
+        <p id={`${uploadId}-status`} role="status">{selectedFileName || "No file selected"}</p>
+      </div>
       <details className={styles.disclosure}>
         <summary>Keep a local copy of the source</summary>
         <p>This copy stays in this workspace, separate from the Resumes library and its attachments.</p>
@@ -101,6 +118,7 @@ export function CareerProfileForm({ profile, model, modelName, retainedText, ret
             setContext("");
             setConsent(false);
             if (upload.current) upload.current.value = "";
+            setSelectedFileName("");
             setSourceMessage({ text: "Saved source removed." });
           }, setSourceMessage)}>Remove saved source</button>}
         </div>

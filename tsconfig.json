@@ -39,7 +39,9 @@
     "artifacts/personal-next-demo-review/types/**/*.ts",
     "artifacts/personal-next-demo-review/dev/types/**/*.ts",
     "artifacts/personal-next-ai-review/types/**/*.ts",
-    "artifacts/personal-next-ai-review/dev/types/**/*.ts"
+    "artifacts/personal-next-ai-review/dev/types/**/*.ts",
+    "artifacts/personal-next-picker-review/types/**/*.ts",
+    "artifacts/personal-next-picker-review/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules",

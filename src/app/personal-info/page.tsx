@@ -1,3 +1,4 @@
+import { demoLoginConfigured } from "@/infrastructure/personal/demo-login";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireOwner } from "@/infrastructure/personal/owner-request";
@@ -23,7 +24,7 @@ export default async function PersonalInfo() {
       <div className={styles.page}>
         <header className={styles.heading}>
           <div><h1>Personal Info</h1><p>Tell NetworkPilot what you do and what you’d like to do next.</p></div>
-          <form action={signOutOwner}><button className={styles.secondary}>Sign out</button></form>
+          {!demoLoginConfigured() && <form action={signOutOwner}><button className={styles.secondary}>Sign out</button></form>}
         </header>
         <CareerProfileForm profile={profile} retainedText={source?.text ?? ""} retainedName={source?.file?.name ?? null}
           model={profileModelStatus()} modelName={personalOpenAIModel()} />

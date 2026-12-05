@@ -82,20 +82,16 @@
 }
 
 .field textarea::placeholder { color: #61636b; }
-.field input[type="file"] {
-  padding: 5px;
-  font-size: 13px;
-  min-height: 40px;
-}
-
-.field input[type="file"]::file-selector-button {
-  margin-right: 6px;
-  border: 0;
-  border-radius: 0;
-  padding: 6px 8px;
-  color: var(--ink);
-  background: #e9e9ed;
-}
+/* The native input owns the click and keyboard activation. The label is
+   also directly associated, so the file dialog needs no scripted click. */
+.resumePicker { display: grid; gap: 5px; min-width: 0; }
+.resumePicker p { overflow-wrap: anywhere; }
+.fileChoice { position: relative; min-width: 0; }
+.nativeFile { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.fileChoice label { display: flex; align-items: center; min-height: 44px; background: #f7f7fa; }
+.fileChoice:hover label { background: #e9ecfe; border-color: #3d5af1; }
+.nativeFile:focus-visible + label { outline: 3px solid #3d5af1; outline-offset: 2px; }
+.nativeFile:disabled + label { opacity: .65; cursor: default; }
 
 .fileLine, .controls {
   display: flex;
@@ -104,7 +100,7 @@
   gap: 9px 12px;
 }
 
-.fileLine .field { flex: 1 1 235px; }
+.fileLine button { min-height: 44px; }
 
 .primary, .secondary {
   width: fit-content;

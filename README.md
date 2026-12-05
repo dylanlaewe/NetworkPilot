@@ -218,7 +218,7 @@ until you choose to replace it. The starter copy is generated locally.
 
 An explicitly fictional review can use browser credentials. The operator starts
 the rehearsal with `--rehearsal --demo-login`. The first visitor on this Mac
-creates the demo login in the browser. Sign-out is available in Drafts. Use a
+creates the demo login in the browser. Sign-out is in Settings → Demo account. Use a
 unique demo password. This option requires fictional providers and is unavailable
 in private workspaces with real provider credentials or records.
 

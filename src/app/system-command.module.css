@@ -62,3 +62,15 @@
 .apolloLedger { max-width: 100%; overflow-x: auto; }
 .apolloLedger table { width: 100%; border-collapse: collapse; text-align: left; }
 .apolloLedger :is(td, th) { padding: 9px; border-bottom: 1px solid var(--line); vertical-align: top; }
+
+.accountActions { padding: 12px 16px; }
+.accountActions button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid #888b95;
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 620;
+  cursor: pointer;
+}
+.accountActions button:hover { border-color: var(--accent); background: var(--accent-soft); }
