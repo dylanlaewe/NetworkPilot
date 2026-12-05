@@ -176,9 +176,9 @@ describe("isolated Personal Apollo operations", () => {
     expect(approvedSnapshot(edited, new Date())).toMatchObject({recipientProfessionalEmail:"pat@fixture-labs.example", subject:"Climate risk research"});
     expect(repository.native.prepare("SELECT COUNT(*) FROM gmail_draft_operations").pluck().get()).toBe(0);
     const identity = {candidateId: ready.candidateId, snapshotId: ready.snapshotId};
-    const choice = {intent: "referral", ask: "future-referral", targetRole: "Climate Risk Modeler"} as const;
+    const choice = {intent: "referral", ask: "referral-process", targetRole: "Climate Risk Modeler"} as const;
     const preview = previewPersonalDraftCopy(repository, {...identity, choice});
-    expect(preview.body).toContain("would you consider referring me?");
+    expect(preview.body).toContain("how employee referrals work");
     expect(personalLocalDraftReviews(repository)[0]!.review.personalSavedEdit?.subject).toBe("Climate risk research");
     const revision = savePersonalDraftEdit(repository, {
       ...identity, expectedRevision: ready.personalEditRevision, edit: {...preview, choice},
@@ -463,7 +463,7 @@ describe("isolated Personal Apollo operations", () => {
     const review = personalLocalDraftReviews(repository)[0].review;
     expect(review.body).toMatch(/Hi Alex,.*Product Analyst roles.*Casey Example/s);
     expect(review.body).not.toContain("Data Analyst");
-    const edit = {subject:"A reviewed subject", body:review.body.replace("track new openings","follow new postings")};
+    const edit = {subject:"A reviewed subject", body:review.body.replace("an early-career applicant should watch for", "a new graduate should watch for")};
     savePersonalDraftEdit(repository,{candidateId,snapshotId:review.snapshotId,edit});
     writeProfile(repository.native,1,{...profile,name:"Changed Profile",targetRoles:"Data Analyst"});
     expect(createPersonalLocalDraft(repository,{...contact,findRunId,requireVerified:true})).toBe(candidateId);

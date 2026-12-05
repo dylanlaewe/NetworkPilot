@@ -15,24 +15,25 @@ describe("Personal first-draft copy", () => {
     } });
     expect(draft).toEqual({
       subject: "Data Analyst roles at Cedar Systems",
-      body: "Hi Morgan,\n\nI’m exploring Data Analyst roles at Cedar Systems.\n\nCould you point me to the best place to track new openings?\n\nThanks,\nCasey Example",
+      body: "Hi Morgan,\n\nI’m exploring Data Analyst roles at Cedar Systems.\n\nCould you suggest a job title to look for on your careers page?\n\nThanks,\nCasey Example",
     });
     expect(primaryAskCount(draft.body)).toBe(1);
   });
 
   it("writes a separate peer ask grounded in the correct verified name and role", () => {
-    const draft = renderPersonalDraftCopy({ recipient: peer, profile, choice: { intent: "peer", ask: "getting-started", targetRole: "UX Researcher" } });
+    const draft = renderPersonalDraftCopy({ recipient: peer, profile, choice: { ...defaultPersonalDraftChoice("peers"), targetRole: "UX Researcher" } });
     expect(draft.body).toContain("Hi Ana María,");
     expect(draft.body).toContain("a UX Researcher at Alder Studio");
-    expect(draft.body).toContain("one thing you wish you’d known");
+    expect(draft.body).toContain("worth learning first?");
     expect(draft.body).not.toMatch(/invented credential|private information|—/i);
     expect(primaryAskCount(draft.body)).toBe(1);
   });
 
-  it("makes the referral conditional and supports a low-pressure process question", () => {
+  it("offers the referral process and generates no endorsement request from a legacy choice", () => {
     const referral = renderPersonalDraftCopy({ recipient: peer, choice: { intent: "referral", ask: "future-referral", targetRole: "Analytics Engineer" } });
-    expect(referral.body).toContain("If an Analytics Engineer position opens at Alder Studio and you think I might be a fit");
-    expect(referral.body).toContain("would you consider referring me?");
+    expect(referral.body).toContain("I’m exploring Analytics Engineer roles at Alder Studio.");
+    expect(referral.body).toContain("Could you tell me how employee referrals work at Alder Studio?");
+    expect(referral.body).not.toContain("referring me");
     const process = renderPersonalDraftCopy({ recipient: peer, choice: { intent: "referral", ask: "referral-process" } });
     expect(process.body).toContain("Could you tell me how employee referrals work at Alder Studio?");
     expect(primaryAskCount(referral.body)).toBe(1);
@@ -42,7 +43,7 @@ describe("Personal first-draft copy", () => {
   it("omits unsupported optional context, masks, and unapproved profile fields", () => {
     const draft = renderPersonalDraftCopy({ recipient: { ...peer, firstName: "A***", title: "", company: "" },
       choice: defaultPersonalDraftChoice("peers") });
-    expect(draft.body).toBe("Hi,\n\nWould you have 15 minutes to talk about what the work is like day to day?\n\nThanks for your time.");
+    expect(draft.body).toBe("Hi,\n\nCould you suggest one skill from your day-to-day work that’s worth learning first?\n\nThanks for your time.");
     expect(savedDraftTargetRoles({ ...profile, findJob: false })).toEqual([]);
   });
 

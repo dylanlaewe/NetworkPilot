@@ -65,6 +65,7 @@ export default async function Home({searchParams}:{searchParams?:Promise<{fixtur
     {demoLoginConfigured() && (
       <section className={styles.groups} aria-labelledby="settings-demo-login">
         <h2 id="settings-demo-login">Demo account</h2>
+        <Link className={styles.settingsLink} href="/drafts/samples"><span><strong>Outreach examples</strong><small>Review and edit fictional messages</small></span><Icon name="chevron" /></Link>
         <form action="/owner-sign-in/logout" method="post" className={styles.accountActions}>
           <button type="submit">Sign out</button>
         </form>

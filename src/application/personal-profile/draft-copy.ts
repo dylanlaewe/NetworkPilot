@@ -5,25 +5,24 @@ import type { ProfileFields } from "./profile";
 
 export const personalDraftIntents = [
   { id: "recruiter", label: "Recruiter outreach", asks: [
-    { id: "hiring-updates", label: "Where to follow hiring updates" },
+    { id: "hiring-updates", label: "Which job title to watch" },
     { id: "recruiting-chat", label: "15-minute chat about recruiting" },
   ] },
   { id: "peer", label: "Peer networking", asks: [
-    { id: "peer-chat", label: "15-minute chat about the work" },
     { id: "getting-started", label: "One tip for getting started" },
+    { id: "peer-chat", label: "15-minute chat about the work" },
   ] },
   { id: "leadership", label: "Leadership guidance", asks: [
     { id: "leadership-advice", label: "One piece of career advice" },
     { id: "leadership-chat", label: "15-minute chat about their career path" },
   ] },
   { id: "referral", label: "Referral request", asks: [
-    { id: "future-referral", label: "Consider a referral if there’s a fit" },
     { id: "referral-process", label: "How referrals work" },
   ] },
 ] as const;
 
 export type PersonalDraftIntent = (typeof personalDraftIntents)[number]["id"];
-export type PersonalDraftAsk = (typeof personalDraftIntents)[number]["asks"][number]["id"];
+export type PersonalDraftAsk = (typeof personalDraftIntents)[number]["asks"][number]["id"] | "future-referral";
 export type PersonalDraftChoice = { intent: PersonalDraftIntent; ask: PersonalDraftAsk; targetRole?: string };
 export type PersonalDraftCopy = { subject: string; body: string };
 export type PersonalDraftEdit = PersonalDraftCopy & {
@@ -85,7 +84,7 @@ function leadershipBucket(bucket: RecipientBucket) {
 export function defaultPersonalDraftChoice(bucket: RecipientBucket): PersonalDraftChoice {
   if (bucket === "recruiters") return { intent: "recruiter", ask: "hiring-updates" };
   if (leadershipBucket(bucket)) return { intent: "leadership", ask: "leadership-advice" };
-  return { intent: "peer", ask: "peer-chat" };
+  return { intent: "peer", ask: "getting-started" };
 }
 
 export function allowedPersonalDraftIntents(bucket: RecipientBucket) {
@@ -98,7 +97,8 @@ export function allowedPersonalDraftIntents(bucket: RecipientBucket) {
 
 export function isPersonalDraftChoiceAvailable(bucket: RecipientBucket, choice: PersonalDraftChoice) {
   return allowedPersonalDraftIntents(bucket).some(({ id, asks }) =>
-    id === choice.intent && asks.some(({ id: ask }) => ask === choice.ask));
+    id === choice.intent && (asks.some(({ id: ask }) => ask === choice.ask) ||
+      (id === "referral" && choice.ask === "future-referral")));
 }
 
 const leadershipCopy = {
@@ -122,8 +122,8 @@ const leadershipCopy = {
 function askFor(choice: PersonalDraftChoice, recipient: PersonalCopyContext, role: string, company: string, earlyCareer: boolean) {
   switch (choice.ask) {
     case "hiring-updates":
-      return company
-        ? "Could you point me to the best place to track new openings?"
+      return role && earlyCareer ? "Could you suggest one title an early-career applicant should watch for?"
+        : role ? "Could you suggest a job title to look for on your careers page?"
         : "Could you point me to where your company posts new openings?";
     case "recruiting-chat":
       return "Would you be open to a 15-minute chat about what you look for when talking with candidates?";
@@ -132,7 +132,7 @@ function askFor(choice: PersonalDraftChoice, recipient: PersonalCopyContext, rol
         ? "Would you have 15 minutes to talk about how you got started?"
         : "Would you have 15 minutes to talk about what the work is like day to day?";
     case "getting-started":
-      return "Could you share one thing you wish you’d known when you started in this kind of work?";
+      return "Could you suggest one skill from your day-to-day work that’s worth learning first?";
     case "leadership-advice": {
       const lane = leadershipCopy[recipient.bucket as keyof typeof leadershipCopy];
       return lane.ask;
@@ -140,7 +140,6 @@ function askFor(choice: PersonalDraftChoice, recipient: PersonalCopyContext, rol
     case "leadership-chat":
       return "Would you have 15 minutes to talk about your career path?";
     case "future-referral":
-      return `If ${role ? `${article(role)} ${role} position` : "a position"} opens${company ? ` at ${company}` : ""} and you think I might be a fit, would you consider referring me?`;
     case "referral-process":
       return company ? `Could you tell me how employee referrals work at ${company}?` : "Could you tell me how employee referrals work at your company?";
   }
@@ -199,7 +198,7 @@ export function renderPersonalDraftCopy(input: {
       break;
     }
     case "referral":
-      subject = choice.ask === "future-referral" ? "A question about a future referral" : "A question about referrals";
+      subject = "A question about referrals";
       opening = `I’m exploring ${asksAbout}${company ? ` at ${company}` : ""}.`;
   }
   const ask = askFor(choice, recipient, role, company, earlyCareer);

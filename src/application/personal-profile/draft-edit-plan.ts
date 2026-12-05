@@ -20,6 +20,7 @@ export function parseDraftEditInstruction(value: string) {
 export function rehearsalDraftEditPlan(instruction: string) {
   return { changes: [
     /\b(?:warm|friendly|softer|thank)\w*\b/i.test(instruction) ? "warm-closing" :
+      /\b(?:closing|sign-off)\b/i.test(instruction) && /\bdirect\b/i.test(instruction) ? "direct-closing" :
       /\b(?:subject|headline)\b/i.test(instruction) ? "shorter-subject" :
         /\b(?:direct|concise|short|tight|trim)\w*\b/i.test(instruction) ? "tighten" : "direct-closing",
   ] };
@@ -32,6 +33,8 @@ export function applyDraftEditPlan(copy: PersonalDraftCopy, subjectHint: string,
   if (steps.has("warm-closing") && steps.has("direct-closing")) throw new Error("draft-edit-conflicting-plan");
   if (steps.has("tighten")) {
     body = body.replace("Could you point me to the best place to track new openings?", "Could you point me to where new roles are posted?")
+      .replace("Could you suggest one title an early-career applicant should watch for?", "Could you suggest one entry-level title to watch for?")
+      .replace("Could you suggest one skill from your day-to-day work that’s worth learning first?", "Could you suggest one skill to learn first?")
       .replace("Would you have 15 minutes to talk about what the work is like day to day?", "Would you have 15 minutes to talk about your work?")
       .replace("Would you be open to a 15-minute chat about what you look for when talking with candidates?", "Would you have 15 minutes to talk about what you look for in candidates?");
   }

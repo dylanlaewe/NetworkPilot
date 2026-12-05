@@ -252,6 +252,10 @@ suggestions, tick the approved fact, and set your goal to **Find a job** with
 Find people**. Generate an AI Search proposal, adjust the filters, and select
 **Find people**. Open a result with a fictional verified work address, create a
 draft, and try **Edit with AI → Preview AI edit → Apply wording to editor → Save draft**.
+**Settings → Demo account → Outreach examples** opens eight editable fictional
+examples with source notes. Application follow-up, a collaborator referral, and
+a post-conversation thank-you stay in the examples until the underlying history
+is confirmed for a real message.
 
 ### Private GPT-6 Luna smoke test on this Mac
 

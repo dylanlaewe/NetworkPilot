@@ -19,7 +19,8 @@ export function PersonalDraftIntentControl({ candidateId, snapshotId, bucket, in
   onApply: (preview: Preview) => void;
 }) {
   const choices = allowedPersonalDraftIntents(bucket);
-  const [choice, setChoice] = useState(initial);
+  const [choice, setChoice] = useState<PersonalDraftChoice>(() => initial.ask === "future-referral"
+    ? { ...initial, ask: "referral-process" } : initial);
   const [preview, setPreview] = useState<Preview | null>(null);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
