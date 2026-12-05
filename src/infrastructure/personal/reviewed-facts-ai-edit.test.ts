@@ -52,14 +52,18 @@ it("uses one relevant approved fact and omits irrelevant or unreviewed material"
   expect(render("Clinical Research Coordinator")).not.toContain(fact.sentence);
 });
 
-it("uses the same Luna Responses transport for profile and search without adding tools", async () => {
+it("uses strict Luna Responses schemas for profile, search and draft edits without adding tools", async () => {
   const transport = vi.fn<typeof fetch>().mockResolvedValueOnce(envelope({ headline: "", facts: [sample], preferences: [] }))
-    .mockResolvedValueOnce(envelope({ roleNumbers: [1], groups: ["recruiters"] }));
+    .mockResolvedValueOnce(envelope({ roleNumbers: [1], groups: ["recruiters"] }))
+    .mockResolvedValueOnce(envelope({ changes: ["tighten"] }));
   expect(await generatePersonalProfile({ text: sample, consent: true, env, transport })).toMatchObject({ suggestions: { facts: [fact] } });
   const setup = aiSearchSetup(profile, env);
   if (setup.state !== "ready") throw Error("fixture setup");
   expect(setup.attribution).toMatch(/gpt-6-luna/);
   expect(await generateAISearchProposal({ evidence: setup.evidence, env, transport })).toHaveProperty("proposal");
+  expect(await proposeDraftEditPlan({ instruction: "Tighten the ask", intent: "recruiter", hasSubject: true, hasClosing: true, env, transport }))
+    .toEqual({ output: { changes: ["tighten"] } });
+  expect(transport).toHaveBeenCalledTimes(3);
   for (const [url, options] of transport.mock.calls) {
     expect(url).toBe("https://api.openai.com/v1/responses");
     const payload = JSON.parse(options!.body as string);
@@ -67,7 +71,28 @@ it("uses the same Luna Responses transport for profile and search without adding
       text: { format: { type: "json_schema", strict: true } } });
     expect(payload).not.toHaveProperty("tools");
   }
+  expect(transport.mock.calls.map(([, options]) => JSON.parse(options!.body as string).text.format.name))
+    .toEqual(["career_profile_evidence", "personal_search_proposal", "personal_draft_edit_plan"]);
   expect(transport.mock.calls[1][1]?.body).not.toContain(sample);
+  expect(transport.mock.calls[2][1]?.body).not.toContain(sample);
+});
+
+it("makes no model request without a key and reports access failures without provider details", async () => {
+  const setup = aiSearchSetup(profile, env);
+  if (setup.state !== "ready") throw Error("fixture setup");
+  const transport = vi.fn<typeof fetch>().mockImplementation(async () => new Response("private provider detail", { status: 403 }));
+  const exercises = (settings: NodeJS.ProcessEnv) => [
+    generatePersonalProfile({ text: sample, consent: true, env: settings, transport }),
+    generateAISearchProposal({ evidence: setup.evidence, env: settings, transport }),
+    proposeDraftEditPlan({ instruction: "Tighten the ask", intent: "recruiter", hasSubject: true, hasClosing: true, env: settings, transport }),
+  ];
+  const noKey = { ...env, NETWORKPILOT_PROFILE_OPENAI_KEY: undefined };
+  for (const result of await Promise.all(exercises(noKey))) expect(result).toHaveProperty("error", expect.stringMatching(/setup|set up/i));
+  expect(transport).not.toHaveBeenCalled();
+  for (const result of await Promise.all(exercises(env))) {
+    expect(result).toEqual({ error: "OpenAI did not accept the configured credential or its permissions. Check the Personal model setup." });
+  }
+  expect(transport).toHaveBeenCalledTimes(3);
 });
 
 it("shares instruction metadata only and rejects unsupported edits", async () => {

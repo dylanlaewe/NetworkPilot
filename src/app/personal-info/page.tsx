@@ -26,9 +26,12 @@ export default async function PersonalInfo() {
           <div><h1>Personal Info</h1><p>Tell NetworkPilot what you do and what you’d like to do next.</p></div>
           {!demoLoginConfigured() && <form action={signOutOwner}><button className={styles.secondary}>Sign out</button></form>}
         </header>
+        {demoLoginConfigured() && <p>Start with fictional career context here. Then find fictional people in Candidates and review your message in Drafts.</p>}
         <CareerProfileForm profile={profile} retainedText={source?.text ?? ""} retainedName={source?.file?.name ?? null}
           model={profileModelStatus()} modelName={personalOpenAIModel()} />
-        <Link className={styles.workspaceLink} href="/today">{profile ? "Back to Today" : "Explore workspace"}</Link>
+        {demoLoginConfigured()
+          ? <Link className={styles.workspaceLink} href="/candidates?bucket=all&findMore=true">Continue to Find people</Link>
+          : <Link className={styles.workspaceLink} href="/today">{profile ? "Back to Today" : "Explore workspace"}</Link>}
       </div>
     </NetworkCommandShell>;
   } finally {

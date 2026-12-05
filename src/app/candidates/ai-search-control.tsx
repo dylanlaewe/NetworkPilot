@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useId, useState } from "react";
 import { BrandMark } from "../brand-mark";
+import { LoadingTiles } from "../ui/loading-tiles";
 import { aiSearchGroupNames, type AISearchProposal, type AISearchSetup } from "@/application/personal-profile/search-proposal";
 import styles from "./candidates-command.module.css";
 import transaction from "@/app/transactional-surface.module.css";
@@ -69,7 +70,7 @@ export function AISearchControl({ setup, proposal, onRequest, onComplete, onPrep
         <button type="button" className={transaction.secondary} disabled={pending} onClick={generate}>
           {pending ? "Building proposal…" : setup.mode === "openai" ? "Share details and generate proposal" : "Generate rehearsal proposal"}
         </button>
-        <div aria-live="polite">{pending ? "Building a search proposal." : ""}</div>
+        {pending && <div><LoadingTiles label="Building a search proposal" /></div>}
         {error && <p className={styles.aiSearchError} role="alert">{error}</p>}
         {proposal && <div className={styles.aiSearchProposal} role="status">
           <strong>Suggested filters are ready to edit</strong>

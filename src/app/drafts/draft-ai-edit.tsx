@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import type { PersonalDraftCopy } from "@/application/personal-profile/draft-copy";
 import { parseDraftEditInstruction } from "@/application/personal-profile/draft-edit-plan";
+import { LoadingTiles } from "../ui/loading-tiles";
 import styles from "./drafts-workspace.module.css";
 
 export type DraftEditModel = { mode: "unavailable" | "openai" | "rehearsal"; name: string };
@@ -65,6 +66,7 @@ export function DraftAIEditControl({ model, candidateId, snapshotId, revision, e
         <button type="button" disabled={!enabled || pending || !instruction.trim()} onClick={preview}>
           {pending ? "Preparing preview…" : model.mode === "openai" ? "Share instruction and preview" : "Preview AI edit"}
         </button>
+        {pending && <div><LoadingTiles label="Preparing a wording preview" /></div>}
         {error && <p role="alert">{error}</p>}
         {proposal && <section className={styles.draftIntentPreview} aria-label="AI wording preview">
           {!isCurrent ? <p role="status">The editor changed. Preview the current version before applying an edit.</p> : <>

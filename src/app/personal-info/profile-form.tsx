@@ -129,7 +129,7 @@ export function CareerProfileForm({ profile, model, modelName, retainedText, ret
           <p>Model setup needed. You can write and save your profile below.</p>
           <details className={styles.disclosure}>
             <summary>Set up OpenAI on this Mac</summary>
-            <p>In Keychain Access, add the approved API credential as a password item named <strong>NetworkPilot Personal Profile OpenAI</strong>. Use your macOS short account name. Restart this workspace with <code>--openai</code> after its port.</p>
+            <p>In Keychain Access, add your approved OpenAI project key as a password item named <strong>NetworkPilot Personal Profile OpenAI</strong>. Use your macOS short account name. Start a separate private workspace with <code>--openai</code> after its port.</p>
           </details>
         </> : <>
           <p>{model === "openai"

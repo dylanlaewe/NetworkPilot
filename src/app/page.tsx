@@ -1,6 +1,7 @@
 import { demoLoginConfigured } from "@/infrastructure/personal/demo-login";
 import Link from "next/link";
 import { privateWorkspaceEnabled } from "@/infrastructure/personal/owner-store";
+import { personalModelMode, personalOpenAIModel } from "@/infrastructure/personal/openai-model";
 import {getDashboardData} from "@/application/simulation/dashboard";
 import {NetworkCommandShell} from "@/app/network-command-shell";
 import {Icon} from "@/app/ui/glyph";
@@ -38,11 +39,15 @@ export default async function Home({searchParams}:{searchParams?:Promise<{fixtur
   else try{const repository=openRuntimeRepository(undefined,{readonly:true});try{simulation=getDashboardData(repository,new Date());}finally{repository.close();}const operational=openRuntimeRepository(resolveManualOutreachDatabaseSelection().path,{readonly:true});try{sourcing=loadSourcingUsage(operational,apollo);if(live){liveUsage=personalLiveUsage(operational);gmailCheck=personalGmailCheckState(operational);}}finally{operational.close();}daily=loadDailyCommandCenter();gmailReadiness=(await loadCommandCenterDraftReviews()).gmail.readiness;}catch(error){if(!isDatabaseMigrationRequired(error))throw error;migrationRequired=error;simulation={today:new Date().toISOString().slice(0,10),timezone:"America/New_York",prospectCount:0,suppressionCount:0,simulationReady:false,latestRun:null};daily=buildDailyCommandCenter({drafts:[],reserve:[],gmailState:"not-configured",apolloEnabled:false,apolloExposure:0,apolloObserved:null,cooldownCompanies:0});gmailReadiness={available:false,reason:"gmail-feature-disabled"};sourcing={dailyAllowance:apollo.maxEnrichmentsPerDay,maximumPerRun:apollo.maxEnrichmentsPerBatch,timezone:"America/New_York",localDate:new Date().toISOString().slice(0,10),accountedOrHeldExposure:0,confirmedConsumption:0,hasUnknownConsumption:false,remainingAllowance:apollo.maxEnrichmentsPerDay,nextResetLabel:"Next local midnight"};}
   const gmailReady=gmailReadiness.available,gmailDisabled=gmailReadiness.reason==="gmail-feature-disabled",gmailStatus=gmailReady?"Ready":gmailDisabled?"Disabled":"Connection needs attention",gmailDetail=gmailReady?"Compose access is connected.":gmailDisabled?"Gmail draft creation is disabled in this runtime.":humanDraftError(gmailReadiness.reason??"gmail-connection-invalid"),apolloEnabled=daily.safety.apolloEnabled,apolloReady=daily.safety.apolloReady,apolloExhausted=sourcing.remainingAllowance===0,apolloAvailable=apolloReady&&!apolloExhausted,apolloStatus=!apolloEnabled?"Disabled":!apolloReady?"Configuration needed":apolloExhausted?"Local allowance reached":`${sourcing.remainingAllowance} local credits available`,apolloDetail=!apolloEnabled?"Live Apollo sourcing is disabled in this runtime.":!apolloReady?"Apollo is enabled but its local credential is unavailable.":apolloExhausted?"Candidate sourcing is paused until the local allowance resets or is deliberately changed.":"Bounded sourcing is available when explicitly requested.",databaseReady=simulation.simulationReady;
   const privateWorkspace = privateWorkspaceEnabled();
+  const modelMode = privateWorkspace ? personalModelMode() : "unavailable";
   const overall=gmailReady&&apolloReady&&databaseReady&&!migrationRequired?"Operational":"Action required";
   return <NetworkCommandShell current="system" status={privateWorkspace ? "Settings · Private workspace" : live ? "Settings · Personal live" : `Settings · ${overall}`} personalTestbench={simulated || live}><div className={styles.page}>
     <header className={styles.header}><div><h1>Settings</h1><span>Manage your mailbox, résumés, and Apollo usage.</span></div></header>
     <section className={styles.groups} aria-labelledby="settings-services"><h2 id="settings-services">Daily setup</h2>
-      {privateWorkspace && <details open><summary><span>Personal Info</span></summary><div><p>Review your career profile, goals, and model setup.</p><Link href="/personal-info"><strong>Open Personal Info</strong></Link></div></details>}
+      {privateWorkspace && <details open><summary><span>Personal Info</span><strong>{modelMode === "openai"
+        ? `OpenAI · ${personalOpenAIModel()}` : modelMode === "rehearsal" ? "Fictional model rehearsal" : "Model setup needed"}</strong></summary>
+        <div><p>Review your career profile, goals, and model setup.</p><Link href="/personal-info"><strong>Open Personal Info</strong></Link></div>
+      </details>}
       <details id="sending-mailbox" open={live || undefined}><summary><span>Sending mailbox</span><strong>{live && gmailCheck?.healthy === false ? "Verification failed" : gmailStatus}</strong></summary><div><p>{gmailDetail}</p>
       {live ? <>
         {params.gmailStatus === "verified" ? <p role="status">Gmail verified the approved account.</p> : params.gmailStatus ? <p role="status">Gmail could not complete that step. Confirm the approved account and try Connect Gmail.</p> : null}

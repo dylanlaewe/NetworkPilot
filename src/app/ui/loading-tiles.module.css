@@ -1,0 +1,27 @@
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tiles {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.tiles i {
+  width: 4px;
+  height: 4px;
+  background: currentColor;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tiles i { animation: uncover 800ms ease-in-out infinite; }
+  .tiles i:nth-child(2) { animation-delay: 90ms; }
+  .tiles i:nth-child(3) { animation-delay: 180ms; }
+}
+
+@keyframes uncover {
+  0%, 65%, 100% { opacity: .3; }
+  25% { opacity: 1; }
+}

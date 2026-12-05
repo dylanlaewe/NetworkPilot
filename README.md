@@ -217,10 +217,11 @@ reviewed text and attachment choice. Existing drafts retain their wording
 until you choose to replace it. The starter copy is generated locally.
 
 An explicitly fictional review can use browser credentials. The operator starts
-the rehearsal with `--rehearsal --demo-login`. The first visitor on this Mac
-creates the demo login in the browser. Sign-out is in Settings → Demo account. Use a
-unique demo password. This option requires fictional providers and is unavailable
-in private workspaces with real provider credentials or records.
+the rehearsal with `--rehearsal --demo-login`. Create a demo login in the browser
+with a unique password. First-time setup opens Personal Info. Returning demo
+sessions open Drafts, and sign-out is in Settings → Demo account. This option
+requires fictional providers and is unavailable in private workspaces with real
+provider credentials or records.
 
 
 ### Reviewed facts and wording previews
@@ -239,16 +240,51 @@ draft** to keep it.
 To rehearse without a credential in a new fictional workspace:
 
 ```sh
-NETWORKPILOT_PRIVATE_BUILD=ai-review npm run build
-npm run personal:workspace -- initialize my-ai-rehearsal 3353
-NETWORKPILOT_PRIVATE_BUILD=ai-review npm run personal:workspace -- start my-ai-rehearsal 3353 --rehearsal --demo-login
+NETWORKPILOT_PRIVATE_BUILD=consolidated-review npm run build
+npm run personal:workspace -- initialize my-ai-rehearsal 3359
+NETWORKPILOT_PRIVATE_BUILD=consolidated-review npm run personal:workspace -- start my-ai-rehearsal 3359 --rehearsal --demo-login
 ```
 
-Open the printed URL, create a demo login, then add fictional career context
-in Settings → Personal Info. For a real model, confirm access and API allowance
-for an approved OpenAI API project. Store its API key only in macOS Keychain as
-described above. Then use an owner-authenticated private workspace with
-`NETWORKPILOT_PROFILE_OPENAI_MODEL=gpt-6-luna` and `--openai` in place of the
-rehearsal options. The default is GPT-4.1 mini. See OpenAI's
-[GPT-6 Luna model](https://developers.openai.com/api/docs/models/gpt-6-luna)
-and [subscription API credit eligibility](https://developers.openai.com/api/docs/guides/chatgpt-api-credits).
+Open the printed URL and create a demo login. For a quick run, paste
+`Built SQL dashboards for a public library.` as career context, generate
+suggestions, tick the approved fact, and set your goal to **Find a job** with
+`Product Analyst` as a target role. Save the profile, then follow **Continue to
+Find people**. Generate an AI Search proposal, adjust the filters, and select
+**Find people**. Open a result with a fictional verified work address, create a
+draft, and try **Edit with AI → Preview AI edit → Apply wording to editor → Save draft**.
+
+### Private GPT-6 Luna smoke test on this Mac
+
+1. Confirm that your approved OpenAI API project has GPT-6 Luna access and
+   API allowance. In **Keychain Access**, select the login keychain and press
+   **Command-N**. Name the item `NetworkPilot Personal Profile OpenAI`, set
+   Account Name to your macOS short username, and paste the project key into the
+   Password field. Keep the key in Keychain. [Apple’s Keychain shortcuts](https://support.apple.com/guide/keychain-access/kyca699a9058/mac)
+2. From the Personal checkout serving the consolidated review build, run the
+   following commands. This creates a separate workspace and starts it on
+   loopback with Apollo and Gmail disabled. Use the one-time owner sign-in file
+   at the printed URL. The browser username/password flow is for fictional reviews.
+
+   ```sh
+   npm run personal:workspace -- initialize personal-luna-smoke 3358
+   npm run personal:workspace -- sign-in-file personal-luna-smoke 3358
+   NETWORKPILOT_PRIVATE_BUILD=consolidated-review NETWORKPILOT_PROFILE_OPENAI_MODEL=gpt-6-luna npm run personal:workspace -- start personal-luna-smoke 3358 --openai
+   ```
+
+3. In **Settings → Personal Info**, verify `OpenAI · gpt-6-luna`. Paste fictional
+   career text and generate suggestions with the displayed consent. Approve a
+   fact and save it with a target role and goal. In **Candidates → All → Find
+   people**, use **Search with AI** to generate and edit a proposal. Stop before
+   sourcing. This verifies the model separately from Apollo and email.
+4. For a separately authorized Apollo test, restart only this private workspace
+   with `--openai --apollo` and the same build and model values. Set the approved
+   role, one group, and a target of one. Review the displayed maximum work-email
+   lookups before clicking **Find people**. Create and save one local unsent draft
+   only if the run returns a verified work address. Reopen it to confirm the
+   saved copy. Keep Gmail disabled.
+
+An error about the Keychain item means the live model process did not start.
+If it starts but reports a model credential or permissions error, check the API
+project before retrying. Project access and credit eligibility require account
+verification. [GPT-6 Luna](https://developers.openai.com/api/docs/models/gpt-6-luna),
+[API credit eligibility](https://developers.openai.com/api/docs/guides/chatgpt-api-credits)

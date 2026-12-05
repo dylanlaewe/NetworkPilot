@@ -30,7 +30,7 @@ export async function POST(request: Request) {
         intent, username: form.get("username") ?? "", password: form.get("password") ?? "", repeated: form.get("repeat") ?? "",
       });
       if ("error" in result) return redirect(`/owner-sign-in?error=${result.error}`);
-      const response = redirect("/drafts");
+      const response = redirect(intent === "create" ? "/personal-info" : "/drafts");
       response.cookies.set(workspace.cookie, result.session, {
         httpOnly: true, sameSite: "strict", path: "/", maxAge: sessionSeconds,
       });
