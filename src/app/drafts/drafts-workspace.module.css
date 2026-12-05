@@ -186,19 +186,35 @@
   .moreActions .actionMenu { left: 12px; right: auto; }
 }
 
-.workspace[data-appearance="angular"] :is(
-  .creationRegion, .queue, .message, .dock, .actionMenu,
-  .queue > section > button, .creationQuantity span,
-  .creationBucket select, .customQuantity input, .creationSubmit button,
-  .subject input, .body textarea, .resume select,
-  .dock button, .dock summary
-) {
-  border-radius: 4px;
+@font-face {
+  font-family: "NetworkPilot Preview DIN";
+  src: local("DIN Alternate Bold"), local("DINAlternate-Bold");
+  font-weight: 700;
 }
-.workspace[data-appearance="angular"] :is(
-  .contextBar h1, .messageHeader h2, .queue button strong,
-  .creationRegion > summary strong, .subject > span, .body > span, .resume > span
+
+.shell[data-appearance="angular"] {
+  --angular-label-font: "NetworkPilot Preview DIN", "Helvetica Neue", Arial, sans-serif;
+  --line: #cbc9c3;
+}
+.shell[data-appearance="angular"] :is(
+  .creationRegion, .queue, .message, .dock, .actionMenu, .feedback, .additionResult,
+  .sendDialog, .reconcileDialog, .creationQuantity span,
+  .workspace :is(button, input, textarea, select, summary, a),
+  .bucketNavigation nav, .dialogActions button
 ) {
-  font-weight: 680;
-  letter-spacing: -.025em;
+  border-radius: 0;
+}
+.shell[data-appearance="angular"] :is(
+  .workspace :is(h1, h2, h3, button, summary),
+  .bucketNavigation :is(a, select, label),
+  .planeLabel, .queue button strong, .creationQuantity legend,
+  .creationBucket > span, .customQuantity > span,
+  .subject > span, .body > span, .resume > span, .details summary,
+  .dialogHeader h2, .dialogActions button
+) {
+  font-family: var(--angular-label-font);
+  font-weight: 700;
+}
+.shell[data-appearance="angular"] .contextBar h1 {
+  letter-spacing: -.015em;
 }

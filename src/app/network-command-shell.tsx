@@ -10,8 +10,8 @@ export type NetworkDestination = "today" | "drafts" | "sent" | "candidates" | "r
 
 const primaryDestinations = [
   { id: "today", label: "Today" },
-  { id: "drafts", label: "Drafts" },
   { id: "candidates", label: "Candidates" },
+  { id: "drafts", label: "Drafts" },
   { id: "sent", label: "Sent" },
 ] as const;
 const secondaryDestinations = [

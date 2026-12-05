@@ -735,17 +735,13 @@ export function DraftsWorkspace({
   return (
     <main
       className={styles.shell}
+      data-appearance={appearance}
       data-mobile-review={mobileReview ? "true" : undefined}
       data-five-bucket={bucketNavigation ? "true" : undefined}
     >
       <a className={styles.skipLink} href="#workspace-content">Skip to workspace</a>
       <NetworkNavigation current="drafts" status={simulated ? "Fictional test bench" : gmailAvailable ? `${drafts.length} active drafts · Gmail ready` : `${drafts.length} active drafts · Gmail unavailable`} />
-      <section
-        id="workspace-content"
-        className={styles.workspace}
-        data-appearance={appearance}
-        tabIndex={-1}
-      >
+      <section id="workspace-content" className={styles.workspace} tabIndex={-1}>
         <header className={styles.contextBar}>
           <div>
             <h1>Drafts</h1>
