@@ -10,22 +10,20 @@ import { searchLivePersonalCandidates } from "@/app/personal-apollo-actions";
 import styles from "./candidates-command.module.css";
 import transaction from "@/app/transactional-surface.module.css";
 
-const industries = ["financial services", "computer software", "information technology & services", "hospital & health care", "industrial automation", "higher education", "research", "retail"];
-
-function SearchChips({label, name, choices, initial, maxLength = 120}: {
-  label: string; name: string; choices: readonly string[]; initial: readonly string[]; maxLength?: number;
+function SearchChips({label, name, choices, initial, initialLabels, maxLength = 120}: {
+  label: string; name: string; choices: readonly string[]; initial: readonly string[]; initialLabels?: Readonly<Record<string,string>>; maxLength?: number;
 }) {
   const uid = useId();
   const [selected, setSelected] = useState([...initial]);
+  const [labels, setLabels] = useState(initialLabels ?? {});
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const [browseCount, setBrowseCount] = useState(25);
   const [result, setResult] = useState<{query: string; options: PersonalReferenceChoice[]; next: number | null; count: number} | null>(null);
   const normalized = normalizeSearchText(query);
-  const directory = name === "title" || name === "company";
   useEffect(() => {
-    if (!directory || !open) return;
+    if (!open) return;
     const controller = new AbortController();
     const timer = setTimeout(async () => {
       try {
@@ -41,24 +39,26 @@ function SearchChips({label, name, choices, initial, maxLength = 120}: {
       } catch { if (!controller.signal.aborted) setResult(null); }
     }, normalized ? 120 : 0);
     return () => {clearTimeout(timer);controller.abort();};
-  }, [directory, name, open, normalized, browseCount]);
+  }, [name, open, normalized, browseCount]);
   const activeResult = result?.query === normalized ? result : null;
-  const suggestions = activeResult?.options ?? choices.filter(choice => normalizeSearchText(choice).includes(normalized)).map(label => ({label,detail:undefined}));
-  const remaining = suggestions.filter(({label}) => !selected.some(value => normalizeSearchText(value) === normalizeSearchText(label)));
-  const custom = normalized && !suggestions.some(choice => normalizeSearchText(choice.label) === normalized) &&
+  const suggestions: PersonalReferenceChoice[] = activeResult?.options ?? choices.filter(choice => normalizeSearchText(choice).includes(normalized)).map(label => ({label}));
+  const remaining = suggestions.filter(choice => !selected.some(value => normalizeSearchText(value) === normalizeSearchText(choice.value ?? choice.label)));
+  const custom = normalized && !suggestions.some(choice => normalizeSearchText(choice.label) === normalized || choice.value === normalized) &&
     !selected.some(value => normalizeSearchText(value) === normalized) ? query.trim() : "";
   const options = [...remaining, ...(custom ? [{label:custom,detail:undefined,custom:true}] : []),
-    ...(activeResult?.next != null && browseCount < 100 ? [{label:"Show more suggestions", detail:undefined, more:true}] : [])];
+    ...(activeResult?.next != null ? [{label:"Show more suggestions", detail:undefined, more:true}] : [])];
   const expanded = open && options.length > 0 && selected.length < 12;
-  function add(value: string) {
+  function add(value: string, label?: string) {
     const next = value.trim();
-    if (next && selected.length < 12 && !selected.some(item => normalizeSearchText(item) === normalizeSearchText(next)))
+    if (next && selected.length < 12 && !selected.some(item => normalizeSearchText(item) === normalizeSearchText(next))) {
       setSelected([...selected, next]);
+      if (label) setLabels(current => ({...current,[next]:label}));
+    }
     setQuery(""); setActive(-1); setBrowseCount(25);
   }
   function choose(option: (typeof options)[number]) {
     if ("more" in option) {setBrowseCount(browseCount + 25); return;}
-    add(option.label);
+    add("value" in option ? option.value ?? option.label : option.label, option.label);
   }
   function keyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
@@ -66,9 +66,9 @@ function SearchChips({label, name, choices, initial, maxLength = 120}: {
       event.preventDefault(); setOpen(true);
       setActive(event.key === "ArrowDown" ? (active + 1) % options.length : (active <= 0 ? options.length - 1 : active - 1));
     } else if (event.key === "Escape") {event.preventDefault(); setOpen(false); setActive(-1);}
-    else if ((event.key === "Enter" || event.key === ",") && (query.trim() || active >= 0)) {
+    else if (event.key === "Enter" && (query.trim() || active >= 0)) {
       event.preventDefault();
-      const option=options[active] ?? remaining.find(choice => normalizeSearchText(choice.label) === normalized);
+      const option=options[active] ?? remaining.find(choice => normalizeSearchText(choice.label) === normalized || choice.value === normalized);
       if(option)choose(option);else add(query);
     }
   }
@@ -83,12 +83,15 @@ function SearchChips({label, name, choices, initial, maxLength = 120}: {
     <div className={styles.personalSearchChips} aria-live="polite">
       {selected.map(value => <span key={value}>
         <input type="hidden" name={name} value={value} />
-        <button type="button" aria-label={`Remove ${value}`} onClick={() => setSelected(selected.filter(item => item !== value))}>{value} <span aria-hidden="true">×</span></button>
+        <button type="button" aria-label={`Remove ${labels[value] ?? value}`} onClick={event => {
+          if (event.detail === 0) document.getElementById(`${uid}-input`)?.focus();
+          setSelected(selected.filter(item => item !== value));
+        }}>{labels[value] ?? value} <span aria-hidden="true">×</span></button>
       </span>)}
     </div>
     {activeResult && open ? <small role="status">{activeResult.count.toLocaleString()} {normalized ? "matches in the directory" : "directory entries"}</small> : null}
     <ul className={styles.personalTypeaheadOptions} id={`${uid}-options`} role="listbox" aria-label={label} hidden={!expanded}>
-      {options.map((option, index) => <li key={option.label} role="option" id={`${uid}-${index}`} aria-selected={active === index}
+      {options.map((option, index) => <li key={"value" in option ? option.value ?? option.label : option.label} role="option" id={`${uid}-${index}`} aria-selected={active === index}
         ref={node => { if (active === index) node?.scrollIntoView({block:"nearest"}); }}
         onPointerDown={event => event.preventDefault()} onClick={() => choose(option)}>
         {"custom" in option ? `Add “${option.label}”` : option.label}
@@ -103,8 +106,16 @@ function SearchSubmit() {
   return <button className={`${transaction.primary} ${styles.livePrimary}`} disabled={pending}>{pending ? "Searching…" : "Search Apollo"}</button>;
 }
 
-export function PersonalLiveSearchForm({ initial, bucket, available, requestId, retained, companies }: {
+export function PersonalVerifySubmit() {
+  const {pending} = useFormStatus();
+  return <button disabled={pending} className={`${transaction.secondary} ${styles.liveSecondary}`} name="confirmation" value="included-credit-confirmed">
+    {pending ? "Verifying…" : "Verify work emails"}
+  </button>;
+}
+
+export function PersonalLiveSearchForm({ initial, bucket, available, requestId, retained, companies, industryLabels }: {
   initial?: PersonalLiveSearchCriteria; bucket?: RecipientBucket; available: boolean; requestId: string; retained: string[]; companies: string[];
+  industryLabels: Readonly<Record<string,string>>;
 }) {
   if (!available) return <p role="status">Apollo is unavailable. Check the connection in Settings.</p>;
   const selected = initial?.groups ?? RECIPIENT_BUCKETS;
@@ -123,7 +134,7 @@ export function PersonalLiveSearchForm({ initial, bucket, available, requestId, 
     </fieldset> : null}
     <div className={styles.personalSearchFilters}>
       <SearchChips label="Target roles" name="title" choices={PERSONAL_TARGET_ROLES} initial={initial?.titles ?? []} />
-      <SearchChips label="Industries (optional)" name="industry" choices={industries} initial={initial?.industries ?? []} />
+      <SearchChips label="Industries (optional)" name="industry" choices={[]} initial={initial?.industries ?? []} initialLabels={industryLabels} maxLength={160} />
       <SearchChips label="Companies (optional)" name="company" choices={companies} initial={initialCompanies} maxLength={160} />
     </div>
     <div className={transaction.actions}><SearchSubmit /></div>

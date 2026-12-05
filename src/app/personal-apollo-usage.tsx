@@ -1,5 +1,5 @@
 import type { personalLiveUsage } from "@/infrastructure/sqlite/personal-live-discovery";
-import { refreshLivePersonalBalance, updateLivePersonalCreditSettings } from "./personal-apollo-actions";
+import { refreshLivePersonalBalance } from "./personal-apollo-actions";
 import { personalApolloStatus } from "./personal-apollo-status";
 import styles from "./system-command.module.css";
 
@@ -42,11 +42,7 @@ export function PersonalApolloUsage({ live, summary, status }: {
         <form action={refreshLivePersonalBalance}>
           <button disabled={!summary?.hasKey}>Refresh credit balance</button>
         </form>
-        <form action={updateLivePersonalCreditSettings}>
-          <label><input type="checkbox" name="includedOnly" value="confirmed" defaultChecked={summary?.allowed} /> I verified that standard API work-email lookups use my included credits and cannot create additional charges on this plan.</label>
-          <p>Review <a href="https://knowledge.apollo.io/hc/en-us/articles/4677130104333-Customize-and-Manage-Your-Apollo-Plan" target="_blank" rel="noreferrer">Apollo Plan &amp; billing</a> first. Each lookup requires a fresh positive lead-credit balance.</p>
-          <button>Save enrichment permission</button>
-        </form>
+        <p>Work-email verification checks the current lead-credit balance automatically. <a href="https://docs.apollo.io/docs/api-pricing" target="_blank" rel="noreferrer">Apollo API pricing</a></p>
       </> : null}
       <h3>Request ledger</h3>
       {summary?.rows.length === 30 ? <p>Showing the 30 most recent operations. The totals cover all recorded operations.</p> : null}
@@ -56,7 +52,7 @@ export function PersonalApolloUsage({ live, summary, status }: {
           <tbody>{summary.rows.map(row => <tr key={row.id}>
             <td>{dateTime(row.at)}</td>
             <td>{row.operation}<br /><small>{row.endpoint}</small>{row.searchId || row.operation === "search" ? <><br /><small>Search {(row.searchId ?? row.id).slice(0, 8)}</small></> : null}</td>
-            <td>{row.status} · {row.requests} request{row.requests === 1 ? "" : "s"}{row.reason ? <><br /><small>{row.reason.replaceAll("-", " ")}</small></> : null}</td>
+            <td>{row.status} · {row.requests} request{row.requests === 1 ? "" : "s"}{row.reason || row.recipientOutcome ? <><br /><small>{(row.reason ?? row.recipientOutcome)?.replaceAll("-", " ")}</small></> : null}</td>
             <td>{row.creditBasis === "documented-zero" ? "0 · documented" :
               row.credits !== null ? `${row.credits} · Apollo reported` :
               row.requests === 0 ? "No enrichment requested" : `Unknown · estimated maximum ${row.estimate}`}</td>

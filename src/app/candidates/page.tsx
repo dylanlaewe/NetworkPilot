@@ -29,6 +29,7 @@ import type {ApolloLookupAvailability} from "@/app/personal-apollo-lookup";
 import {PersonalLiveSearchForm} from "./personal-live-search-form";
 import {personalApolloStatus} from "@/app/personal-apollo-status";
 import {LiveApolloResults} from "./live-apollo-results";
+import {personalIndustryLabel} from "@/domain/candidates/personal-industries";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Candidates" };
@@ -163,7 +164,7 @@ async function renderCandidatesPage({
       const visibleSearches = scopedBucket ? [searchesByGroup[scopedBucket]] : Object.values(searchesByGroup);
       const visibleSearchIds = [...new Set(visibleSearches.flatMap(search => search ? [search.id] : []))];
       if (visibleSearchIds.length && selectedBucket !== "legacy")
-        lookupMaximum = personalSearchLookupTargets(operationalRepository, visibleSearchIds, selectedBucket, 5).length;
+        lookupMaximum = personalSearchLookupTargets(operationalRepository, visibleSearchIds, selectedBucket).length;
     }
   } finally {operationalRepository.close();}
   const goal = liveSearch?.goal ?? goals?.find(goal => goal.id === params.goal) ?? goals?.[0];
@@ -205,7 +206,8 @@ async function renderCandidatesPage({
   ]).size])) as RecipientBucketCounts;
   const refresh = live ? <PersonalLiveSearchForm key={
     `${selectedBucket}:${liveSearch?.id ?? "fresh"}:${params.apolloStatus ?? ""}`
-  } initial={searchInitial} bucket={scopedBucket} available={personalLiveApolloConfigured()} retained={retainedSearchIds} requestId={refreshRequestId} companies={companyChoices} /> : (
+  } initial={searchInitial} bucket={scopedBucket} available={personalLiveApolloConfigured()} retained={retainedSearchIds} requestId={refreshRequestId} companies={companyChoices}
+    industryLabels={Object.fromEntries((searchInitial?.industries ?? []).map(value => [value,personalIndustryLabel(value)]))} /> : (
     <CandidateRefreshControl
       available={metrics?.actionableCapacity??allMetrics?.actionableCapacity??scopedAvailable.length}
       totalReserve={metrics?.totalReserve??scopeRows.length}

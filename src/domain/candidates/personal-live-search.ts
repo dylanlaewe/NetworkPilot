@@ -1,9 +1,10 @@
 import type { CandidateSourceRecord } from "./types";
 import { classifyRecruiter } from "@/domain/recruiters";
 import { RECIPIENT_BUCKETS, type RecipientBucket } from "@/domain/recipient-buckets";
-import { normalizeGoalDomain, PERSONAL_TARGET_ROLES, personalGoalTitles } from "./personal-discovery";
+import { assessPersonalGoal, normalizeGoalDomain, PERSONAL_TARGET_ROLES, personalGoalTitles } from "./personal-discovery";
 import { AUTHORITATIVE_OPERATING_COMPANY_DOMAINS } from "@/domain/targeting/authoritative-company-registry";
 import { TARGET_COMPANIES } from "@/domain/targeting";
+import { personalIndustryFilters, personalIndustryMatches, type PersonalIndustryFilter } from "./personal-industries";
 
 export interface PersonalLiveSearchCriteria {
   titles: string[];
@@ -21,10 +22,10 @@ export function parsePersonalLiveCriteria(input: { title: string; groups: string
   const titles = entries(input.title.split(input.targetRoles ? /\n/ : /[,;\n]/));
   const company = input.company.trim();
   const companies = entries(input.companies ?? []);
-  const industries = entries(input.industries.flatMap(industry => industry.split(/[,;\n]/)));
+  const industries = entries(input.targetRoles ? input.industries : input.industries.flatMap(industry => industry.split(/[,;\n]/)));
   if (!titles.length || titles.length > 12 || titles.some(title => title.length > 120) || company.length > 160 ||
       companies.length > 12 || companies.some(value => value.length > 160) ||
-      industries.length > 12 || industries.some(industry => industry.length > 100) ||
+      industries.length > 12 || industries.some(industry => industry.length > 160) ||
       [...titles, ...industries, company, ...companies].some(value => /[\u0000-\u001f\u007f]/.test(value)))
     throw new Error("personal-apollo-filters-invalid");
   const groups = RECIPIENT_BUCKETS.filter(group => input.groups.includes(group));
@@ -52,12 +53,26 @@ const functionalTitles = {
     executives: ["Director of Engineering", "Director of Software Engineering", "Head of Engineering", "VP of Engineering", "Chief Technology Officer"],
     ceos: ["CEO", "Chief Executive Officer", "President", "Founder and CEO", "Co-Founder and CEO"],
   },
+  climateRisk: {
+    recruiters: ["Climate Recruiter", "Climate Risk Recruiter"],
+    managers: ["Climate Risk Manager", "Climate Risk Modeling Manager", "Climate Risk Modelling Manager", "Climate Risk Team Lead"],
+    executives: ["Director of Climate Risk", "Head of Climate Risk", "Climate Risk Director"],
+    ceos: [],
+  },
+  clinicalResearch: {
+    recruiters: ["Clinical Research Recruiter", "Clinical Trials Recruiter"],
+    managers: ["Clinical Research Manager", "Clinical Trials Manager", "Clinical Research Team Lead"],
+    executives: ["Director of Clinical Research", "Clinical Research Director", "Director of Clinical Trials", "Head of Clinical Research", "VP of Clinical Research"],
+    ceos: [],
+  },
 } as const;
 
 const executiveCompanyTerms = {
   product: /\b(?:product|software|design|platform|technology|digital)\b/i,
   data: /\b(?:analytics|data|intelligence|research|ai|technology)\b/i,
   engineering: /\b(?:software|engineering|technology|ai|robotics|computing)\b/i,
+  climateRisk: /\bclimate\b/i,
+  clinicalResearch: /\bclinical (?:research|trials)\b/i,
 };
 const seniority = {
   recruiters: [], peers: [], managers: ["manager"], executives: ["director", "head", "vp", "c_suite"], ceos: ["c_suite", "owner", "founder"],
@@ -65,6 +80,8 @@ const seniority = {
 
 function titleFamily(title: string): keyof typeof functionalTitles | undefined {
   const role = normalizeSearchText(title);
+  if (/\bclimate risk\b/.test(role)) return "climateRisk";
+  if (/\bclinical (?:research|trial|trials)\b/.test(role)) return "clinicalResearch";
   if (/\bproduct\b/.test(role)) return "product";
   if (/\b(?:data|analytics|business intelligence|reporting)\b/.test(role)) return "data";
   if (/\b(?:software|engineering|developer|machine learning|ai|applied scientist)\b/.test(role)) return "engineering";
@@ -72,6 +89,11 @@ function titleFamily(title: string): keyof typeof functionalTitles | undefined {
 
 const roleText = (title: string) => normalizeSearchText(title).replace(/[\p{P}\p{S}]+/gu, " ").trim().replace(/\s+/g, " ");
 const peerTitle = (title: string) => roleText(title).replace(/^(?:(?:junior|jr|associate|senior|sr|staff|principal) )+/, "");
+const leaderTitle = (title: string) => roleText(title)
+  .replace(/^(?:senior |sr |acting |interim )/, "")
+  .replace(/^(?:chief executive officer|ceo) (?:and )?(?:founder|co founder|president)$/, "ceo")
+  .replace(/^(?:co founder|founder|president) (?:and )?(?:ceo|chief executive officer)$/, "ceo")
+  .replace(/^chief executive officer$/, "ceo");
 
 export function personalTargetQuery(criteria: PersonalLiveSearchCriteria, group: RecipientBucket) {
   const families = criteria.titles.map(titleFamily).filter(family => family !== undefined);
@@ -87,6 +109,25 @@ export function personalTargetQuery(criteria: PersonalLiveSearchCriteria, group:
   const companiesScoped = companies.length > 0 || criteria.industries.length > 0;
   if (group === "ceos" && companiesScoped) functionalTitles.product.ceos.forEach(title => titles.add(title));
   return { titles: [...titles].slice(0, 99), seniorities: [...seniority[group]], families };
+}
+
+export function personalTargetRank(criteria: PersonalLiveSearchCriteria, group: RecipientBucket, record: CandidateSourceRecord) {
+  const title = roleText(record.currentTitle);
+  if (criteria.titles.some(role => roleText(role) === title)) return 100;
+  if (group !== "peers") return 80;
+  if (criteria.titles.some(role => peerTitle(role) === peerTitle(title))) return 95;
+  return Math.max(70, ...criteria.titles.flatMap(role => {
+    const catalog = PERSONAL_TARGET_ROLES.find(value => normalizeSearchText(value) === normalizeSearchText(role));
+    if (!catalog) return [];
+    const evidence = assessPersonalGoal({id:"",role:catalog,companyDomain:""}, "peers", record, [], true);
+    return "rank" in evidence ? [evidence.rank] : [];
+  }));
+}
+
+export function personalProviderCompanyDomain(company: string) {
+  return exactCompanyDomain(company) ?? TARGET_COMPANIES
+    .filter(value => normalizeSearchText(value.canonicalName) === normalizeSearchText(company))
+    .map(value => AUTHORITATIVE_OPERATING_COMPANY_DOMAINS[value.id]).find(Boolean);
 }
 
 export function exactCompanyDomain(company: string): string | undefined {
@@ -116,8 +157,10 @@ export function personalLiveTitleGroup(record: CandidateSourceRecord): Recipient
       ? "recruiters" : undefined;
   }
   if (/\b(?:assistant|associate|deputy) (?:vice )?president\b/.test(title)) return undefined;
-  if (/(?:^|\b(?:and|acting|interim) )(?:ceo|chief executive officer)\b/.test(title) || /^(?:(?:co founder|founder|owner) (?:and )?)?president\b/.test(title))
-    return /\b(?:region|regional|division|divisional|business unit|interim assistant)\b/.test(title) ? undefined : "ceos";
+  const scopeText = roleText(title);
+  if (/(?:^(?:(?:acting|interim|co) )?|\b(?:and|acting|interim) )(?:ceo|chief executive officer)\b/.test(scopeText) ||
+      /^(?:(?:co founder|founder|owner) (?:and )?)?president\b/.test(scopeText))
+    return /\b(?:region|regional|division|divisional|business unit|interim assistant|emeritus)\b/.test(scopeText) ? undefined : "ceos";
   if (/\b(?:vice president|[sev]?vp|chief .+ officer|head of|director)\b/.test(title)) return "executives";
   if (/\b(?:manager|supervisor|team lead)\b/.test(title) && !/\b(?:product|project|program|account|portfolio|relationship|success) manager\b/.test(title)) return "managers";
   if (/\b(?:president|chief|founder|owner|manager|intern)\b/.test(title) ||
@@ -126,18 +169,23 @@ export function personalLiveTitleGroup(record: CandidateSourceRecord): Recipient
 }
 
 export function assessPersonalLiveResult(criteria: PersonalLiveSearchCriteria, record: CandidateSourceRecord,
-  industryFilterApplied: boolean): RecipientBucket | undefined {
+  industryFilterApplied: boolean, appliedIndustry?: PersonalIndustryFilter): RecipientBucket | undefined {
   const bucket = personalLiveTitleGroup(record);
   if (!bucket || !criteria.groups.includes(bucket)) return undefined;
   const companies = criteria.companies ?? (criteria.company ? [criteria.company] : []);
   if (companies.length && !companies.some(company => matchesPersonalCompany(company, record.currentOrganization))) return undefined;
-  if (criteria.industries.length && (record.industrySignals.length || !industryFilterApplied) &&
-      !record.industrySignals.some(industry => criteria.industries.some(selection => normalizeSearchText(selection) === normalizeSearchText(industry))))
-    return undefined;
+  if (criteria.industries.length) {
+    const filters = appliedIndustry ? [appliedIndustry] : personalIndustryFilters(criteria.industries);
+    const fits = filters.some(filter => {
+      const observed = filter.kind === "naics" ? record.currentOrganization.naicsCodes : record.industrySignals;
+      return observed?.length ? personalIndustryMatches(filter, observed) : industryFilterApplied;
+    });
+    if (!fits) return undefined;
+  }
   if (criteria.strategy === "target-roles-v1") {
     const {titles, families} = personalTargetQuery(criteria, bucket);
-    const exact = titles.some(title => bucket === "peers" ? peerTitle(title) === peerTitle(record.currentTitle)
-      : roleText(title).replace(/^(?:senior |sr )/, "") === roleText(record.currentTitle).replace(/^(?:senior |sr )/, ""));
+    const matchTitle = bucket === "peers" ? peerTitle : leaderTitle;
+    const exact = titles.some(title => matchTitle(title) === matchTitle(record.currentTitle));
     if (!exact) return undefined;
     if (bucket === "ceos" && !criteria.titles.some(title => roleText(title) === roleText(record.currentTitle)) &&
         !companies.length && !criteria.industries.length && !families.some(family => executiveCompanyTerms[family].test(

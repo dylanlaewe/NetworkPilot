@@ -3,9 +3,11 @@ import { TARGET_COMPANIES } from "@/domain/targeting";
 import { PERSONAL_TARGET_ROLES } from "./personal-discovery";
 import onetTitles from "./reference/onet-titles.json";
 import companyWebsites from "./reference/company-websites.json";
+import naics from "./reference/naics-2022.json";
+import { PERSONAL_APOLLO_INDUSTRIES } from "./personal-industries";
 
-type CatalogKind = "title" | "company";
-export interface PersonalReferenceChoice {label: string; detail?: string}
+type CatalogKind = "title" | "company" | "industry";
+export interface PersonalReferenceChoice {label: string; detail?: string; value?: string}
 
 const key = (value: string) => value.normalize("NFKC").toLowerCase().trim().replace(/\s+/g, " ");
 const words = (value: string) => value.split(/[^\p{L}\p{N}+#]+/u).filter(Boolean);
@@ -31,12 +33,23 @@ const companyDefaults = defaultCompanies.flatMap(label => knownCompanies.get(key
 const indexes = {
   title: makeIndex([...titleDefaults, ...onetTitles.map(label => ({label}))]),
   company: makeIndex([...companyDefaults, ...curatedCompanies, ...publicCompanies]),
+  industry: makeIndex([
+    ...naics.filter(([code]) => code.length === 2 || code.includes("-")).map(([value,label]) => ({label,value,detail:`NAICS ${value}`})),
+    ...PERSONAL_APOLLO_INDUSTRIES.map(choice => ({...choice, detail:"Apollo industry"})),
+    ...naics.map(([value,label]) => ({label,value,detail:`NAICS ${value}`})),
+  ]),
 };
 
 function makeIndex(choices: PersonalReferenceChoice[]) {
   const unique = new Map<string, PersonalReferenceChoice>();
-  for (const choice of choices) if (!unique.has(key(choice.label))) unique.set(key(choice.label), choice);
-  return [...unique.entries()].map(([name, choice]) => ({name, choice, words: words(name)}));
+  for (const choice of choices) {
+    const identity = key(choice.value ?? choice.label);
+    if (!unique.has(identity)) unique.set(identity, choice);
+  }
+  return [...unique.values()].map(choice => {
+    const name = key(choice.label);
+    return {name, choice, words: words(name)};
+  });
 }
 
 export function personalReferenceCatalog(kind: CatalogKind, input = "", requestedOffset = 0) {
@@ -46,8 +59,9 @@ export function personalReferenceCatalog(kind: CatalogKind, input = "", requeste
   const exact: PersonalReferenceChoice[] = [], prefix: PersonalReferenceChoice[] = [], related: PersonalReferenceChoice[] = [];
   const index = indexes[kind];
   for (const entry of query ? index : []) {
-    if (entry.name === query || entry.choice.detail === query) exact.push(entry.choice);
-    else if (entry.name.startsWith(query) || entry.choice.detail?.startsWith(query)) prefix.push(entry.choice);
+    const detail = key(entry.choice.detail ?? "");
+    if (entry.name === query || detail === query || entry.choice.value === query) exact.push(entry.choice);
+    else if (entry.name.startsWith(query) || detail.startsWith(query) || entry.choice.value?.startsWith(query)) prefix.push(entry.choice);
     else if (entry.name.includes(query) || terms.length > 0 && terms.every(term => entry.words.some(word => word.startsWith(term)))) related.push(entry.choice);
   }
   const choices = query ? [...exact, ...prefix, ...related] : index.slice(offset, offset + limit).map(entry => entry.choice);

@@ -8,7 +8,7 @@ import { parsePersonalLiveCriteria } from "@/domain/candidates/personal-live-sea
 import { RECIPIENT_BUCKETS } from "@/domain/recipient-buckets";
 import {
   createPersonalLocalDraft, openPersonalLive, refreshPersonalApolloBalance,
-  savePersonalDraftEdit, searchPersonalApollo, setIncludedEnrichment, setPersonalResultDismissed, verifyPersonalSearchRecipients,
+  savePersonalDraftEdit, searchPersonalApollo, setPersonalResultDismissed, verifyPersonalSearchRecipients,
 } from "@/infrastructure/sqlite/personal-live-discovery";
 
 function safeStatus(error: unknown) {
@@ -141,24 +141,6 @@ export async function dismissLivePersonalResult(searchId: string, personId: stri
   revalidatePath("/candidates");
 }
 
-export async function checkLivePersonalBalance(form: FormData) {
-  const searchId = String(form.get("searchId") ?? "");
-  const bucket = viewBucket(form.get("bucket"));
-  const personId = String(form.get("personId") ?? "");
-  const repository = await openLocalApolloAction();
-  let status = "balance-updated";
-  try { await refreshPersonalApolloBalance(repository); }
-  catch (error) { status = safeStatus(error); }
-  finally { repository.close(); }
-  revalidatePath("/");
-  revalidatePath("/candidates");
-  revalidatePath("/drafts");
-  if (form.get("fromDraft") === "true") redirect(`/drafts?${new URLSearchParams({ candidate: `zz-import:apollo:${personId}`, bucket, apolloStatus: status })}`);
-  const query = new URLSearchParams({ bucket, findMore: "true", apolloStatus: status });
-  appendRetainedSearches(query, form, searchId);
-  redirect(`/candidates?${query}`);
-}
-
 export async function refreshLivePersonalBalance() {
   const repository = await openLocalApolloAction();
   let status: string;
@@ -170,13 +152,4 @@ export async function refreshLivePersonalBalance() {
   } finally { repository.close(); }
   revalidatePath("/");
   redirect(`/?apolloStatus=${status}#apollo-usage`);
-}
-
-export async function updateLivePersonalCreditSettings(form: FormData) {
-  const repository = await openLocalApolloAction();
-  try {
-    setIncludedEnrichment(repository, form.get("includedOnly") === "confirmed");
-  } finally { repository.close(); }
-  revalidatePath("/");
-  redirect("/#apollo-usage");
 }

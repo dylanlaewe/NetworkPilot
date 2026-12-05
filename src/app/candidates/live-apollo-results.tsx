@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BUCKET_LABELS, RECIPIENT_BUCKETS, type RecipientBucket } from "@/domain/recipient-buckets";
+import { isPersonalNaicsCode } from "@/domain/candidates/personal-industries";
 import type { readPersonalSearch } from "@/infrastructure/sqlite/personal-live-discovery";
 import { createLivePersonalDraft, searchLivePersonalCandidates } from "@/app/personal-apollo-actions";
 import { PersonalSearchEmailCheck, type ApolloLookupAvailability } from "@/app/personal-apollo-lookup";
@@ -43,7 +44,7 @@ export function LiveApolloResults({ byGroup, availability, drafted, details, vie
       return <section key={bucket} className={styles.personalResultsGroup} aria-label={BUCKET_LABELS[bucket]}>
         <header><h3>{BUCKET_LABELS[bucket]}</h3>{search ? <small>Page {search.page} · {visible} ready{partial ? ` · ${partial} without verified details` : ""}</small> : null}</header>
         {error ? <p role="status">{personalApolloStatus(error)}</p> : null}
-        {!search ? (error ? null : <p>Use Find people to search this group.</p>) : !matches.length ? <p>No {BUCKET_LABELS[bucket].toLowerCase()} matched on this page. {search.next ? "Try the next page or change the filters." : search.criteria?.industries.length ? "Apollo requires exact industry names. No matches can also mean a name isn’t recognized." : "Change the roles or filters to try again."}</p> : null}
+        {!search ? (error ? null : <p>Use Find people to search this group.</p>) : !matches.length ? <p>No {BUCKET_LABELS[bucket].toLowerCase()} matched on this page. {search.next ? "Try the next page or change the filters." : search.criteria?.industries.some(value => !isPersonalNaicsCode(value)) ? "If you typed an industry name, check Apollo’s exact label or choose a NAICS suggestion." : "Change the roles or filters to try again."}</p> : null}
         {partial ? <details className={styles.personalPartialResults}><summary>View {partial} unverified {partial === 1 ? "match" : "matches"}</summary><ul>{matches.filter(({record}) => !details.has(record.providerRecordId)).map(({record}) =>
           <li key={record.providerRecordId}>{record.currentTitle} · {record.currentOrganization.name}</li>)}</ul></details> : null}
         {search && ready.length ? <ul>{ready.map(({record}) => {

@@ -7,7 +7,7 @@ import { migrateTestDatabase } from "./test-migrations";
 import { savePersonalGoal } from "./personal-discovery-goals";
 import {
   availablePersonalSearches, createPersonalLocalDraft, personalLiveUsage, personalLocalDraftReviews, personalLookupAvailability, readPersonalApolloDetails, readPersonalLocalDrafts, refreshPersonalApolloBalance, revealPersonalWorkEmail, savePersonalDraftEdit,
-  searchPersonalApollo, setIncludedEnrichment, verifyPersonalSearchRecipients, personalVerifiedRecipient, personalResultIsDismissed, setPersonalResultDismissed,
+  searchPersonalApollo, verifyPersonalSearchRecipients, personalVerifiedRecipient, personalResultIsDismissed, setPersonalResultDismissed,
 } from "./personal-live-discovery";
 import type { ApolloHttpTransport } from "@/infrastructure/providers/apollo/types";
 import { parsePersonalLiveCriteria, personalSearchName } from "@/domain/candidates/personal-live-search";
@@ -26,6 +26,7 @@ const credit = {
   current_credit_cycle: { start_date: "2026-01-01T00:00:00Z", end_date: "2099-01-01T00:00:00Z" },
   credit_usage_stats: { lead_credit: { limit: 10, consumed: 9, left_over: 1 } },
 };
+const spentCredit = {...credit, credit_usage_stats: {lead_credit:{limit:10, consumed:10, left_over:0}}};
 const response = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
   ({ body: JSON.stringify(body), status, headers });
 function transport(...responses: ReturnType<typeof response>[]) {
@@ -85,6 +86,50 @@ describe("isolated Personal Apollo operations", () => {
     await expect(searchPersonalApollo(repository,{id:"zero-industry",criteria,scopedGroup:"peers"},wire)).resolves.toMatchObject({matches:[]});
     expect(wire.request).toHaveBeenCalledTimes(2);
   });
+
+  it("preserves OR across NAICS and exact Apollo labels, company scope, and independent pagination", async () => {
+    const criteria = parsePersonalLiveCriteria({title:"Product Analyst", groups:["peers"], company:"", companies:["Fixture Labs"],
+      industries:["31-33","622110","Health, research & education"], targetRoles:true});
+    const hospital = {...person, id:"hospital-peer", organization:{...person.organization, naics_codes:["622110"]}};
+    const manufacturer = {...person, id:"manufacturing-peer", organization:{...person.organization, naics_codes:["336411"]}};
+    const wrong = {...person, id:"wrong-sector-peer", organization:{...person.organization, naics_codes:["522110"]}};
+    const label = {...person, id:"label-peer", organization:{...person.organization, industry:"health, research & education"}};
+    const wire = transport(response({people:[hospital,manufacturer,wrong],total_entries:26}),
+      response({people:[label,{...label,id:"other-company",organization:{...label.organization,name:"Unrelated Employer"}}],total_entries:2}),
+      response({people:[hospital],total_entries:26}));
+    const first = await searchPersonalApollo(repository,{id:"mixed-industries",criteria,scopedGroup:"peers"},wire);
+    expect(first?.matches.map(match=>match.record.providerRecordId)).toEqual(["hospital-peer","label-peer","manufacturing-peer"]);
+    expect(first?.nextScopes).toEqual(["naics"]);
+    const second = await searchPersonalApollo(repository,{id:"mixed-industries-next",previous:first!.id},wire);
+    expect(second?.matches).toEqual([]);
+    expect(wire.request.mock.calls.map(([request])=>request.body)).toMatchObject([
+      {organization_naics_codes:["31-33","622110"],page:1},
+      {organization_industries:["health, research & education"],page:1},
+      {organization_naics_codes:["31-33","622110"],page:2},
+    ]);
+    expect(personalLiveUsage(repository)).toMatchObject({searches:2,requests:3,enrichments:0});
+  });
+
+  it("ranks exact peers ahead of related titles and keeps clinical, climate, and CEO scope strict", async () => {
+    const peerCriteria = parsePersonalLiveCriteria({title:"Product Analyst\nData Analyst",groups:["peers"],company:"",industries:[],targetRoles:true});
+    const peers = await searchPersonalApollo(repository,{id:"ranked-matrix-peer",criteria:peerCriteria,scopedGroup:"peers"},transport(response({people:[
+      {...person,id:"a-adjacent",title:"Reporting Analyst"}, {...person,id:"b-variation",title:"Senior Product Analyst"},
+      {...person,id:"z-exact",title:"Data Analyst"}, {...person,id:"wrong-job",title:"Product Marketing Analyst"},
+    ]})));
+    expect(peers?.matches.map(m=>m.record.providerRecordId)).toEqual(["z-exact","b-variation","a-adjacent"]);
+    const roles = [
+      ["managers","Climate Risk Modeler","Climate Risk Manager","Climate Risk Modeler"],
+      ["executives","Clinical Research Coordinator","Director of Clinical Research","Director of Billing"],
+      ["ceos","Mechanical Engineer","President & Chief Executive Officer","President, Regional Division"],
+    ] as const;
+    for (const [group,target,title,wrongTitle] of roles) {
+      const criteria = parsePersonalLiveCriteria({title:target, groups:[group], company:"", industries:group==="ceos"?["31-33"]:[],targetRoles:true});
+      const wire = transport(response({people:[{...person,title},{...person,id:"wrong-role",title:wrongTitle}]}));
+      const result = await searchPersonalApollo(repository,{id:`strict-matrix-${group}`,criteria,scopedGroup:group},wire);
+      expect(result?.matches.map(m=>[m.bucket,m.record.currentTitle])).toEqual([[group,title]]);
+      expect(wire.request.mock.calls[0]?.[0].body).toMatchObject({person_titles:expect.arrayContaining([group==="ceos"?"Chief Executive Officer":title])});
+    }
+  });
   const five = ["Technical Recruiter", "Climate Risk Modeler", "Engineering Manager", "Research Director", "Chief Executive Officer"];
 
   it("uses literal titles, all five groups individually and together, and truthful name formatting", async () => {
@@ -112,7 +157,7 @@ describe("isolated Personal Apollo operations", () => {
   it("keeps a local draft idempotent and allows only a verified matching work-email recipient", async () => {
     const arbitrary = { ...person, title: "Climate Risk Modeler" };
     const criteria = parsePersonalLiveCriteria({title: arbitrary.title, groups: ["peers"], company: "", industries: []});
-    const wire = transport(response({people:[arbitrary]}), response(credit), response({person:{...arbitrary, last_name:"Example", email:"pat@fixture-labs.example", email_status:"verified"}}));
+    const wire = transport(response({people:[arbitrary]}), response(credit), response({person:{...arbitrary, last_name:"Example", email:"pat@fixture-labs.example", email_status:"verified"}}), response(spentCredit));
     const saved = await searchPersonalApollo(repository, {id:"review-draft", criteria}, wire);
     const selection = {searchId:saved!.id, personId:arbitrary.id};
     expect(createPersonalLocalDraft(repository, selection)).toBe(createPersonalLocalDraft(repository, selection));
@@ -120,7 +165,6 @@ describe("isolated Personal Apollo operations", () => {
     savePersonalDraftEdit(repository, {candidateId:first.candidateId, snapshotId:first.snapshotId, edit:{subject:"Climate risk research", body:first.body}});
     expect(personalLocalDraftReviews(repository)[0]!.review.personalSavedEdit?.subject).toBe("Climate risk research");
     expect(() => approvedSnapshot(first, new Date())).toThrow("personal-professional-recipient-required");
-    setIncludedEnrichment(repository, true);
     await revealPersonalWorkEmail(repository, selection, wire);
     expect(personalSearchName(readPersonalApolloDetails(repository, arbitrary.id)!)).toBe("Pat Example");
     const ready = personalLocalDraftReviews(repository)[0]!.review;
@@ -134,9 +178,8 @@ describe("isolated Personal Apollo operations", () => {
     const {name} = person.organization;
     const row = {...person, organization:{name}, title:"Climate Risk Modeler"};
     const criteria = parsePersonalLiveCriteria({title:row.title, groups:["peers"], company:"", industries:[]});
-    const wire = transport(response({people:[row]}), response(credit), response({person:{...row, last_name:"Example", email:"pat@fixture-labs.example", email_status:"verified"}}));
+    const wire = transport(response({people:[row]}), response(credit), response({person:{...row, last_name:"Example", email:"pat@fixture-labs.example", email_status:"verified"}}), response(spentCredit));
     const page = await searchPersonalApollo(repository, {id:"name-only-match", criteria}, wire);
-    setIncludedEnrichment(repository, true);
     const selection = {searchId:page!.id, personId:row.id};
     createPersonalLocalDraft(repository, selection);
     await revealPersonalWorkEmail(repository, selection, wire);
@@ -193,27 +236,25 @@ describe("isolated Personal Apollo operations", () => {
     const provisional = { ...person, organization: { name: "Fixture Labs", has_industry: true } };
     const verified = { ...person, last_name: "Fixture", email: "pat@fixture-labs.example", email_status: "verified" };
     const other = { ...provisional, id: "fixture-other" };
+    const initial = {...credit,credit_usage_stats:{lead_credit:{limit:10,consumed:8,left_over:2}}};
     const wire = transport(
-      response({ people: [provisional, other] }), response(credit), response({ person: verified }),
-      response(credit), response({ person: { ...verified, id: other.id, organization: { ...person.organization, name: "Other employer" } } }),
+      response({ people: [provisional, other] }), response(initial), response({ person: verified }), response(credit),
+      response(credit), response({ person: { ...verified, id: other.id, organization: { ...person.organization, name: "Other employer" } } }), response(credit),
     );
     const result = await searchPersonalApollo(repository, request("open-search"), wire);
-    setIncludedEnrichment(repository, true);
     await expect(revealPersonalWorkEmail(repository, { searchId: result!.id, personId: person.id }, wire))
       .resolves.toBe("zz-import:apollo:fixture-person");
     await expect(revealPersonalWorkEmail(repository, { searchId: result!.id, personId: other.id }, wire))
       .rejects.toThrow("employment-changed");
     expect(repository.listImportedCandidates()).toHaveLength(1);
-    expect(wire.request).toHaveBeenCalledTimes(5);
+    expect(wire.request).toHaveBeenCalledTimes(7);
   });
 
-  it("blocks enrichments without explicit billing verification and confirmed available balance", async () => {
+  it("blocks enrichments without a confirmed available balance", async () => {
     const wire = transport(response({ people: [person] }), response({}, 403),
       response({ ...credit, credit_usage_stats: { lead_credit: { limit: 10, consumed: 10, left_over: 0 } } }));
     const result = await searchPersonalApollo(repository, request("billing-search"), wire);
     const selection = { searchId: result!.id, personId: person.id };
-    await expect(revealPersonalWorkEmail(repository, selection, wire)).rejects.toThrow("included-only-unverified");
-    setIncludedEnrichment(repository, true);
     await expect(revealPersonalWorkEmail(repository, selection, wire)).rejects.toThrow("provider-authorization-failed");
     expect(personalLiveUsage(repository).balance).toBeUndefined();
     await expect(revealPersonalWorkEmail(repository, selection, wire)).rejects.toThrow("no-included-credits");
@@ -225,26 +266,23 @@ describe("isolated Personal Apollo operations", () => {
     const wire = transport(response({ people: [person] }), response(credit), response({
       person: { ...person, last_name: "Fixture", email: "pat@fixture-labs.example", email_status: "verified" },
       match_confidence: "high",
-    }));
+    }), response(spentCredit));
     const result = await searchPersonalApollo(repository, request("verify-person"), wire);
-    setIncludedEnrichment(repository, true);
     const selection = { searchId: result!.id, personId: person.id };
     await expect(revealPersonalWorkEmail(repository, selection, wire)).resolves.toBe("zz-import:apollo:fixture-person");
     await expect(revealPersonalWorkEmail(repository, selection, wire)).resolves.toBe("zz-import:apollo:fixture-person");
-    expect(wire.request).toHaveBeenCalledTimes(3);
+    expect(wire.request).toHaveBeenCalledTimes(4);
     expect(wire.request.mock.calls[2]?.[0].body).toMatchObject({
       reveal_personal_emails: false, reveal_phone_number: false, run_waterfall_email: false, run_waterfall_phone: false,
     });
-    expect(personalLiveUsage(repository)).toMatchObject({ requests: 3, enrichments: 1, confirmed: 0, unknown: 1, balance: undefined });
+    expect(personalLiveUsage(repository)).toMatchObject({ requests: 4, enrichments: 1, confirmed: 0, unknown: 1, balance: {leadCreditsRemaining:0} });
     expect(JSON.stringify(personalLiveUsage(repository).rows)).not.toContain("fixture-person");
     expect(JSON.stringify(personalLiveUsage(repository).rows)).not.toContain("@");
     expect(repository.native.prepare("SELECT COUNT(*) FROM gmail_draft_operations").pluck().get()).toBe(0);
   });
 
   it("keeps balance snapshots separate from operations", async () => {
-    expect(personalLookupAvailability(personalLiveUsage(repository))).toBe("billing");
-    setIncludedEnrichment(repository,true);
-    expect(personalLookupAvailability(personalLiveUsage(repository))).toBe("balance");
+    expect(personalLookupAvailability(personalLiveUsage(repository))).toBe("ready");
     await refreshPersonalApolloBalance(repository, transport(response(credit)));
     expect(personalLookupAvailability(personalLiveUsage(repository))).toBe("ready");
     expect(personalLiveUsage(repository)).toMatchObject({
@@ -253,20 +291,17 @@ describe("isolated Personal Apollo operations", () => {
   });
 
   it("requires batch consent, honors the selected bound, reuses verified results, and only hides the row", async () => {
-    const wire = transport(response({people:[person, {...person, id:"other-match"}]}), response(credit), response(credit), response({
+    const wire = transport(response({people:[person, {...person, id:"other-match"}]}), response(credit), response({
       person: {...person, last_name:"Fixture", email:"pat@fixture-labs.example", email_status:"verified"},
       match_confidence:"high",
-    }));
+    }), response(spentCredit));
     const criteria = parsePersonalLiveCriteria({title:"Product Analyst", groups:["peers"], company:"", industries:[], targetRoles:true});
     const saved = await searchPersonalApollo(repository, {id:"batch-search", criteria, scopedGroup:"peers"}, wire);
     const requisition = {requestId:"batch-verify", searches:[saved!.id], group:"peers", max:1};
     const selection = {searchId:saved!.id, personId:person.id, requireVerified:true};
-    await expect(verifyPersonalSearchRecipients(repository, requisition, wire)).rejects.toThrow("preflight-required");
     expect(() => createPersonalLocalDraft(repository, selection)).toThrow("recipient-unverified");
     expect(() => setPersonalResultDismissed(repository, saved!.id, person.id, true)).toThrow("recipient-unverified");
-    setIncludedEnrichment(repository,true);
-    await refreshPersonalApolloBalance(repository, wire);
-    await expect(verifyPersonalSearchRecipients(repository, {...requisition,max:6},wire)).rejects.toThrow("count-invalid");
+    await expect(verifyPersonalSearchRecipients(repository, {...requisition,max:0},wire)).rejects.toThrow("count-invalid");
     await expect(verifyPersonalSearchRecipients(repository, requisition, wire)).resolves.toEqual({attempted:1, verified:1});
     expect(wire.request).toHaveBeenCalledTimes(4);
     expect(personalVerifiedRecipient(readPersonalApolloDetails(repository, person.id))).toEqual({name:"Pat Fixture",email:"pat@fixture-labs.example"});
@@ -279,11 +314,37 @@ describe("isolated Personal Apollo operations", () => {
     setPersonalResultDismissed(repository, saved!.id, person.id, false);
     expect(personalResultIsDismissed(repository, person.id)).toBe(false);
     expect(createPersonalLocalDraft(repository, selection)).toBe(draftId);
-    const noEnrichment = transport(response(credit));
-    await refreshPersonalApolloBalance(repository,noEnrichment);
+    const noEnrichment = transport();
     await expect(verifyPersonalSearchRecipients(repository, requisition, noEnrichment)).rejects.toThrow("in-progress-or-uncertain");
     const cached = await searchPersonalApollo(repository,{id:"cached-search",criteria,scopedGroup:"peers"},transport(response({people:[person]})));
     await expect(verifyPersonalSearchRecipients(repository,{...requisition,requestId:"batch-cached",searches:[cached!.id]},noEnrichment)).resolves.toEqual({attempted:0,verified:0});
-    expect(noEnrichment.request).toHaveBeenCalledTimes(1);
+    expect(noEnrichment.request).not.toHaveBeenCalled();
+  });
+
+  it("verifies six chosen people sequentially with automatic balance evidence and no local quota", async () => {
+    const people = Array.from({length:7}, (_,i)=>({...person,id:`sequential-${i}`,first_name:`Fixture${i}`}));
+    const criteria = parsePersonalLiveCriteria({title:"Product Analyst",groups:["peers"],company:"",industries:[],targetRoles:true});
+    const available = (used:number) => response({...credit,credit_usage_stats:{lead_credit:{limit:10,consumed:used,left_over:10-used}}});
+    const wire = transport(response({people}),available(0),...people.slice(0,6).flatMap((p,i)=>[
+      response({person:{...p,last_name:"Example",email:`fixture${i}@fixture-labs.example`,email_status:"verified"}}),available(i+1),
+    ]));
+    const page = await searchPersonalApollo(repository,{id:"sequential-search",criteria,scopedGroup:"peers"},wire);
+    const result = await verifyPersonalSearchRecipients(repository,{requestId:"sequential-run",searches:[page!.id],group:"peers",max:6},wire);
+    expect(result).toEqual({attempted:6,verified:6});
+    expect(wire.request.mock.calls.filter(([request])=>request.path.endsWith("/match"))).toHaveLength(6);
+    expect(personalLiveUsage(repository)).toMatchObject({enrichments:6,confirmed:0,unknown:6,balance:{leadCreditsRemaining:4}});
+  });
+
+  it("stops the entire lookup selection when the post-request balance moves by more than one", async () => {
+    const initial = response({...credit,credit_usage_stats:{lead_credit:{limit:10,consumed:7,left_over:3}}});
+    const wire = transport(response({people:[person,{...person,id:"unused-fixture"}]}), initial,
+      response({person:{...person,last_name:"Example",email:"pat@fixture-labs.example",email_status:"verified"}}),response(spentCredit));
+    const page = await searchPersonalApollo(repository,request("anomaly-search"),wire);
+    const selection={requestId:"anomaly-verify",searches:[page!.id],group:"peers",max:2};
+    await expect(verifyPersonalSearchRecipients(repository,selection,wire)).rejects.toThrow("credit-reconciliation-required");
+    expect(personalLookupAvailability(personalLiveUsage(repository))).toBe("reconcile");
+    expect(readPersonalApolloDetails(repository,person.id)).toBeUndefined();
+    await expect(verifyPersonalSearchRecipients(repository,{...selection,requestId:"anomaly-retry"},wire)).rejects.toThrow("preflight-required");
+    expect(wire.request).toHaveBeenCalledTimes(4);
   });
 });

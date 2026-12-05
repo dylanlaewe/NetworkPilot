@@ -58,7 +58,7 @@ export type ExperienceEvidence={kind:"exact";years:number;sourceField:string}|{k
 export interface CandidateSourceRecord {
   responsibilityEvidence?: import("@/domain/recipient-buckets").RecipientBucketEvidence[];
   sourceProviderId:string; providerRecordId:string; datasetClassification:DatasetClassification;
-  person:{firstName:string;lastName:string}; currentTitle:string; currentOrganization:{name:string;domain?:string;providerId?:string};
+  person:{firstName:string;lastName:string}; currentTitle:string; currentOrganization:{name:string;domain?:string;providerId?:string;naicsCodes?:string[]};
   location:string; industrySignals:string[]; experienceEvidence:ExperienceEvidence[];
   email:{address:string;verificationStatus:EmailVerificationStatus}; sourceTimestamps:{retrievedAt:string;updatedAt?:string};
   fieldProvenance:Record<string,FieldProvenance>; consent:{suppressed:boolean;optedOut:boolean;evidence?:string};

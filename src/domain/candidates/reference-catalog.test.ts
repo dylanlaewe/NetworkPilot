@@ -19,4 +19,14 @@ describe("Personal offline search directories", () => {
     }
     expect(personalReferenceCatalog("company", "ZZZ imaginary custom employer").choices).toEqual([]);
   });
+
+  it("searches industries by official title and code across distinct sectors", () => {
+    expect(personalReferenceCatalog("industry").count).toBe(2_133);
+    for (const [value,label] of [["622110","General Medical and Surgical Hospitals"], ["336411","Aircraft Manufacturing"], ["311811","Retail Bakeries"], ["522110","Commercial Banking"]]) {
+      const expected = {label, value, detail:`NAICS ${value}`};
+      expect(personalReferenceCatalog("industry",value).choices[0]).toEqual(expected);
+      expect(personalReferenceCatalog("industry",label).choices).toContainEqual(expected);
+    }
+    expect(personalReferenceCatalog("industry","hospital & health care").choices[0]?.value).toBe("hospital & health care");
+  });
 });

@@ -60,7 +60,7 @@
 [data-appearance="angular"] .sidebar .brand {
   flex-shrink: 0;
   padding-inline: 7px;
-  box-shadow: inset 0 0 0 3px #3d5af1;
+  box-shadow: inset 0 0 0 3px var(--accent);
 }
 [data-appearance="angular"] :is(.primaryNav a, .secondaryNav a, .newOutreach, .personalBadge, .mobileSettings) {
   border-radius: 0;
