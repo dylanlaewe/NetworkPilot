@@ -10,6 +10,8 @@
     "build": "next build",
     "start": "next start",
     "app:start": "next start",
+    "personal:workspace:build": "NETWORKPILOT_PRIVATE_BUILD=true next build",
+    "personal:workspace": "tsx scripts/personal-workspace.ts",
     "personal:testbench": "node scripts/start-personal-testbench.mjs",
     "lint": "eslint . --ignore-pattern '.agents/**' --max-warnings=0",
     "check:no-remote-fonts": "node scripts/check-no-remote-fonts.mjs",

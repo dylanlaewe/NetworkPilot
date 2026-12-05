@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { privateWorkspaceEnabled } from "@/infrastructure/personal/owner-store";
 import {getDashboardData} from "@/application/simulation/dashboard";
 import {NetworkCommandShell} from "@/app/network-command-shell";
 import {Icon} from "@/app/ui/glyph";
@@ -38,6 +40,7 @@ export default async function Home({searchParams}:{searchParams?:Promise<{fixtur
   return <NetworkCommandShell current="system" status={live ? "Settings · Personal live" : `Settings · ${overall}`} personalTestbench={simulated || live}><div className={styles.page}>
     <header className={styles.header}><div><h1>Settings</h1><span>Manage your mailbox, résumés, and Apollo usage.</span></div></header>
     <section className={styles.groups} aria-labelledby="settings-services"><h2 id="settings-services">Daily setup</h2>
+      {privateWorkspaceEnabled() && <details open><summary><span>Personal Info</span></summary><div><p>Review your career profile, goals, and model setup.</p><Link href="/personal-info"><strong>Open Personal Info</strong></Link></div></details>}
       <details id="sending-mailbox" open={live || undefined}><summary><span>Sending mailbox</span><strong>{live && gmailCheck?.healthy === false ? "Verification failed" : gmailStatus}</strong></summary><div><p>{gmailDetail}</p>
       {live ? <>
         {params.gmailStatus === "verified" ? <p role="status">Gmail verified the approved account.</p> : params.gmailStatus ? <p role="status">Gmail could not complete that step. Confirm the approved account and try Connect Gmail.</p> : null}

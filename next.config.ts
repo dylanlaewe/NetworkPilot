@@ -9,6 +9,7 @@ function personalBuildRevision() {
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  ...(process.env.NETWORKPILOT_PRIVATE_BUILD === "true" ? { distDir: "artifacts/personal-next" } : {}),
   env: { NEXT_PUBLIC_NETWORKPILOT_BUILD_REVISION: personalBuildRevision() },
   ...(process.env.NETWORKPILOT_PERSONAL_TESTBENCH === "true" ? { devIndicators: false as const } : {}),
   experimental: { serverActions: { bodySizeLimit: "11mb" } },

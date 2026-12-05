@@ -54,13 +54,15 @@ export const dynamic = "force-dynamic";
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const personalLive = process.env.NETWORKPILOT_PERSONAL_LIVE_DISCOVERY === "true";
-  const mode = personalLive ? process.env.NETWORKPILOT_PERSONAL_MOCK === "true" ? "rehearsal" : "live" : undefined;
+  const privateWorkspace = process.env.NETWORKPILOT_PRIVATE_WORKSPACE === "true";
+  const mode = personalLive ? process.env.NETWORKPILOT_PERSONAL_MOCK === "true" ? "rehearsal" : "live"
+    : privateWorkspace ? "private" : undefined;
   const gmailLifecycleEnabled =
     process.env.NETWORKPILOT_GMAIL_ENABLED === "true" &&
     process.env.NETWORKPILOT_GMAIL_LIFECYCLE_SYNC_ENABLED !== "false";
   return (
     <html lang="en" data-scroll-behavior="smooth">
-      <body data-personal-square={personalLive ? "true" : undefined} data-personal-mode={mode}
+      <body data-personal-square={personalLive || privateWorkspace ? "true" : undefined} data-personal-mode={mode}
         data-personal-build={mode ? process.env.NEXT_PUBLIC_NETWORKPILOT_BUILD_REVISION : undefined}>
         {children}
         <GmailLifecyclePulse enabled={gmailLifecycleEnabled} />

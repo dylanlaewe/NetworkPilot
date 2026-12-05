@@ -156,3 +156,42 @@ Drafts are generated only from selected persisted plan snapshots—without resco
 Gmail draft creation, explicit Gmail sending, lifecycle evidence, and manual outreach are separate durable states. A successful send through NetworkPilot records `networkpilot-gmail-send` provenance, the confirmed Gmail response identity, an awaiting-response outreach record, prior-person prevention, and company cooldown without requiring a second manual confirmation. Read-only reconciliation confirms the exact message in Gmail Sent (not delivery), projects qualified replies, and suppresses only after an exact permanent DSN. Ambiguous thread activity remains **Needs review**. The `operator-confirmed-manual-send` and human outcome fallbacks remain available; opt-outs feed the suppression system. See [docs/gmail-draft-only.md](docs/gmail-draft-only.md).
 
 Variant rotation uses a documented FNV-1a 32-bit hash of the template catalog version, simulation run ID, fictional prospect ID, and outreach lane. It uses no wall clock or randomness, so identical context regenerates the same version while recipients distribute across variants.
+
+### Private Personal workspace and profile
+
+The Personal profile setup is available in an opt-in, loopback-only workspace. Use
+a Personal worktree with dependencies installed and without shared `.env` files.
+It has its own SQLite database and résumé directory under
+`data/personal-workspaces/<name>/`. The existing Personal workspace, Gmail
+connection, Apollo settings, and résumé attachments are separate.
+
+```sh
+npm run personal:workspace:build
+npm run personal:workspace -- initialize my-profile 3342
+npm run personal:workspace -- sign-in-file my-profile
+npm run personal:workspace -- start my-profile 3342
+```
+
+Open the address printed by the last command, then choose the sign-in file
+printed by the third command. The file works once, within 15 minutes. Use
+`sign-in-file` again to recover access. Issuing a new file revokes the preceding
+session. The localhost name isolates the workspace cookie from the normal
+Personal hostname. The workspace listens on IPv4 loopback only. Do not proxy the
+workspace outside this Mac.
+
+Personal Info accepts pasted context and PDF, TXT, or Markdown files up to 4 MB.
+On macOS, PDF text is read locally with PDFKit. Paste the relevant text for image
+scans, files without usable text, or long résumés. The source copy is optional and
+kept in the local workspace database. It can be downloaded or removed from
+Personal Info. It is independent of attachment defaults and remains in any
+workspace backups made before its removal.
+
+Profile editing and goal selection work without a model. To opt in to the live
+OpenAI integration, first add an approved API credential in macOS Keychain Access
+as a password item named `NetworkPilot Personal Profile OpenAI`, with your macOS
+short username as the account. Start with `--openai` after the port. Generation
+requires approval on the displayed text for each request and may use API credit.
+Only the reviewed text is sent to the OpenAI Responses API. A résumé file and the
+saved profile are not sent, and the returned suggestions are only saved after
+your review. The `--rehearsal` start option exercises the same screens with local
+fictional suggestions and makes no model, Apollo, or Gmail requests.

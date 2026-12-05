@@ -30,6 +30,7 @@ data/*.db
 data/resumes/
 data/personal-testbench/
 data/personal-live/
+data/personal-workspaces/
 
 # TypeScript
 *.tsbuildinfo

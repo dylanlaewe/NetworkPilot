@@ -1,0 +1,184 @@
+"use client";
+
+import { useRef, useState, useTransition } from "react";
+import { careerStages, emptyProfile, sourceLimit, type ProfileFields } from "@/application/personal-profile/profile";
+import { prepareResume, removeCareerSource, saveCareerProfile, saveCareerSource, suggestCareerProfile } from "./actions";
+import styles from "./personal-info.module.css";
+
+type Props = {
+  profile: { version: number; fields: ProfileFields } | null;
+  model: "unavailable" | "openai" | "rehearsal";
+  retainedText: string;
+  retainedName: string | null;
+};
+type Message = { text: string; error?: boolean };
+
+function Feedback({ message }: { message: Message | null }) {
+  return <div role={message?.error ? "alert" : "status"} className={message?.error ? styles.error : styles.feedback}>{message?.text}</div>;
+}
+
+export function CareerProfileForm({ profile, model, retainedText, retainedName }: Props) {
+  const [fields, setFields] = useState(profile?.fields ?? emptyProfile);
+  const [version, setVersion] = useState(profile?.version ?? 0);
+  const [context, setContext] = useState(retainedText);
+  const [retained, setRetained] = useState(Boolean(retainedText || retainedName));
+  const [retainedFile, setRetainedFile] = useState(retainedName);
+  const [consent, setConsent] = useState(false);
+  const [sourceMessage, setSourceMessage] = useState<Message | null>(null);
+  const [profileMessage, setProfileMessage] = useState<Message | null>(null);
+  const [busy, start] = useTransition();
+  const upload = useRef<HTMLInputElement>(null);
+  const reviewTitle = useRef<HTMLHeadingElement>(null);
+
+  function update<Key extends keyof ProfileFields>(field: Key, value: ProfileFields[Key]) {
+    setFields((current) => ({ ...current, [field]: value }));
+  }
+  function sourceForm() {
+    const form = new FormData();
+    const file = upload.current?.files?.[0];
+    if (file) form.set("resume", file);
+    form.set("context", context);
+    return form;
+  }
+  function run(callback: () => Promise<void>, onFailure: (message: Message) => void) {
+    start(async () => {
+      try {
+        await callback();
+      } catch {
+        onFailure({ text: "The action could not be completed. If your session expired, sign in again.", error: true });
+      }
+    });
+  }
+
+  return <>
+    <section className={styles.section} aria-labelledby="career-source">
+      <h2 id="career-source">Career context <span>Optional</span></h2>
+      <p>Upload a résumé or paste career context. Review the text before sharing it with a model.</p>
+      <div className={styles.fileLine}>
+        <label className={styles.field}>Résumé file
+          <input ref={upload} type="file" accept=".pdf,.txt,.md" disabled={busy} />
+        </label>
+        <button type="button" className={styles.secondary} disabled={busy} onClick={() => run(async () => {
+          setSourceMessage(null);
+          const result = await prepareResume(sourceForm());
+          if (result.error !== undefined) setSourceMessage({ text: result.error, error: true });
+          else {
+            setContext(result.text);
+            setConsent(false);
+            setSourceMessage({ text: "Text is ready to review." });
+          }
+        }, setSourceMessage)}>Read file locally</button>
+      </div>
+      <label className={styles.field}>Career context to review
+        <textarea value={context} maxLength={sourceLimit} rows={6} disabled={busy} onChange={(event) => {
+          setContext(event.target.value);
+          setConsent(false);
+        }} placeholder="Experience, education, skills, or projects you’d like to include" />
+      </label>
+      <details className={styles.disclosure}>
+        <summary>Keep a local copy of the source</summary>
+        <p>This copy stays in this workspace, separate from the Resumes library and its attachments.</p>
+        {retainedFile && <p><a className={styles.inlineLink} href="/personal-info/resume" download>Download {retainedFile}</a></p>}
+        <div className={styles.controls}>
+          <button type="button" className={styles.secondary} disabled={busy} onClick={() => run(async () => {
+            const result = await saveCareerSource(sourceForm());
+            if (result.error !== undefined) setSourceMessage({ text: result.error, error: true });
+            else {
+              setRetained(true);
+              setRetainedFile(result.name);
+              setSourceMessage({ text: "Career source saved locally." });
+            }
+          }, setSourceMessage)}>Save source locally</button>
+          {retained && <button type="button" className={styles.secondary} disabled={busy} onClick={() => run(async () => {
+            await removeCareerSource();
+            setRetained(false);
+            setRetainedFile(null);
+            setContext("");
+            setConsent(false);
+            if (upload.current) upload.current.value = "";
+            setSourceMessage({ text: "Saved source removed." });
+          }, setSourceMessage)}>Remove saved source</button>}
+        </div>
+      </details>
+      <div className={styles.model}>
+        <h3>Profile suggestions</h3>
+        {model === "unavailable" ? <>
+          <p>Model setup needed. You can write and save your profile below.</p>
+          <details className={styles.disclosure}>
+            <summary>Set up OpenAI on this Mac</summary>
+            <p>In Keychain Access, add the approved API credential as a password item named <strong>NetworkPilot Personal Profile OpenAI</strong>. Use your macOS short account name. Restart this workspace with <code>--openai</code> after its port.</p>
+          </details>
+        </> : <>
+          <p>{model === "openai"
+            ? "OpenAI is configured. Generating sends only the career text shown above to OpenAI (gpt-4.1-mini) and may use API credit. Remove any details you prefer to keep on this Mac."
+            : "Fictional model rehearsal. Suggestions use the text above locally and make no model request."}</p>
+          <label className={styles.check}>
+            <input type="checkbox" checked={consent} disabled={busy} onChange={(event) => setConsent(event.target.checked)} />
+            {model === "openai" ? "I agree to send the displayed career text to OpenAI for this request." : "Use the displayed fictional career text for this rehearsal."}
+          </label>
+          <button type="button" className={styles.secondary} disabled={busy || !consent || !context.trim()} onClick={() => run(async () => {
+            setConsent(false);
+            setSourceMessage({ text: model === "openai" ? "Requesting suggestions…" : "Reading fictional career text…" });
+            const result = await suggestCareerProfile(context, consent);
+            if (result.error !== undefined) setSourceMessage({ text: result.error, error: true });
+            else {
+              setFields((current) => ({
+                ...current,
+                headline: result.suggestions.headline || current.headline,
+                background: result.suggestions.background || current.background,
+              }));
+              setSourceMessage({ text: "Suggestions are ready. Review and edit them before saving." });
+              setProfileMessage({ text: "Review the suggested headline and background before saving." });
+              reviewTitle.current?.focus();
+            }
+          }, setSourceMessage)}>Generate suggestions</button>
+        </>}
+      </div>
+      <Feedback message={sourceMessage} />
+    </section>
+
+    <form className={styles.section} aria-labelledby="review-profile" onSubmit={(event) => {
+      event.preventDefault();
+      run(async () => {
+        const result = await saveCareerProfile(version, fields);
+        if ("error" in result) setProfileMessage({ text: result.error, error: true });
+        else {
+          setVersion(result.profile.version);
+          setFields(result.profile.fields);
+          setProfileMessage({ text: "Profile saved on this Mac." });
+        }
+      }, setProfileMessage);
+    }}>
+      <h2 ref={reviewTitle} id="review-profile" tabIndex={-1}>{version ? "Your profile" : "Review your profile"}</h2>
+      <fieldset className={styles.profileFields} disabled={busy}>
+        <label className={styles.field}>Name<input value={fields.name} maxLength={100} onChange={(event) => update("name", event.target.value)} autoComplete="name" /></label>
+        <label className={styles.field}>Professional headline<input value={fields.headline} maxLength={160} onChange={(event) => update("headline", event.target.value)} /></label>
+        <label className={styles.field}>Background<textarea rows={5} value={fields.background} maxLength={4000} onChange={(event) => update("background", event.target.value)} /></label>
+      </fieldset>
+      <fieldset className={styles.goals} disabled={busy}>
+        <legend>What would you like to do?</legend>
+        <label className={styles.check}><input type="checkbox" checked={fields.findJob} onChange={(event) =>
+          setFields((current) => ({ ...current, findJob: event.target.checked, stage: event.target.checked ? current.stage : "" }))} />Find a job</label>
+        {fields.findJob && <div className={styles.jobDetails}>
+          <label className={styles.field}>Career stage
+            <select value={fields.stage} onChange={(event) => update("stage", event.target.value as ProfileFields["stage"])}>
+              <option value="">Select a stage (optional)</option>
+              {careerStages.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+            </select>
+          </label>
+          <label className={styles.field}>Target roles <span>Optional</span>
+            <input value={fields.targetRoles} maxLength={500} onChange={(event) => update("targetRoles", event.target.value)} />
+          </label>
+        </div>}
+        <label className={styles.check}><input type="checkbox" checked={fields.growNetwork} onChange={(event) => update("growNetwork", event.target.checked)} />Grow my network</label>
+        <label className={styles.field}>Another goal <span>Optional</span>
+          <input value={fields.customGoal} maxLength={240} onChange={(event) => update("customGoal", event.target.value)} />
+        </label>
+      </fieldset>
+      <div className={styles.controls}>
+        <button className={styles.primary} disabled={busy}>Save profile</button>
+        <Feedback message={profileMessage} />
+      </div>
+    </form>
+  </>;
+}
