@@ -2,7 +2,12 @@ export function personalApolloStatus(code?: string) {
   if (!code) return null;
   const messages: Record<string, string> = {
     verified: "Verified work email added. Open the candidate to review draft eligibility.",
-    "details-updated": "Apollo contact details updated.",
+    "details-updated": "Verified contacts are ready below.",
+    "personal-apollo-no-verified-results": "Apollo did not return any new results with both a full name and a verified work email.",
+    "personal-apollo-no-new-lookups": "There are no new matches eligible for verification on this page.",
+    "personal-apollo-lookup-preflight-required": "Check the included-credit requirements before verifying work emails.",
+    "personal-apollo-lookup-count-invalid": "Choose between 1 and 5 people to verify.",
+    "personal-apollo-draft-recipient-unverified": "This result needs a full name and verified work email before you can create a draft.",
     "personal-apollo-filters-invalid": "Enter at least one job title and check the length of the search filters.",
     "personal-apollo-industry-unsupported": "Apollo rejected one or more industry names. Use the exact Apollo industry names or remove the industry filters and try again.",
     "personal-apollo-group-not-run": "Search paused before this group. Resolve the Apollo error above, then search this group again.",

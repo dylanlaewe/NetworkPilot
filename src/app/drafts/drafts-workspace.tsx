@@ -12,7 +12,6 @@ import {
   type RefObject,
 } from "react";
 import { useFormStatus } from "react-dom";
-import { PersonalApolloLookup, type ApolloLookupAvailability } from "@/app/personal-apollo-lookup";
 import { saveLivePersonalDraftEdit } from "@/app/personal-apollo-actions";
 import {
   confirmAlreadySent,
@@ -347,7 +346,6 @@ export function DraftsWorkspace({
   sendAction = sendDraft,
   simulated = false,
   personalLive = false,
-  personalLookupAvailability = "configuration",
 }: {
   drafts: WorkspaceDraft[];
   resumes: WorkspaceResume[];
@@ -365,7 +363,6 @@ export function DraftsWorkspace({
   sendAction?: (formData: FormData) => void | Promise<void>;
   simulated?: boolean;
   personalLive?: boolean;
-  personalLookupAvailability?: ApolloLookupAvailability;
 }) {
   const [bucketSelection, setBucketSelection] = useState<BucketSelection>(bucketNavigation?.selected ?? "all");
   const [earlyCareerOnly, setEarlyCareerOnly] = useState(Boolean(bucketNavigation?.earlyCareerOnly));
@@ -1278,7 +1275,7 @@ export function DraftsWorkspace({
                         <small role="status">{saveError ?? (draftSaved ? selected.personalDraft ? "Draft saved" : "Saved in this browser" : selectedEdit ? "Unsaved changes" : "")}</small>
                       </div>
                     ) : null}
-                    {personalLive && selected.personalLookup && selected.state === "ready" ? <PersonalApolloLookup {...selected.personalLookup} availability={personalLookupAvailability} fromDraft /> : null}
+                    {personalLive && selected.personalLookup && selected.state === "ready" ? <Link href={`/candidates?bucket=${selected.personalLookup.bucket}&findMore=true&liveSearch=${encodeURIComponent(selected.personalLookup.searchId)}#verified-work-emails`}>Verify work emails in Candidates</Link> : null}
                     {personalLive && !primaryReason && (selected.state === "ready" || selected.state === "approved") ? (
                       <details>
                         <summary>Create Gmail draft</summary>

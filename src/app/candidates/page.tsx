@@ -23,10 +23,9 @@ import {loadSourcingUsage} from "@/infrastructure/sqlite/sourcing-limits";
 import {personalTestbenchEnabled} from "@/infrastructure/sqlite/personal-testbench";
 import {listPersonalGoals} from "@/infrastructure/sqlite/personal-discovery-goals";
 import {assessPersonalGoal,PERSONAL_ENRICHMENT_CAP,PERSONAL_FIXTURE_INDUSTRIES} from "@/domain/candidates/personal-discovery";
-import {availablePersonalSearches, personalLiveEnabled, personalLiveApolloConfigured, personalLiveUsage, personalLookupAvailability, personalSearchGroups, readPersonalSearch, readPersonalApolloDetails, readPersonalLocalDrafts, personalCandidateId} from "@/infrastructure/sqlite/personal-live-discovery";
+import {availablePersonalSearches, personalLiveEnabled, personalLiveApolloConfigured, personalLiveUsage, personalLookupAvailability, personalSearchGroups, readPersonalSearch, readPersonalApolloDetails, readPersonalLocalDrafts, personalCandidateId, personalVerifiedRecipient, personalResultIsDismissed, personalSearchLookupTargets} from "@/infrastructure/sqlite/personal-live-discovery";
 import {TARGET_COMPANIES} from "@/domain/targeting";
 import type {ApolloLookupAvailability} from "@/app/personal-apollo-lookup";
-import {personalSearchName} from "@/domain/candidates/personal-live-search";
 import {PersonalLiveSearchForm} from "./personal-live-search-form";
 import {personalApolloStatus} from "@/app/personal-apollo-status";
 import {LiveApolloResults} from "./live-apollo-results";
@@ -139,7 +138,8 @@ async function renderCandidatesPage({
   }
   let lookupAvailability: ApolloLookupAvailability = "configuration";
   const drafted = new Set<string>();
-  const personDetails = new Map<string, {name: string; verified: boolean}>();
+  const personDetails = new Map<string, {name:string;email:string;dismissed:boolean}>();
+  let lookupMaximum = 0;
   const sources = new Map<string, ReturnType<typeof operationalRepository.listImportedCandidates>[number]["source"]>();
   try {
     sourcingUsage=loadSourcingUsage(operationalRepository,apolloConfig);
@@ -157,8 +157,13 @@ async function renderCandidatesPage({
       for (const draft of readPersonalLocalDrafts(operationalRepository)) drafted.add(personalCandidateId(draft.record.providerRecordId));
       for (const {record} of searches.flatMap(search => search.matches)) {
         const person = readPersonalApolloDetails(operationalRepository, record.providerRecordId) ?? sources.get(personalCandidateId(record.providerRecordId));
-        if (person) personDetails.set(record.providerRecordId, {name: personalSearchName(person), verified: person.email.verificationStatus === "verified"});
+        const verified = personalVerifiedRecipient(person);
+        if (verified) personDetails.set(record.providerRecordId, {...verified, dismissed:personalResultIsDismissed(operationalRepository, record.providerRecordId)});
       }
+      const visibleSearches = scopedBucket ? [searchesByGroup[scopedBucket]] : Object.values(searchesByGroup);
+      const visibleSearchIds = [...new Set(visibleSearches.flatMap(search => search ? [search.id] : []))];
+      if (visibleSearchIds.length && selectedBucket !== "legacy")
+        lookupMaximum = personalSearchLookupTargets(operationalRepository, visibleSearchIds, selectedBucket, 5).length;
     }
   } finally {operationalRepository.close();}
   const goal = liveSearch?.goal ?? goals?.find(goal => goal.id === params.goal) ?? goals?.[0];
@@ -195,7 +200,7 @@ async function renderCandidatesPage({
   const companyChoices = TARGET_COMPANIES.filter(company => company.enabled).map(company => company.canonicalName);
   const liveCounts = Object.fromEntries(RECIPIENT_BUCKETS.map(bucket => [bucket, new Set([
     ...classifiedRows.filter(row => row.recipientBucket?.bucket === bucket).map(row => row.id),
-    ...(searchesByGroup[bucket]?.matches ?? []).filter(match => (match.bucket ?? searchesByGroup[bucket]?.bucket) === bucket)
+    ...(searchesByGroup[bucket]?.matches ?? []).filter(match => (match.bucket ?? searchesByGroup[bucket]?.bucket) === bucket && !personDetails.get(match.record.providerRecordId)?.dismissed)
       .map(match => personalCandidateId(match.record.providerRecordId)),
   ]).size])) as RecipientBucketCounts;
   const refresh = live ? <PersonalLiveSearchForm key={
@@ -296,7 +301,7 @@ async function renderCandidatesPage({
         liveSearchIds={liveSearchIds}
         liveResults={(liveSearch || Object.keys(groupErrors).length || scopedBucket && params.findMore === "true") && selectedBucket !== "legacy" && live ? (
           <LiveApolloResults byGroup={searchesByGroup} drafted={drafted} details={personDetails} viewBucket={selectedBucket}
-            availability={lookupAvailability} retained={liveSearchIds} errors={groupErrors} />
+            availability={lookupAvailability} retained={liveSearchIds} errors={groupErrors} lookupMaximum={lookupMaximum} />
         ) : null}
       />
     </NetworkCommandShell>

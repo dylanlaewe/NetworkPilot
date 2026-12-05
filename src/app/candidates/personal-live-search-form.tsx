@@ -1,17 +1,18 @@
 "use client";
 
-import {useId, useState, type KeyboardEvent} from "react";
+import {useEffect, useId, useState, type KeyboardEvent} from "react";
 import {useFormStatus} from "react-dom";
 import { BUCKET_LABELS, RECIPIENT_BUCKETS, type RecipientBucket } from "@/domain/recipient-buckets";
 import { PERSONAL_TARGET_ROLES } from "@/domain/candidates/personal-discovery";
 import { normalizeSearchText, type PersonalLiveSearchCriteria } from "@/domain/candidates/personal-live-search";
+import type {PersonalReferenceChoice} from "@/domain/candidates/reference-catalog";
 import { searchLivePersonalCandidates } from "@/app/personal-apollo-actions";
 import styles from "./candidates-command.module.css";
 import transaction from "@/app/transactional-surface.module.css";
 
 const industries = ["financial services", "computer software", "information technology & services", "hospital & health care", "industrial automation", "higher education", "research", "retail"];
 
-function SearchChips({label, name, choices, initial, maxLength = 100}: {
+function SearchChips({label, name, choices, initial, maxLength = 120}: {
   label: string; name: string; choices: readonly string[]; initial: readonly string[]; maxLength?: number;
 }) {
   const uid = useId();
@@ -19,18 +20,45 @@ function SearchChips({label, name, choices, initial, maxLength = 100}: {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
+  const [browseCount, setBrowseCount] = useState(25);
+  const [result, setResult] = useState<{query: string; options: PersonalReferenceChoice[]; next: number | null; count: number} | null>(null);
   const normalized = normalizeSearchText(query);
-  const remaining = choices.filter(choice => normalizeSearchText(choice).includes(normalized) &&
-    !selected.some(value => normalizeSearchText(value) === normalizeSearchText(choice))).slice(0, 7);
-  const custom = normalized && !choices.some(choice => normalizeSearchText(choice) === normalized) &&
+  const directory = name === "title" || name === "company";
+  useEffect(() => {
+    if (!directory || !open) return;
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const options: PersonalReferenceChoice[] = [];
+        let next: number | null = 0, count = 0;
+        while (next !== null && options.length < browseCount) {
+          const response = await fetch(`/api/personal/reference?${new URLSearchParams({kind:name,q:normalized,offset:String(next)})}`, {signal:controller.signal});
+          if (!response.ok) throw new Error("personal-catalog-unavailable");
+          const data = await response.json() as {choices: PersonalReferenceChoice[]; next: number | null; count: number};
+          options.push(...data.choices); next = data.next; count = data.count;
+        }
+        if (!controller.signal.aborted) setResult({query:normalized,options,next,count});
+      } catch { if (!controller.signal.aborted) setResult(null); }
+    }, normalized ? 120 : 0);
+    return () => {clearTimeout(timer);controller.abort();};
+  }, [directory, name, open, normalized, browseCount]);
+  const activeResult = result?.query === normalized ? result : null;
+  const suggestions = activeResult?.options ?? choices.filter(choice => normalizeSearchText(choice).includes(normalized)).map(label => ({label,detail:undefined}));
+  const remaining = suggestions.filter(({label}) => !selected.some(value => normalizeSearchText(value) === normalizeSearchText(label)));
+  const custom = normalized && !suggestions.some(choice => normalizeSearchText(choice.label) === normalized) &&
     !selected.some(value => normalizeSearchText(value) === normalized) ? query.trim() : "";
-  const options = [...remaining, ...(custom ? [custom] : [])];
+  const options = [...remaining, ...(custom ? [{label:custom,detail:undefined,custom:true}] : []),
+    ...(activeResult?.next != null && browseCount < 100 ? [{label:"Show more suggestions", detail:undefined, more:true}] : [])];
   const expanded = open && options.length > 0 && selected.length < 12;
   function add(value: string) {
     const next = value.trim();
     if (next && selected.length < 12 && !selected.some(item => normalizeSearchText(item) === normalizeSearchText(next)))
       setSelected([...selected, next]);
-    setQuery(""); setActive(-1);
+    setQuery(""); setActive(-1); setBrowseCount(25);
+  }
+  function choose(option: (typeof options)[number]) {
+    if ("more" in option) {setBrowseCount(browseCount + 25); return;}
+    add(option.label);
   }
   function keyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
@@ -39,7 +67,9 @@ function SearchChips({label, name, choices, initial, maxLength = 100}: {
       setActive(event.key === "ArrowDown" ? (active + 1) % options.length : (active <= 0 ? options.length - 1 : active - 1));
     } else if (event.key === "Escape") {event.preventDefault(); setOpen(false); setActive(-1);}
     else if ((event.key === "Enter" || event.key === ",") && (query.trim() || active >= 0)) {
-      event.preventDefault(); add(options[active] ?? remaining.find(choice => normalizeSearchText(choice) === normalized) ?? query);
+      event.preventDefault();
+      const option=options[active] ?? remaining.find(choice => normalizeSearchText(choice.label) === normalized);
+      if(option)choose(option);else add(query);
     }
   }
   return <div className={styles.personalTypeahead}>
@@ -49,23 +79,28 @@ function SearchChips({label, name, choices, initial, maxLength = 100}: {
       aria-activedescendant={expanded && active >= 0 ? `${uid}-${active}` : undefined}
       placeholder={`Search or add ${name === "title" ? "a role" : name === "industry" ? "an industry" : "a company or domain"}`}
       value={query} maxLength={maxLength} autoComplete="off" onFocus={() => setOpen(true)} onBlur={() => {setOpen(false);setActive(-1);}}
-      onChange={event => {setQuery(event.target.value);setActive(-1);setOpen(true);}} onKeyDown={keyDown} />
-    <ul className={styles.personalTypeaheadOptions} id={`${uid}-options`} role="listbox" aria-label={label} hidden={!expanded}>
-      {options.map((option, index) => <li key={option} role="option" id={`${uid}-${index}`} aria-selected={active === index}
-        onPointerDown={event => event.preventDefault()} onClick={() => add(option)}>{option === custom ? `Add “${option}”` : option}</li>)}
-    </ul>
+      onChange={event => {setQuery(event.target.value);setActive(-1);setOpen(true);setBrowseCount(25);}} onKeyDown={keyDown} />
     <div className={styles.personalSearchChips} aria-live="polite">
       {selected.map(value => <span key={value}>
         <input type="hidden" name={name} value={value} />
         <button type="button" aria-label={`Remove ${value}`} onClick={() => setSelected(selected.filter(item => item !== value))}>{value} <span aria-hidden="true">×</span></button>
       </span>)}
     </div>
+    {activeResult && open ? <small role="status">{activeResult.count.toLocaleString()} {normalized ? "matches in the directory" : "directory entries"}</small> : null}
+    <ul className={styles.personalTypeaheadOptions} id={`${uid}-options`} role="listbox" aria-label={label} hidden={!expanded}>
+      {options.map((option, index) => <li key={option.label} role="option" id={`${uid}-${index}`} aria-selected={active === index}
+        ref={node => { if (active === index) node?.scrollIntoView({block:"nearest"}); }}
+        onPointerDown={event => event.preventDefault()} onClick={() => choose(option)}>
+        {"custom" in option ? `Add “${option.label}”` : option.label}
+        {option.detail ? <small>{option.detail}</small> : null}
+      </li>)}
+    </ul>
   </div>;
 }
 
 function SearchSubmit() {
   const {pending} = useFormStatus();
-  return <button className={transaction.primary} disabled={pending}>{pending ? "Searching…" : "Search Apollo"}</button>;
+  return <button className={`${transaction.primary} ${styles.livePrimary}`} disabled={pending}>{pending ? "Searching…" : "Search Apollo"}</button>;
 }
 
 export function PersonalLiveSearchForm({ initial, bucket, available, requestId, retained, companies }: {
@@ -83,7 +118,7 @@ export function PersonalLiveSearchForm({ initial, bucket, available, requestId, 
     {!bucket ? <fieldset className={styles.personalSearchGroups}>
       <legend>Who do you want to meet?</legend>
       {RECIPIENT_BUCKETS.map(group => <label key={group}>
-        <input type="checkbox" name="groups" value={group} defaultChecked={selected.includes(group)} /> {BUCKET_LABELS[group]}
+        <input type="checkbox" name="groups" value={group} defaultChecked={selected.includes(group)} /> <i data-cutout-checkbox aria-hidden="true" /> {BUCKET_LABELS[group]}
       </label>)}
     </fieldset> : null}
     <div className={styles.personalSearchFilters}>

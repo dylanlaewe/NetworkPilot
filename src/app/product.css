@@ -85,6 +85,11 @@ html body[data-personal-square="true"] :where(*:not(svg, svg *), *::before, *::a
   clip-path: none !important;
 }
 
+html body[data-personal-square="true"] [data-cutout-checkbox],
+html body[data-personal-square="true"] [data-cutout-checkbox]::before {
+  clip-path: polygon(4% 10%, 11% 0%, 69% 0%, 100% 29%, 100% 90%, 90% 100%, 29% 100%, 0% 71%) !important;
+}
+
 html body[data-personal-square="true"] input[type="radio"] {
   appearance: none;
   width: 15px;

@@ -7,7 +7,7 @@ import { migrateTestDatabase } from "./test-migrations";
 import { savePersonalGoal } from "./personal-discovery-goals";
 import {
   availablePersonalSearches, createPersonalLocalDraft, personalLiveUsage, personalLocalDraftReviews, personalLookupAvailability, readPersonalApolloDetails, readPersonalLocalDrafts, refreshPersonalApolloBalance, revealPersonalWorkEmail, savePersonalDraftEdit,
-  searchPersonalApollo, setIncludedEnrichment,
+  searchPersonalApollo, setIncludedEnrichment, verifyPersonalSearchRecipients, personalVerifiedRecipient, personalResultIsDismissed, setPersonalResultDismissed,
 } from "./personal-live-discovery";
 import type { ApolloHttpTransport } from "@/infrastructure/providers/apollo/types";
 import { parsePersonalLiveCriteria, personalSearchName } from "@/domain/candidates/personal-live-search";
@@ -250,5 +250,40 @@ describe("isolated Personal Apollo operations", () => {
     expect(personalLiveUsage(repository)).toMatchObject({
       searches: 0, requests: 1, enrichments: 0, confirmed: 0, balance: { leadCreditsRemaining: 1 },
     });
+  });
+
+  it("requires batch consent, honors the selected bound, reuses verified results, and only hides the row", async () => {
+    const wire = transport(response({people:[person, {...person, id:"other-match"}]}), response(credit), response(credit), response({
+      person: {...person, last_name:"Fixture", email:"pat@fixture-labs.example", email_status:"verified"},
+      match_confidence:"high",
+    }));
+    const criteria = parsePersonalLiveCriteria({title:"Product Analyst", groups:["peers"], company:"", industries:[], targetRoles:true});
+    const saved = await searchPersonalApollo(repository, {id:"batch-search", criteria, scopedGroup:"peers"}, wire);
+    const requisition = {requestId:"batch-verify", searches:[saved!.id], group:"peers", max:1};
+    const selection = {searchId:saved!.id, personId:person.id, requireVerified:true};
+    await expect(verifyPersonalSearchRecipients(repository, requisition, wire)).rejects.toThrow("preflight-required");
+    expect(() => createPersonalLocalDraft(repository, selection)).toThrow("recipient-unverified");
+    expect(() => setPersonalResultDismissed(repository, saved!.id, person.id, true)).toThrow("recipient-unverified");
+    setIncludedEnrichment(repository,true);
+    await refreshPersonalApolloBalance(repository, wire);
+    await expect(verifyPersonalSearchRecipients(repository, {...requisition,max:6},wire)).rejects.toThrow("count-invalid");
+    await expect(verifyPersonalSearchRecipients(repository, requisition, wire)).resolves.toEqual({attempted:1, verified:1});
+    expect(wire.request).toHaveBeenCalledTimes(4);
+    expect(personalVerifiedRecipient(readPersonalApolloDetails(repository, person.id))).toEqual({name:"Pat Fixture",email:"pat@fixture-labs.example"});
+    const draftId = createPersonalLocalDraft(repository, selection);
+    const before = readPersonalLocalDrafts(repository);
+    setPersonalResultDismissed(repository, saved!.id, person.id, true);
+    expect(personalResultIsDismissed(repository, person.id)).toBe(true);
+    expect(() => createPersonalLocalDraft(repository, selection)).toThrow("recipient-unverified");
+    expect(readPersonalLocalDrafts(repository)).toEqual(before);
+    setPersonalResultDismissed(repository, saved!.id, person.id, false);
+    expect(personalResultIsDismissed(repository, person.id)).toBe(false);
+    expect(createPersonalLocalDraft(repository, selection)).toBe(draftId);
+    const noEnrichment = transport(response(credit));
+    await refreshPersonalApolloBalance(repository,noEnrichment);
+    await expect(verifyPersonalSearchRecipients(repository, requisition, noEnrichment)).rejects.toThrow("in-progress-or-uncertain");
+    const cached = await searchPersonalApollo(repository,{id:"cached-search",criteria,scopedGroup:"peers"},transport(response({people:[person]})));
+    await expect(verifyPersonalSearchRecipients(repository,{...requisition,requestId:"batch-cached",searches:[cached!.id]},noEnrichment)).resolves.toEqual({attempted:0,verified:0});
+    expect(noEnrichment.request).toHaveBeenCalledTimes(1);
   });
 });

@@ -675,11 +675,7 @@ function CandidatesWorkspaceView({
           <h1>Candidates</h1>
           <p>
               <strong>{live && bucketNavigation && bucketSelection !== "legacy" ? (bucketSelection === "all" ? bucketNavigation.total : bucketNavigation.counts[bucketSelection] ?? 0) : rows.length}</strong> {live && liveResults ? "shown" : rows.length === 1 ? "person" : "people"}
-            {!isFirstRun ? (
-              <span>
-                {" "}· {visibleActionable} ready for drafts
-              </span>
-            ) : null}
+            {!isFirstRun && !(live && liveResults) ? <span> · {visibleActionable} ready for drafts</span> : null}
           </p>
         </div>
         {!isFirstRun ? findPeopleControl : null}
@@ -691,7 +687,7 @@ function CandidatesWorkspaceView({
         </section>
       ) : null}
       {liveResults}
-      {!isFirstRun ? (
+      {!isFirstRun && (!liveResults || scopeCandidates.length > 0) ? (
         <div className={styles.controlBar}>
           <div className={styles.tools}>
             <label className={styles.search}>
@@ -894,7 +890,7 @@ function CandidatesWorkspaceView({
           ) : sourcingAction}
         </section>
       ) : null}
-      {rows.length === 0 ? (
+      {rows.length === 0 ? (liveResults && !hasCandidateFilters ? null : (
         <div
           className={`${styles.empty} ${showScopedConfirmation ? styles.expandedSourcingEmpty : ""}`}
         >
@@ -916,7 +912,7 @@ function CandidatesWorkspaceView({
               ) : null}
             </>
           )}
-        </div>
+        </div>)
       ) : (
         <div className={styles.work}>
           <div

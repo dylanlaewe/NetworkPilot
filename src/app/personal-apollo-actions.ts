@@ -7,8 +7,8 @@ import { createHash } from "node:crypto";
 import { parsePersonalLiveCriteria } from "@/domain/candidates/personal-live-search";
 import { RECIPIENT_BUCKETS } from "@/domain/recipient-buckets";
 import {
-  createPersonalLocalDraft, openPersonalLive, refreshPersonalApolloBalance, revealPersonalWorkEmail,
-  savePersonalDraftEdit, searchPersonalApollo, setIncludedEnrichment,
+  createPersonalLocalDraft, openPersonalLive, refreshPersonalApolloBalance,
+  savePersonalDraftEdit, searchPersonalApollo, setIncludedEnrichment, setPersonalResultDismissed, verifyPersonalSearchRecipients,
 } from "@/infrastructure/sqlite/personal-live-discovery";
 
 function safeStatus(error: unknown) {
@@ -101,7 +101,7 @@ export async function createLivePersonalDraft(form: FormData) {
   const bucket = viewBucket(form.get("bucket"));
   const repository = await openLocalApolloAction();
   let id: string | undefined, status: string | undefined;
-  try { id = createPersonalLocalDraft(repository, { searchId, personId }); }
+  try { id = createPersonalLocalDraft(repository, { searchId, personId, requireVerified: true }); }
   catch (error) { status = safeStatus(error); }
   finally { repository.close(); }
   if (!id) {
@@ -114,25 +114,31 @@ export async function createLivePersonalDraft(form: FormData) {
   redirect(`/drafts?${new URLSearchParams({ candidate: id, bucket })}`);
 }
 
-export async function revealLivePersonalEmail(form: FormData) {
+export async function verifyLivePersonalSearch(form: FormData) {
   if (form.get("confirmation") !== "included-credit-confirmed") throw new Error("personal-apollo-credit-confirmation-required");
-  const searchId = String(form.get("searchId") ?? "");
   const bucket = viewBucket(form.get("bucket"));
   const query = new URLSearchParams({ bucket, findMore: "true" });
-  appendRetainedSearches(query, form, searchId);
-  const fromDraft = form.get("fromDraft") === "true";
+  appendRetainedSearches(query, form);
   const repository = await openLocalApolloAction();
   try {
-    await revealPersonalWorkEmail(repository, { searchId, personId: String(form.get("personId") ?? "") });
-    query.set("apolloStatus", "details-updated");
+    const result = await verifyPersonalSearchRecipients(repository, {
+      requestId: String(form.get("requestId") ?? ""), searches: query.getAll("liveSearch"), group: bucket, max: Number(form.get("limit")),
+    });
+    query.set("apolloStatus", result.verified ? "details-updated" : result.attempted ? "personal-apollo-no-verified-results" : "personal-apollo-no-new-lookups");
   } catch (error) {
     query.set("apolloStatus", safeStatus(error));
   } finally { repository.close(); }
   revalidatePath("/");
   revalidatePath("/candidates");
   revalidatePath("/drafts");
-  if (fromDraft) redirect(`/drafts?${new URLSearchParams({ candidate: `zz-import:apollo:${String(form.get("personId") ?? "")}`, bucket, apolloStatus: query.get("apolloStatus") ?? "" })}`);
   redirect(`/candidates?${query}`);
+}
+
+export async function dismissLivePersonalResult(searchId: string, personId: string, dismissed: boolean) {
+  const repository = await openLocalApolloAction();
+  try { setPersonalResultDismissed(repository, searchId, personId, dismissed); }
+  finally { repository.close(); }
+  revalidatePath("/candidates");
 }
 
 export async function checkLivePersonalBalance(form: FormData) {

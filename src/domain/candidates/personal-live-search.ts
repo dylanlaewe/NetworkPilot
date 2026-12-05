@@ -2,6 +2,8 @@ import type { CandidateSourceRecord } from "./types";
 import { classifyRecruiter } from "@/domain/recruiters";
 import { RECIPIENT_BUCKETS, type RecipientBucket } from "@/domain/recipient-buckets";
 import { normalizeGoalDomain, PERSONAL_TARGET_ROLES, personalGoalTitles } from "./personal-discovery";
+import { AUTHORITATIVE_OPERATING_COMPANY_DOMAINS } from "@/domain/targeting/authoritative-company-registry";
+import { TARGET_COMPANIES } from "@/domain/targeting";
 
 export interface PersonalLiveSearchCriteria {
   titles: string[];
@@ -16,11 +18,11 @@ export const normalizeSearchText = (text: string) => text.normalize("NFKC").trim
 
 export function parsePersonalLiveCriteria(input: { title: string; groups: string[]; company: string; industries: string[]; companies?: string[]; targetRoles?: boolean }): PersonalLiveSearchCriteria {
   const entries = (list: string[]) => [...new Map(list.map(value => [normalizeSearchText(value), value.trim()])).values()].filter(Boolean);
-  const titles = entries(input.title.split(/[,;\n]/));
+  const titles = entries(input.title.split(input.targetRoles ? /\n/ : /[,;\n]/));
   const company = input.company.trim();
   const companies = entries(input.companies ?? []);
   const industries = entries(input.industries.flatMap(industry => industry.split(/[,;\n]/)));
-  if (!titles.length || titles.length > 12 || titles.some(title => title.length > 100) || company.length > 160 ||
+  if (!titles.length || titles.length > 12 || titles.some(title => title.length > 120) || company.length > 160 ||
       companies.length > 12 || companies.some(value => value.length > 160) ||
       industries.length > 12 || industries.some(industry => industry.length > 100) ||
       [...titles, ...industries, company, ...companies].some(value => /[\u0000-\u001f\u007f]/.test(value)))
@@ -91,6 +93,12 @@ export function exactCompanyDomain(company: string): string | undefined {
   try { return normalizeGoalDomain(company) || undefined; } catch { return undefined; }
 }
 
+export function matchesPersonalCompany(selection: string, employer: {name: string; domain?: string}) {
+  const expected = normalizeSearchText(selection), name = normalizeSearchText(employer.name), domain = normalizeSearchText(employer.domain ?? "");
+  return expected === domain || expected === name || TARGET_COMPANIES.some(company =>
+    normalizeSearchText(company.canonicalName) === expected && domain === AUTHORITATIVE_OPERATING_COMPANY_DOMAINS[company.id]);
+}
+
 export function personalSearchName(record: CandidateSourceRecord): string {
   const { firstName, lastName } = record.person;
   const obscured = record.fieldProvenance.person?.sourceFields?.includes("apollo.person.last_name_obfuscated") ?? false;
@@ -122,11 +130,7 @@ export function assessPersonalLiveResult(criteria: PersonalLiveSearchCriteria, r
   const bucket = personalLiveTitleGroup(record);
   if (!bucket || !criteria.groups.includes(bucket)) return undefined;
   const companies = criteria.companies ?? (criteria.company ? [criteria.company] : []);
-  if (companies.length && !companies.some(company => {
-    const domain = exactCompanyDomain(company);
-    return domain ? normalizeSearchText(record.currentOrganization.domain ?? "") === domain
-      : normalizeSearchText(record.currentOrganization.name) === normalizeSearchText(company);
-  })) return undefined;
+  if (companies.length && !companies.some(company => matchesPersonalCompany(company, record.currentOrganization))) return undefined;
   if (criteria.industries.length && (record.industrySignals.length || !industryFilterApplied) &&
       !record.industrySignals.some(industry => criteria.industries.some(selection => normalizeSearchText(selection) === normalizeSearchText(industry))))
     return undefined;

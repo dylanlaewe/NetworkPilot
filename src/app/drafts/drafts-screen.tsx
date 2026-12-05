@@ -8,8 +8,7 @@ import { activeDrafts } from "@/application/product-workflow";
 import { loadCommandCenterDraftReviews } from "@/infrastructure/sqlite/command-center-drafts";
 import { loadDailyCommandCenter } from "@/infrastructure/sqlite/daily-command-center";
 import { personalTestbenchEnabled } from "@/infrastructure/sqlite/personal-testbench";
-import { openPersonalLive, personalLiveEnabled, personalLiveUsage, personalLookupAvailability } from "@/infrastructure/sqlite/personal-live-discovery";
-import type { ApolloLookupAvailability } from "@/app/personal-apollo-lookup";
+import { personalLiveEnabled } from "@/infrastructure/sqlite/personal-live-discovery";
 import { personalApolloStatus } from "@/app/personal-apollo-status";
 import { DraftsWorkspace } from "./drafts-workspace";
 import { buildWorkspaceDrafts, buildWorkspaceResumes } from "./workspace-data";
@@ -125,11 +124,6 @@ export async function DraftsScreen({
 }) {
   const simulated = personalTestbenchEnabled();
   const personalLive = personalLiveEnabled();
-  let lookupAvailability: ApolloLookupAvailability = "configuration";
-  if (personalLive) {
-    const repository = openPersonalLive(true);
-    try { lookupAvailability = personalLookupAvailability(personalLiveUsage(repository)); } finally { repository.close(); }
-  }
   const workflowPromise = loadCommandCenterDraftReviews();
   const commandCenter = loadDailyCommandCenter();
   const workflow = await workflowPromise;
@@ -200,7 +194,6 @@ export async function DraftsScreen({
       gmailAvailable={simulated || workflow.gmail.readiness.available}
       simulated={simulated}
       personalLive={personalLive}
-      personalLookupAvailability={lookupAvailability}
       gmailReason={
         workflow.gmail.readiness.reason
           ? humanDraftError(workflow.gmail.readiness.reason)
