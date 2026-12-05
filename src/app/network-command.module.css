@@ -35,3 +35,14 @@
   .mobileNav a{position:relative;min-width:0;min-height:58px;display:grid;place-items:center;align-content:center;gap:3px;padding:4px 2px;color:#5f6269;font-size:10px;text-align:center;text-decoration:none}.mobileNav a[aria-current="page"]{color:var(--ink);font-weight:620}.mobileNav a[aria-current="page"]::before{content:"";position:absolute;top:0;width:26px;height:3px;border-radius:0 0 2px 2px;background:var(--accent)}.mobileNav .icon{width:19px;height:19px}
 }
 @media(prefers-reduced-motion:reduce){.shell *,.shell *::before,.shell *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+.mobileSettings {
+  display: inline-grid;
+  margin-inline-start: auto;
+  min-width: 44px;
+  min-height: 44px;
+  place-items: center;
+  border-radius: 8px;
+  color: inherit;
+}
+.mobileSettings svg { width: 19px; height: 19px; }
+.brand .brandMark { --brand-face: #f5f4f1; --brand-top: #9b9ea5; --brand-side: #55585f; }

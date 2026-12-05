@@ -143,9 +143,7 @@ describe("v1 daily workflow UX", () => {
     expect(workspace).toContain("Find people");
     expect(actions).toContain("sendStatus=sent");
     expect(actions).not.toContain("/sent?sendStatus=sent");
-    expect(actions).toContain(
-      'code==="draft-stale")redirect(`/drafts?candidate=',
-    );
+    expect(actions).toMatch(/code === "draft-stale"\)\s*redirect\(`\/drafts\?candidate=/);
     expect(
       source("src/application/command-center-drafts/index.ts"),
     ).toContain('"draft-stale":"This draft changed');

@@ -44,6 +44,7 @@ export function CandidateRefreshControl({
   legacyView = false,
   requestId,
   readiness,
+  simulated = false,
   open = false,
 }: {
   available: number;
@@ -57,6 +58,7 @@ export function CandidateRefreshControl({
   legacyView?: boolean;
   requestId?: string;
   readiness?: ScopedDiscoveryReadiness;
+  simulated?: boolean;
   open?: boolean;
 }) {
   const [preset, setPreset] = useState<"5" | "10" | "custom">("5");
@@ -149,7 +151,7 @@ export function CandidateRefreshControl({
       <div ref={panelRef} className={transactionStyles.menu}>
         <header className={transactionStyles.heading}>
           <h3>Find {label}</h3>
-          <p>Choose a useful target, then confirm the maximum provider exposure.</p>
+          <p>{simulated ? "Search fictional people in the local test bench." : "Choose a useful target, then confirm the maximum provider exposure."}</p>
         </header>
         <div
           className="sourcing-target"
@@ -192,16 +194,14 @@ export function CandidateRefreshControl({
         <dl>
           <div><dt>Recipient group</dt><dd>{label}</dd></div>
           <div><dt>Desired candidates</dt><dd>{desired}</dd></div>
-          <div><dt>Maximum credits this run</dt><dd>{maximumAuthorized}</dd></div>
+          <div><dt>{simulated ? "Maximum simulated credits" : "Maximum credits this run"}</dt><dd>{maximumAuthorized}</dd></div>
           <div><dt>Remaining daily allowance</dt><dd>{remaining}</dd></div>
           <div><dt>People in this group</dt><dd>{totalReserve}</dd></div>
           <div><dt>Ready for drafts</dt><dd>{available}</dd></div>
         </dl>
         <p className={transactionStyles.helper}>
           {earlyCareerOnly ? "Scope: Early-career peers only. " : ""}
-          The requested quantity is a target, not a guaranteed yield. This
-          scoped search may use Apollo, up to the displayed maximum. Existing
-          people are deduplicated before enrichment.
+          {simulated ? "No Apollo request or real credit use." : "The requested quantity is a target, not a guaranteed yield. This scoped search may use Apollo, up to the displayed maximum. Existing people are deduplicated before enrichment."}
         </p>
         <form action={refreshCandidates} className={transactionStyles.actions}>
           <input type="hidden" name="confirmation" value="confirmed" />

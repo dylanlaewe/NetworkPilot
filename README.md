@@ -32,6 +32,20 @@ Open [http://localhost:3000/today](http://localhost:3000/today). Stop the local 
 
 The simulation-only [Candidate Review](http://localhost:3000/candidate-review) and [Draft Studio](http://localhost:3000/draft-studio) workspaces are local. Run `npm run db:migrate` and `npm run db:seed` after upgrading so import, review, strategy-registry, fictional-evidence, and draft schema are present.
 
+## Personal test bench
+
+From a credential-free Personal worktree with dependencies installed, run
+`npm run personal:testbench` and open <http://127.0.0.1:3331/candidates?bucket=peers>.
+An optional port argument follows `--`. Setup initializes a fictional SQLite
+database under that worktree's `data/personal-testbench/` on first launch.
+Subsequent launches reuse the fixture and its local Sent history.
+
+Use **Find people** in Peers or Recruiters, open the resulting candidate,
+and select **Create draft**. **Save draft** keeps edits in this browser.
+**Simulate send** uses the normal final confirmation and records fictional
+history in **Sent**. The preview disables Apollo and Gmail credentials and
+binds to IPv4 loopback.
+
 ## Local database
 
 The default SQLite file is `data/networkpilot.sqlite`. Set `NETWORKPILOT_DATABASE_PATH` to another local file when needed. Database files, SQLite journals, environment files, and build output are ignored by Git.

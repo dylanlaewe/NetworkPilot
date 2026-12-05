@@ -31,3 +31,21 @@
 @media(min-width:761px){
   .page{padding:24px 30px 0}.header,.filterBar,.workspace,.empty{max-width:1240px}.header{min-height:68px;margin:0;padding:8px 2px 16px;border:0}.header h1{font-size:27px}.filterBar{margin:0 0 12px;padding:0}.workspace{height:calc(100dvh - 154px);min-height:560px;grid-template-columns:340px minmax(0,1fr);border-width:1px}.inspector{border-left:1px solid var(--line)}.message{max-width:72ch}
 }
+
+.workspace { border-radius: 14px; box-shadow: none; }
+.rowShell > button { min-height: 64px; padding: 10px 12px; }
+.rowShell > button[aria-pressed="true"] { background: var(--accent-soft); box-shadow: none; }
+.rowShell > button:focus-visible { outline-offset: -3px; }
+.inspector h2 { font-size: 22px; }
+.history, .mailboxStatus { color: var(--muted); font-size: 13px; }
+.history { margin-top: 18px; max-width: 72ch; border-top: 1px solid var(--line); }
+.history summary, .mailboxStatus summary { min-height: 44px; align-content: center; cursor: pointer; }
+.mailboxStatus { position: relative; }
+.mailboxStatus .syncStatus { position: absolute; z-index: 5; right: 0; width: max-content; max-width: calc(100vw - 32px); background: var(--paper); }
+@media (min-width: 761px) {
+  .workspace { grid-template-columns: minmax(210px, 29%) minmax(0, 1fr); margin-inline: auto; }
+}
+@media (max-width: 760px) {
+  .mailboxStatus .syncStatus { left: 0; right: auto; }
+  .page[data-detail-open="true"] :is(.header, .filterBar) { display: none; }
+}

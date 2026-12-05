@@ -215,3 +215,20 @@
   .columns { min-height:42px; padding-inline:18px; }.row { min-height:82px; padding:13px 18px; }
   .candidateLead { top:-34px; }
 }
+
+.work { border-radius: 14px; box-shadow: none; }
+.columns { background: var(--soft); }
+.row { min-height: 64px; padding: 10px 14px; }
+.row[aria-selected="true"] { background: var(--accent-soft); box-shadow: none; }
+.row:focus-visible { outline-offset: -3px; }
+.search input { min-height: 44px; border-color: color-mix(in srgb, var(--muted) 56%, var(--line)); background: var(--paper); }
+.header p { margin-top: 5px; }
+.candidateLead > small { display: none; }
+.inspector h2 { margin-top: 0; font-size: 22px; }
+@media (min-width: 761px) {
+  .work { grid-template-columns: minmax(210px, .86fr) minmax(250px, 1.14fr); }
+}
+@media (max-width: 760px) {
+  .search input { font-size: 16px; }
+  .row { min-height: 64px; }
+}

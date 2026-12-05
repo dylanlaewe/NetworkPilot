@@ -43,6 +43,7 @@ export function NetworkNavigation({ current, status }: { current: NetworkDestina
     </aside>
     <header className={styles.mobileHeader}>
       <Link className={styles.brand} href="/today"><BrandMark className={styles.brandMark} size={26} /><strong>NetworkPilot</strong></Link>
+      <Link href="/" className={styles.mobileSettings} aria-label="Settings"><Icon name="system" /></Link>
     </header>
     <nav className={styles.mobileNav} aria-label="Primary navigation">
       {primaryDestinations.map(({ id, label }) => <Link key={id} href={`/${id}`} aria-current={current === id ? "page" : undefined}><NetworkIcon name={id} /><span>{label}</span></Link>)}

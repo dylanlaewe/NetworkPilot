@@ -310,6 +310,7 @@ export function CandidatesWorkspace({
   findMoreOpen = false,
   apolloEnabled,
   apolloReady,
+  simulated = false,
 }: {
   candidates: CandidateWorkspaceRow[];
   initialSelectedId?: string;
@@ -330,6 +331,7 @@ export function CandidatesWorkspace({
   findMoreOpen?: boolean;
   apolloEnabled: boolean;
   apolloReady: boolean;
+  simulated?: boolean;
 }) {
   let rejectionReasons: Record<string, number> = {};
   try {
@@ -610,7 +612,7 @@ export function CandidatesWorkspace({
       )}
       <small>
         {sourcingStatus.available
-          ? "Search may use Apollo credits. You’ll review people before drafting."
+          ? simulated ? "Search fictional people without using Apollo." : "Search may use Apollo credits. You’ll review people before drafting."
           : sourcingStatus.detail}
       </small>
     </div>
@@ -622,7 +624,7 @@ export function CandidatesWorkspace({
   ) : sourcingStatus.available ? (
     <Link className={styles.findPeopleHeader} href={sourcingHref}>
       <span>Find people</span>
-      <small>May use Apollo credits</small>
+      <small>{simulated ? "Fictional search" : "May use Apollo credits"}</small>
     </Link>
   ) : (
     <button className={styles.findPeopleHeader} disabled>

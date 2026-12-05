@@ -7,6 +7,7 @@ import {
 import { activeDrafts } from "@/application/product-workflow";
 import { loadCommandCenterDraftReviews } from "@/infrastructure/sqlite/command-center-drafts";
 import { loadDailyCommandCenter } from "@/infrastructure/sqlite/daily-command-center";
+import { personalTestbenchEnabled } from "@/infrastructure/sqlite/personal-testbench";
 import { DraftsWorkspace } from "./drafts-workspace";
 import { buildWorkspaceDrafts, buildWorkspaceResumes } from "./workspace-data";
 import {
@@ -40,7 +41,7 @@ export interface DraftsSearchParams {
   add?: string;
 }
 
-function feedback(params: DraftsSearchParams) {
+function feedback(params: DraftsSearchParams, simulated: boolean) {
   if (params.error)
     return { tone: "error" as const, message: humanEditError(params.error) };
   if (params.gmailError)
@@ -56,7 +57,7 @@ function feedback(params: DraftsSearchParams) {
   if (params.sendStatus === "sent")
     return {
       tone: "success" as const,
-      message: "Sent. Continue with the next draft.",
+      message: simulated ? "Simulated send recorded in Sent." : "Sent. Continue with the next draft.",
     };
   if (params.gmailStatus === "created")
     return {
@@ -118,6 +119,7 @@ export async function DraftsScreen({
   params: DraftsSearchParams;
   reviewMode?: boolean;
 }) {
+  const simulated = personalTestbenchEnabled();
   const workflowPromise = loadCommandCenterDraftReviews();
   const commandCenter = loadDailyCommandCenter();
   const workflow = await workflowPromise;
@@ -134,7 +136,7 @@ export async function DraftsScreen({
   const drafts = buildWorkspaceDrafts({
       rows,
       outreach: commandCenter.drafts,
-      readiness: workflow.gmail.readiness,
+      readiness: simulated ? {available:true, reason:null} : workflow.gmail.readiness,
     }),
     bucketEnabled = fiveBucketEnabled(),
     requested = params.bucket ?? "all",
@@ -184,7 +186,8 @@ export async function DraftsScreen({
     <DraftsWorkspace
       drafts={drafts}
       resumes={buildWorkspaceResumes(workflow.resumes)}
-      gmailAvailable={workflow.gmail.readiness.available}
+      gmailAvailable={simulated || workflow.gmail.readiness.available}
+      simulated={simulated}
       gmailReason={
         workflow.gmail.readiness.reason
           ? humanDraftError(workflow.gmail.readiness.reason)
@@ -194,8 +197,8 @@ export async function DraftsScreen({
       reserveCapacity={reserveCapacity}
       earlyCareerPeerCapacity={reserveMetrics?.byScope["peers:early-career"]?.actionableCapacity}
       initialCandidateId={candidateId}
-      initialMobileReview={reviewMode || drafts.length > 0}
-      feedback={feedback(params)}
+      initialMobileReview={reviewMode || Boolean(candidateId)}
+      feedback={feedback(params, simulated)}
       bucketNavigation={bucketNavigation}
       addRequestId={crypto.randomUUID()}
       initialAddOpen={params.add === "true"}

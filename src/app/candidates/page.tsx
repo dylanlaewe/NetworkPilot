@@ -19,6 +19,7 @@ import { candidateHealthStatus } from "./sourcing-status";
 import {openRuntimeRepository} from "@/infrastructure/sqlite/runtime";
 import {resolveManualOutreachDatabaseSelection} from "@/infrastructure/sqlite/manual-outreach-operator";
 import {loadSourcingUsage} from "@/infrastructure/sqlite/sourcing-limits";
+import {personalTestbenchEnabled} from "@/infrastructure/sqlite/personal-testbench";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Candidates" };
@@ -51,7 +52,8 @@ async function renderCandidatesPage({
     disposition?: string;
   }>;
 }) {
-  const data = loadDailyCommandCenter(),
+  const testbench = personalTestbenchEnabled(),
+    data = loadDailyCommandCenter(),
     params = await searchParams,
     bucketEnabled = fiveBucketEnabled(),
     requestedBucket = params.bucket ?? "all",
@@ -102,7 +104,7 @@ async function renderCandidatesPage({
     ),
     allMetrics=bucketEnabled?loadBucketReserveMetricsForScopes([...RECIPIENT_BUCKETS.map((bucket)=>({bucket})),{bucket:"peers",earlyCareerOnly:true}]):null,
     metrics=bucketEnabled&&scopedBucket?(earlyCareerOnly?allMetrics?.byScope["peers:early-career"]??null:allMetrics?.byBucket[scopedBucket]??null):null,
-    sourcingReadiness=bucketEnabled&&scopedBucket?loadScopedDiscoveryReadiness({bucket:scopedBucket,...earlyCareerOnly?{earlyCareerOnly:true}:{}}):undefined,
+    sourcingReadiness=bucketEnabled&&scopedBucket?loadScopedDiscoveryReadiness({bucket:scopedBucket,...earlyCareerOnly?{earlyCareerOnly:true}:{}},new Date(),testbench||undefined):undefined,
     showResult = params.added !== undefined;
   const refreshRequestId = crypto.randomUUID(),
     apolloConfig = readApolloConfig(process.env),
@@ -143,6 +145,7 @@ async function renderCandidatesPage({
       legacyView={bucketEnabled && selectedBucket === "legacy"}
       requestId={bucketEnabled && scopedBucket ? refreshRequestId : undefined}
       readiness={sourcingReadiness}
+      simulated={testbench}
       open={params.findMore === "true"}
     />
   );
@@ -160,7 +163,9 @@ async function renderCandidatesPage({
       : params.refreshError === "scoped-provider-validation-required"
       ? "No candidates were added. This bucket’s provider search needs validation before it can continue; the existing reserve was left unchanged."
       : showResult
-        ? `${params.searched ?? 0} searched · ${params.enriched ?? 0} enriched · ${params.qualified ?? params.added ?? 0} qualified · ${params.added} added · ${params.rejected ?? 0} excluded${params.requested && Number(params.added) < Number(params.requested) ? ` · ${Number(params.requested) - Number(params.added)} shortfall` : ""} · ${params.companies ?? 0} companies · ${params.attempts ?? 0} enrichment attempts · ${params.confirmed !== undefined ? `${params.confirmed} confirmed credits` : params.unknown === "true" ? `${params.held ?? params.attempts ?? 0} held with exact consumption unknown` : `${params.held ?? 0} accounted or held`}${params.shortfallCode ? ` · ${params.shortfallCode.replaceAll("-", " ")}` : ""}`
+        ? testbench
+          ? `${params.added} fictional ${params.added === "1" ? "person" : "people"} added · ${params.qualified ?? 0} ready for drafts`
+          : `${params.searched ?? 0} searched · ${params.enriched ?? 0} enriched · ${params.qualified ?? params.added ?? 0} qualified · ${params.added} added · ${params.rejected ?? 0} excluded${params.requested && Number(params.added) < Number(params.requested) ? ` · ${Number(params.requested) - Number(params.added)} shortfall` : ""} · ${params.companies ?? 0} companies · ${params.attempts ?? 0} enrichment attempts · ${params.confirmed !== undefined ? `${params.confirmed} confirmed credits` : params.unknown === "true" ? `${params.held ?? params.attempts ?? 0} held with exact consumption unknown` : `${params.held ?? 0} accounted or held`}${params.shortfallCode ? ` · ${params.shortfallCode.replaceAll("-", " ")}` : ""}`
         : null;
   const bucketNavigation = bucketEnabled
     ? {
@@ -200,8 +205,9 @@ async function renderCandidatesPage({
         refreshScope={scopedBucket}
         refreshEarlyCareerOnly={earlyCareerOnly}
         findMoreOpen={params.findMore === "true"}
-        apolloEnabled={data.safety.apolloEnabled}
-        apolloReady={data.safety.apolloReady}
+        apolloEnabled={testbench || data.safety.apolloEnabled}
+        apolloReady={testbench || data.safety.apolloReady}
+        simulated={testbench}
       />
     </NetworkCommandShell>
   );

@@ -28,6 +28,7 @@ data/*.sqlite
 data/*.sqlite-*
 data/*.db
 data/resumes/
+data/personal-testbench/
 
 # TypeScript
 *.tsbuildinfo

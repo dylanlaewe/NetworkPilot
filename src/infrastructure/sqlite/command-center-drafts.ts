@@ -7,6 +7,7 @@ import {DeterministicPlainTextMimeBuilder,FetchGmailTransport,FetchGoogleOAuthTr
 import {loadQueueReviews} from "./draft-queue";
 import {attachmentSnapshot} from "@/application/resumes";
 import {LocalResumeStore} from "@/infrastructure/resumes/local-store";
+import {personalTestbenchEnabled} from "./personal-testbench";
 const redactedEmail=(value:string|null)=>value?`${value[0]}***@${value.split("@")[1]}`:"not connected";
 export async function loadCommandCenterDraftReviews(){
  const repository=new SqliteSimulationRepository(resolveManualOutreachDatabaseSelection().path,{readonly:true,fileMustExist:true});
@@ -25,5 +26,35 @@ export async function approveEditedCommandCenterDraft(input:{snapshotId:string;c
 export async function createCommandCenterGmailDraft(snapshotId:string){const view=await loadCommandCenterDraftReviews(),review=view.items.find((item)=>item.snapshotId===snapshotId);if(!review)throw new Error("draft-unavailable");if(review.blockedReason&&review.blockedReason!=="existing-gmail-draft")throw new Error(review.blockedReason);if(view.gmail.readiness.reason)throw new Error(view.gmail.readiness.reason);const repository=new SqliteSimulationRepository(resolveManualOutreachDatabaseSelection().path);try{repository.assertRuntimeSchema();if(!repository.findGmailDraftOperation(snapshotId))throw new Error("draft-not-approved");const config=readGmailConfig(process.env),session=new GoogleOAuthSession(config,new FetchGoogleOAuthTransport(),new MacOsKeychainGoogleTokenStore(),()=>new Date(),repository),adapter=new GmailDraftAdapter(config,new FetchGmailTransport(),session);return await createApprovedGmailDraft({snapshotId,repository,creator:adapter,mime:new DeterministicPlainTextMimeBuilder(new LocalResumeStore()),now:()=>new Date()});}finally{repository.close();}}
 export async function sendAndRecordCommandCenterDraft(input:{snapshotId:string;repository:SqliteSimulationRepository;sender:import("@/application/email-drafts").GmailDraftSender;now:()=>Date}){const existing=input.repository.findGmailDraftOperation(input.snapshotId),sent=existing?.sendState==="sent"?existing:await sendApprovedGmailDraft(input),sentAt=new Date(sent.sentAt??input.now().toISOString());confirmOperatorManualSend({snapshotId:input.snapshotId,effectiveSentAt:sentAt,now:()=>sentAt,repository:input.repository,confirmationSource:"networkpilot-gmail-send"});return input.repository.findGmailDraftOperation(input.snapshotId)!;}
 export async function withOpenCommandCenterRepository<T>(repository:SqliteSimulationRepository,operation:()=>Promise<T>):Promise<T>{try{return await operation();}finally{repository.close();}}
+export async function createPersonalTestbenchDraft(snapshotId: string) {
+  if (!personalTestbenchEnabled()) throw new Error("personal-testbench-required");
+  const repository = new SqliteSimulationRepository(resolveManualOutreachDatabaseSelection().path);
+  return withOpenCommandCenterRepository(repository, async () => {
+    const operation = repository.findGmailDraftOperation(snapshotId);
+    if (!operation?.snapshot.recipientProfessionalEmail.endsWith(".example")) throw new Error("personal-testbench-fictional-recipient-required");
+    return createApprovedGmailDraft({
+      snapshotId,
+      repository,
+      creator: { createDraft: async () => ({ draftId: `fixture-draft:${snapshotId}`, messageId: `fixture-message:${snapshotId}` }) },
+      mime: new DeterministicPlainTextMimeBuilder(new LocalResumeStore()),
+      now: () => new Date(),
+    });
+  });
+}
+
+export async function sendPersonalTestbenchDraft(snapshotId: string) {
+  if (!personalTestbenchEnabled()) throw new Error("personal-testbench-required");
+  const repository = new SqliteSimulationRepository(resolveManualOutreachDatabaseSelection().path);
+  return withOpenCommandCenterRepository(repository, async () => {
+    if (!repository.findGmailDraftOperation(snapshotId)?.snapshot.recipientProfessionalEmail.endsWith(".example"))
+      throw new Error("personal-testbench-fictional-recipient-required");
+    return sendAndRecordCommandCenterDraft({
+      snapshotId,
+      repository,
+      sender: { sendDraft: async () => ({ messageId: `fixture-sent:${snapshotId}` }) },
+      now: () => new Date(),
+    });
+  });
+}
 export async function sendCommandCenterGmailDraft(snapshotId:string){const repository=new SqliteSimulationRepository(resolveManualOutreachDatabaseSelection().path);return withOpenCommandCenterRepository(repository,async()=>{repository.assertRuntimeSchema();const existing=repository.findGmailDraftOperation(snapshotId);if(existing?.sendState==="sent")return await sendAndRecordCommandCenterDraft({snapshotId,repository,sender:{sendDraft:async()=>{throw new Error("gmail-send-idempotency-violation");}},now:()=>new Date()});const view=await loadCommandCenterDraftReviews(),review=view.items.find((item)=>item.snapshotId===snapshotId);if(!review)throw new Error("draft-unavailable");const blocked=gmailSendBlockReason(review,view.gmail.readiness);if(blocked)throw new Error(blocked);const config=readGmailConfig(process.env),session=new GoogleOAuthSession(config,new FetchGoogleOAuthTransport(),new MacOsKeychainGoogleTokenStore(),()=>new Date(),repository),adapter=new GmailDraftAdapter(config,new FetchGmailTransport(),session);return await sendAndRecordCommandCenterDraft({snapshotId,repository,sender:adapter,now:()=>new Date()});});}
 export function reconcileCommandCenterGmailSend(input:{snapshotId:string;outcome:GmailSendReconciliationOutcome;effectiveSentAt?:Date}){const repository=new SqliteSimulationRepository(resolveManualOutreachDatabaseSelection().path);try{repository.assertRuntimeSchema();return reconcileGmailSend({...input,now:()=>new Date(),repository});}finally{repository.close();}}
