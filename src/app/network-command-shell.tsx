@@ -56,7 +56,7 @@ export function NetworkCommandShell({ current, status, children, bucketNavigatio
   return <main className={styles.shell} data-five-bucket={bucketNavigation ? "true" : undefined}>
     <a className={styles.skipLink} href="#workspace-content">Skip to workspace</a>
     <NetworkNavigation current={current} status={status} />
-    <section id="workspace-content" tabIndex={-1} className={styles.workspace}>{bucketNavigation ? <RecipientBucketNavigation data={bucketNavigation} /> : null}{children}</section>
+    <section id="workspace-content" tabIndex={-1} className={styles.workspace}>{bucketNavigation ? <div className={styles.recipientViews}><RecipientBucketNavigation data={bucketNavigation} /></div> : null}{children}</section>
   </main>;
 }
 

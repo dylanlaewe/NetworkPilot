@@ -188,7 +188,7 @@ describe("Drafts preferred CRM workflow", () => {
     )?.[0];
     expect(creationDisclosure).toBeTruthy();
     expect(creationDisclosure).not.toContain("open");
-    expect(html).toContain("Choose group and quantity");
+    expect(html).toContain("4 ready in this group");
     expect(html).toContain("Alexandria Montgomery-Worthington");
     expect(html).toContain("General Resume — Data &amp; Product");
     expect(html).toContain("Subject");
@@ -196,7 +196,7 @@ describe("Drafts preferred CRM workflow", () => {
     expect(html).toContain("Send");
     expect(html).toContain('aria-keyshortcuts="X"');
     expect(html).toContain('aria-keyshortcuts="R"');
-    expect(html).toContain('<span>Skip</span><kbd aria-hidden="true">X</kbd>');
+    expect(html).toContain("Skip draft");
     expect(workspaceStyles()).toContain(
       ".dock .secondaryActions button>span{color:inherit;font:inherit}",
     );

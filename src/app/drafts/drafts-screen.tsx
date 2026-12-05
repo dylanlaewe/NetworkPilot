@@ -39,6 +39,7 @@ export interface DraftsSearchParams {
   earlyCareerOnly?: string;
   gmailStatus?: string;
   add?: string;
+  appearance?: string;
 }
 
 function feedback(params: DraftsSearchParams, simulated: boolean) {
@@ -188,6 +189,7 @@ export async function DraftsScreen({
       resumes={buildWorkspaceResumes(workflow.resumes)}
       gmailAvailable={simulated || workflow.gmail.readiness.available}
       simulated={simulated}
+      appearance={simulated && params.appearance === "angular" ? "angular" : undefined}
       gmailReason={
         workflow.gmail.readiness.reason
           ? humanDraftError(workflow.gmail.readiness.reason)

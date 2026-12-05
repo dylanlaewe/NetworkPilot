@@ -25,3 +25,22 @@
 
 /* Cutout Architecture segmented navigation. */
 .desktop{gap:2px;padding:2px;border:0;border-radius:10px;background:#e6e5e0}.desktop a{min-height:38px;padding:7px 11px;border-radius:8px;color:#666970}.desktop a:hover{background:#deddd8;color:#191a1d}.desktop a[aria-current="page"]{background:#fcfcfa;color:#191a1d;font-weight:620;box-shadow:0 5px 16px #1d1e210d}.desktop a[aria-current="page"]::after{display:none}.navigation :is(a,select,input):focus-visible{outline-color:#3d5af1}.mobile select{border-color:#d7d5d0;background:#fcfcfa;color:#191a1d}
+.quickViews { display: none; }
+@media (max-width: 760px) {
+  .quickViews { display: flex; gap: 6px; }
+  .quickViews a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 6px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 13px;
+    text-decoration: none;
+  }
+  .quickViews a[aria-current="page"] { background: var(--accent-soft); font-weight: 650; }
+  .quickViews small { color: var(--muted); font-size: 12px; }
+}

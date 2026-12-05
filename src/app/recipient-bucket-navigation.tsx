@@ -66,8 +66,20 @@ export function RecipientBucketNavigation({ data, selected, earlyCareerOnly, onS
         ))}
         {(data.legacyCount ?? 0) > 0 ? <Link onClick={onSelect ? (event) => { event.preventDefault(); navigate("legacy"); } : undefined} data-bucket-href={recipientBucketHref(data.current, "legacy", data.preservedQuery)} href={recipientBucketHref(data.current, "legacy", data.preservedQuery)} aria-current={active === "legacy" ? "page" : undefined}>Legacy <small>{data.legacyCount}</small></Link> : null}
       </nav>
+      {data.current === "candidates" ? <nav className={styles.quickViews} aria-label="Common candidate views">
+        {recipientBuckets.filter(({ id }) => id === "peers" || id === "recruiters").map(({ id, label }) => (
+          <Link
+            key={id}
+            href={recipientBucketHref(data.current, id, data.preservedQuery)}
+            aria-current={active === id ? "page" : undefined}
+            onClick={onSelect ? (event) => { event.preventDefault(); navigate(id); } : undefined}
+          >
+            {id === "peers" ? "Peers" : label} <small>{count(id)}</small>
+          </Link>
+        ))}
+      </nav> : null}
       <label className={styles.mobile}>
-        <span>Recipient group</span>
+        <span>{data.current === "candidates" ? "All recipient views" : "Recipient group"}</span>
         <select value={active} onChange={(event) => navigate(event.currentTarget.value as BucketSelection)} disabled={pending}>
           <option value="all">All · {data.total}</option>
           {recipientBuckets.map((bucket) => <option key={bucket.id} value={bucket.id}>{bucket.label} · {data.counts[bucket.id] ?? 0}</option>)}

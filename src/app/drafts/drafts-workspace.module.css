@@ -109,9 +109,23 @@
 
 .queue { background: var(--soft); }
 .shell { --sidebar: #191a1d; }
-.queue > section > button { min-height: 64px; padding: 10px 14px; gap: 2px; }
+.workspace { outline: none; }
+.bucketNavigation { margin-bottom: 0; }
+.contextBar { grid-row: 1; }
+.bucketNavigation { grid-row: 2; margin-bottom: 12px; }
+.creationRegion { grid-row: 3; }
+.feedback { grid-row: 4; }
+.creationRegion > summary:hover { background: var(--soft); }
+.creationRegion > summary .creationToggle { display: inline-flex; }
+.creationToggle svg { width: 16px; height: 16px; }
+.creationRegion[open] .creationToggle svg { transform: rotate(90deg); }
+.empty { min-height: 190px; padding: 32px 18px; }
+.queue > section > button { width: calc(100% - 12px); margin: 2px 6px; min-height: 64px; padding: 9px 30px 9px 10px; gap: 2px; border-radius: 8px; }
 .queue > section > button[aria-selected="true"] { background: var(--accent-soft); box-shadow: none; }
 .queue > section > button:focus-visible { outline-offset: -3px; }
+.queue .queueMeta { display: flex; flex-wrap: wrap; gap: 2px 8px; }
+.queue .queueMeta i { color: var(--warning); font-weight: 650; }
+.planeLabel small { margin-inline-start: 5px; font-size: inherit; font-weight: 400; }
 .editor { padding: 22px clamp(18px, 3vw, 36px) 26px; }
 .messageHeader { padding-bottom: 14px; }
 .messageHeader h2 { margin: 0; font-size: 22px; font-weight: 650; overflow-wrap: anywhere; }
@@ -131,36 +145,60 @@
 .dock { min-height: 66px; gap: 8px; padding: 8px 14px; border-top: 1px solid var(--line); }
 .secondaryActions { flex-wrap: wrap; gap: 2px 4px; }
 .saveGroup { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 6px; }
-.saveGroup button:not(:disabled) { color: var(--ink); font-weight: 650; }
+.saveGroup button:not(:disabled) { color: var(--ink); border: 1px solid var(--line); background: var(--paper); font-weight: 650; }
 .saveGroup button:disabled { cursor: default; opacity: .65; }
 .saveGroup small { color: var(--muted); font-size: 11px; }
-.secondaryActions .mobileMore { display: none; }
+.secondaryActions .actionForm[hidden] { display: none; }
+.moreActions .actionMenu {
+  position: absolute;
+  z-index: 10;
+  bottom: 100%;
+  left: 0;
+  width: min(245px, calc(100vw - 140px));
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+}
+.actionMenu :is(p, small) { display: block; margin: 6px 8px 0; color: var(--muted); font-size: 12px; }
+.actionMenu button { text-align: left; }
+.actionMenu button:disabled { cursor: default; opacity: .65; }
 @media (min-width: 761px) {
   .workspace { grid-template-columns: minmax(174px, 27%) minmax(0, 1fr); }
+  .dock { grid-template-columns: minmax(0, 1fr) auto auto; }
 }
 @media (max-width: 760px) {
   .shell[data-mobile-review="true"] .bucketNavigation,
   .shell[data-mobile-review="true"] .contextBar,
   .shell[data-mobile-review="true"] .creationRegion { display: none; }
-  .shell[data-mobile-review="true"] .workspace { padding-top: 12px; }
-  .shell[data-mobile-review="true"] .message { min-height: 0; }
-  .editor { padding: 14px 14px 20px; }
+  .shell[data-mobile-review="true"] { padding-bottom: 0; }
+  .shell[data-mobile-review="true"] nav[aria-label="Primary navigation"] { display: none; }
+  .shell[data-mobile-review="true"] .workspace { padding: 0; min-height: calc(100dvh - 58px); background: var(--paper); }
+  .shell[data-mobile-review="true"] .message { min-height: 0; overflow: visible; border: 0; border-radius: 0; }
+  .mobileBack { top: 58px; background: var(--paper); font-size: 14px; }
+  .mobileBack span:first-child { display: flex; align-items: center; gap: 6px; }
+  .mobileBack svg { width: 16px; height: 16px; }
+  .editor { padding: 16px 16px 22px; }
   .messageHeader { gap: 10px; }
-  .dock { position: sticky; inset: auto; bottom: calc(64px + env(safe-area-inset-bottom)); grid-template-columns: minmax(0, 1fr) auto; }
-  .secondaryActions .desktopSecondary { display: none; }
-  .secondaryActions .mobileMore { display: block; }
-  .mobileActions {
-    position: absolute;
-    z-index: 10;
-    bottom: 100%;
-    left: 0;
-    width: min(230px, calc(100vw - 145px));
-    padding: 8px;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    background: var(--paper);
-  }
-  .mobileActions p, .mobileActions small { display: block; margin: 6px 8px 0; color: var(--muted); font-size: 12px; }
-  .mobileActions button { text-align: left; }
-  .mobileActions button:disabled { cursor: default; opacity: .65; }
+  .dock { position: sticky; inset: auto; bottom: 0; grid-template-columns: minmax(0, 1fr) auto; padding: 8px 12px max(8px, env(safe-area-inset-bottom)); }
+  .secondaryActions .moreActions { display: block; position: static; }
+  .secondaryActions kbd, .primary kbd { display: none; }
+  .moreActions .actionMenu { left: 12px; right: auto; }
+}
+
+.workspace[data-appearance="angular"] :is(
+  .creationRegion, .queue, .message, .dock, .actionMenu,
+  .queue > section > button, .creationQuantity span,
+  .creationBucket select, .customQuantity input, .creationSubmit button,
+  .subject input, .body textarea, .resume select,
+  .dock button, .dock summary
+) {
+  border-radius: 4px;
+}
+.workspace[data-appearance="angular"] :is(
+  .contextBar h1, .messageHeader h2, .queue button strong,
+  .creationRegion > summary strong, .subject > span, .body > span, .resume > span
+) {
+  font-weight: 680;
+  letter-spacing: -.025em;
 }

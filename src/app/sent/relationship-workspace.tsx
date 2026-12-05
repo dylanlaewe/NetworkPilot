@@ -85,9 +85,12 @@ function RelationshipRow({ row, selected, showHistoricalBucket, onOpen }: { row:
       onPointerMove={(event) => { const active = pointer.current; if (!active || active.id !== event.pointerId) return; const x = event.clientX - active.startX, y = event.clientY - active.startY; if (!active.horizontal && Math.abs(y) > Math.abs(x)) return; active.horizontal = true; setOffset(Math.max(-84, Math.min(0, x))); }}
       onPointerUp={end} onPointerCancel={reset} onLostPointerCapture={reset}
       style={{ "--swipe-offset": `${offset}px` } as CSSProperties}>
-      <span className={styles.avatar} aria-hidden="true">{row.redactedRecipient.charAt(0)}</span>
-      <span className={styles.identity}><strong>{row.redactedRecipient}</strong><small>{row.title}</small><em>{row.company}</em>{showHistoricalBucket ? <small className={styles.bucket}>{row.historicalRecipientBucket?.bucket ? bucketName(row.historicalRecipientBucket.bucket) : "Legacy / unclassified"}</small> : null}</span>
-      <span className={styles.state} data-outcome={row.outcome}><span><Icon name={lifecycleIcon(row)} />{rowLabel(row)}</span><small>{elapsed(row.effectiveSentAt)}</small></span>
+      <span className={styles.identity}>
+        <strong>{row.redactedRecipient}</strong>
+        <span className={styles.rowSubject}>{row.subject}</span>
+        {showHistoricalBucket ? <small className={styles.bucket}>{row.historicalRecipientBucket?.bucket ? bucketName(row.historicalRecipientBucket.bucket) : "Legacy / unclassified"}</small> : null}
+      </span>
+      <span className={styles.state} data-outcome={row.outcome}><small>{elapsed(row.effectiveSentAt)}</small><span><Icon name={lifecycleIcon(row)} />{rowLabel(row)}</span></span>
       <span className={styles.rowOpen} aria-hidden="true"><Icon name="chevron" /></span>
     </button>
   </div>;
@@ -97,12 +100,18 @@ export function RelationshipWorkspace({ rows, total, hasAny = total > 0, outcome
   const [pending, setPending] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(initialSelectedId ?? null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const reader = useRef<HTMLElement>(null);
   const selected = useMemo(() => rows.find((row) => row.operatorId === selectedId) ?? rows[0] ?? null, [rows, selectedId]);
+  const detailOpen = Boolean(selected && selected.operatorId === selectedId);
   useEffect(() => {
-    if (!selectedId || !window.matchMedia("(max-width: 760px)").matches) return;
-    const frame = requestAnimationFrame(() => heading.current?.focus());
+    reader.current?.scrollTo({ top: 0, behavior: "instant" });
+    if (!detailOpen || !window.matchMedia("(max-width: 760px)").matches) return;
+    const frame = requestAnimationFrame(() => {
+      window.scrollTo({ top: 0, behavior: "instant" });
+      heading.current?.focus({ preventScroll: true });
+    });
     return () => cancelAnimationFrame(frame);
-  }, [selectedId]);
+  }, [detailOpen, selected?.operatorId]);
   const closeDetail = () => {
     setSelectedId(null);
     requestAnimationFrame(() => {
@@ -110,7 +119,7 @@ export function RelationshipWorkspace({ rows, total, hasAny = total > 0, outcome
     });
   };
   const filterHref = (value: string) => { const params = new URLSearchParams(); if (value) params.set("outcome", value); if (bucket !== "all") params.set("bucket", bucket); const query = params.toString(); return `/sent${query ? `?${query}` : ""}`; };
-  return <div className={styles.page} data-detail-open={Boolean(selectedId)}>
+  return <div className={styles.page} data-detail-open={detailOpen}>
     <header className={styles.header}><div><h1>Sent</h1><span>{simulated ? "Fictional test bench · simulated correspondence" : "Review sent messages and track what happens next."}</span></div><div className={styles.headerStatus}><strong>{total} {simulated ? "simulated" : "contacted"}</strong><details className={styles.mailboxStatus}><summary>Mailbox</summary><SyncStatus sync={sync} /></details></div></header>
     <div className={styles.filterBar}>
       <nav className={styles.filters} aria-label="Outcome filters"><Link data-outcome-href={filterHref("")} aria-current={!outcome ? "page" : undefined} href={filterHref("")}>All</Link>{filters.map((filter) => <Link data-outcome-href={filterHref(filter)} aria-current={outcome === filter ? "page" : undefined} key={filter} href={filterHref(filter)}>{labels[filter]}</Link>)}</nav>
@@ -120,14 +129,22 @@ export function RelationshipWorkspace({ rows, total, hasAny = total > 0, outcome
     {!rows.length ? <section className={styles.empty}><Icon name={hasAny ? "search" : "sent"} /><strong>{hasAny ? "No relationships match this view." : "No outreach sent yet."}</strong><p>{hasAny ? "Choose another recipient group or outcome to continue." : "Sent messages will settle here as durable relationship history."}</p></section> : <div className={styles.workspace}>
       <section className={styles.list} aria-label="Relationships">{rows.map((row) => <RelationshipRow key={row.operatorId} row={row} selected={selected?.operatorId === row.operatorId} showHistoricalBucket={showHistoricalBucket} onOpen={() => setSelectedId(row.operatorId)} />)}</section>
       {pageCount > 1 ? <nav className={styles.pagination} aria-label="Relationship pages">{page <= 1 ? <span aria-disabled="true">Previous</span> : <Link href={`${filterHref(outcome ?? "")}${filterHref(outcome ?? "").includes("?") ? "&" : "?"}page=${page - 1}`}>Previous</Link>}<span>Page {page} of {pageCount}</span>{page >= pageCount ? <span aria-disabled="true">Next</span> : <Link href={`${filterHref(outcome ?? "")}${filterHref(outcome ?? "").includes("?") ? "&" : "?"}page=${page + 1}`}>Next</Link>}</nav> : null}
-      {selected ? <aside className={styles.inspector} aria-label={`Relationship with ${selected.redactedRecipient}`}><button className={styles.mobileBack} onClick={closeDetail}><Icon name="back" /> Relationships</button><header><span className={styles.avatar} aria-hidden="true">{selected.redactedRecipient.charAt(0)}</span><div><p><Icon name={lifecycleIcon(selected)} /> {rowLabel(selected)}</p><h2 ref={heading} tabIndex={-1}>{selected.redactedRecipient}</h2><span>{selected.title}<br />{selected.company}</span></div></header>
-        <section className={styles.message}><small>Message sent</small><strong>{selected.subject}</strong><p>{selected.body}</p></section>
+      {selected ? <aside ref={reader} className={styles.inspector} aria-label={`Relationship with ${selected.redactedRecipient}`}><button className={styles.mobileBack} onClick={closeDetail}><Icon name="back" /> Sent</button>
+        <div className={styles.readingContent} key={selected.operatorId}>
+        <header className={styles.messageHeader}>
+          <h2 ref={heading} tabIndex={-1}>{selected.redactedRecipient}</h2>
+          <p>{selected.title} · {selected.company}</p>
+          <p><Icon name={lifecycleIcon(selected)} /> {rowLabel(selected)} · {date(selected.effectiveSentAt)}</p>
+          {selected.resumeLabel ? <p>Attachment · {selected.resumeLabel}</p> : null}
+        </header>
+        <section className={styles.message}><small>{simulated ? "Simulated message" : "Message sent"}</small><h3>{selected.subject}</h3><p>{selected.body}</p></section>
         <details className={styles.history}><summary>Relationship details</summary>
           <dl className={styles.facts}><div><dt>{simulated ? "Simulated" : "Sent"}</dt><dd>{date(selected.effectiveSentAt)}</dd></div><div><dt>Track</dt><dd>{selected.outreachTrack === "recruiter" ? "Recruiter" : "Professional"}</dd></div>{showHistoricalBucket ? <><div><dt>Bucket at send</dt><dd>{selected.historicalRecipientBucket?.bucket ? bucketName(selected.historicalRecipientBucket.bucket) : "Legacy / unclassified"}</dd></div>{selected.currentRecipientBucket?.bucket && selected.currentRecipientBucket.bucket !== selected.historicalRecipientBucket?.bucket ? <div><dt>Current bucket</dt><dd>{bucketName(selected.currentRecipientBucket.bucket)} · current classification</dd></div> : null}</> : null}<div><dt>Provenance</dt><dd>{simulated ? "Local simulated send" : selected.confirmationSource === "networkpilot-gmail-send" ? "Sent through NetworkPilot Gmail" : "Operator-confirmed manual send"}</dd></div>{selected.resumeLabel ? <div><dt>Attachment</dt><dd>{selected.resumeLabel}</dd></div> : null}</dl>
           {!simulated ? <section className={styles.timeline}><h3>Timeline</h3><ol>{selected.timeline.map((item, index) => <li key={`${item.at}-${index}`}><i aria-hidden="true" /><div><strong>{item.label}</strong>{item.detail ? <span>{item.detail}</span> : null}<time>{date(item.at)}</time></div></li>)}</ol></section> : null}
-        </details>
         {selected.gmailLifecycleState === "uncertain" ? <p className={styles.needsReview}>Gmail found activity in this thread, but the evidence is not strong enough to call it a reply. Review the thread before changing the outcome.</p> : null}
         {selected.outcome === "hard-bounce" ? <p className={styles.blocked}>Delivery failed. This address remains suppressed.</p> : <form action={recordOutcome} className={styles.outcome}><input type="hidden" name="id" value={selected.operatorId} /><label htmlFor="relationship-outcome">Current outcome</label><div><select id="relationship-outcome" name="outcome" defaultValue={selected.outcome ?? "awaiting-response"}><option value="awaiting-response">Awaiting reply</option><option value="replied">Replied</option><option value="meeting-scheduled">Meeting</option><option value="declined">Declined</option><option value="opt-out">Opt-out</option><option value="no-response">No response</option></select><OutcomeSubmitButton /></div></form>}
+        </details>
+        </div>
       </aside> : <aside className={styles.placeholder}><Icon name="sent" /><strong>Select a person</strong><p>Review the sent message, timeline, and current next move without losing your place.</p></aside>}
     </div>}
   </div>;

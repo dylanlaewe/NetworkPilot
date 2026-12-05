@@ -36,12 +36,24 @@
 .summary > summary strong { font-size: 12px; }
 .summary[open] > summary { border-bottom: 1px solid var(--line); }
 .groups .settingsLink { display: flex; justify-content: space-between; padding: 10px 16px; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.groups .settingsLink:last-child { border-bottom: 0; }
 .settingsLink span { display: grid; gap: 2px; }
 .settingsLink svg { width: 16px; height: 16px; }
 .settingsLink small { color: var(--muted); font-weight: 400; }
 .settingsLink:hover { background: var(--soft); }
 .groups :global(.sourcing-limits-form input) { width: 100%; min-width: 0; border-radius: 10px; font-size: 16px; }
 .groups :global(.sourcing-limits-form) { grid-template-columns: repeat(2, minmax(0, 1fr)) auto; }
+.operations { max-width: 920px; margin: 16px auto 0; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
+.operations > summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 52px; padding: 10px 16px; border-radius: inherit; list-style: none; cursor: pointer; }
+.operations > summary::-webkit-details-marker { display: none; }
+.operations > summary:hover { background: var(--soft); }
+.operations > summary span { display: grid; gap: 2px; }
+.operations > summary strong { font-size: 14px; }
+.operations > summary small { font-size: 12px; color: var(--muted); }
+.operations > summary svg { width: 16px; height: 16px; }
+.operations[open] > summary svg { transform: rotate(90deg); }
+.operations > :is(.summary, .groups) { margin: 0; border-width: 1px 0 0; border-radius: 0; }
+.operations > .groups:last-child { border-radius: 0 0 14px 14px; }
 @media (max-width: 760px) {
   .header { padding-bottom: 0; border: 0; }
   .header h1 { font-size: 27px; }

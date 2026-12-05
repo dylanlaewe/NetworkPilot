@@ -340,6 +340,7 @@ export function DraftsWorkspace({
   initialAddOpen = false,
   sendAction = sendDraft,
   simulated = false,
+  appearance,
 }: {
   drafts: WorkspaceDraft[];
   resumes: WorkspaceResume[];
@@ -356,6 +357,7 @@ export function DraftsWorkspace({
   initialAddOpen?: boolean;
   sendAction?: (formData: FormData) => void | Promise<void>;
   simulated?: boolean;
+  appearance?: "angular";
 }) {
   const [bucketSelection, setBucketSelection] = useState<BucketSelection>(bucketNavigation?.selected ?? "all");
   const [earlyCareerOnly, setEarlyCareerOnly] = useState(Boolean(bucketNavigation?.earlyCareerOnly));
@@ -392,7 +394,7 @@ export function DraftsWorkspace({
   >("5");
   const [customCreationCount, setCustomCreationCount] = useState(5);
   const [creationOpen, setCreationOpen] = useState(
-    initialAddOpen || viewDrafts.length === 0,
+    initialAddOpen || (viewDrafts.length === 0 && hasReserve),
   );
   const visibleAdditionState = normalizedDraftAdditionState(additionState);
   const queueRef = useRef<HTMLDivElement>(null);
@@ -646,7 +648,8 @@ export function DraftsWorkspace({
       if (key === "j" || key === "k") {
         event.preventDefault();
         move(key === "j" ? 1 : -1);
-      } else if (key === "enter") {
+      } else if (key === "enter" && selected &&
+        !(event.target instanceof Element && event.target.closest("a,button,summary,[role=button]"))) {
         event.preventDefault();
         setMobileReview(true);
         subjectRef.current?.focus();
@@ -659,13 +662,14 @@ export function DraftsWorkspace({
         else setSendOpen(true);
       } else if (
         key === "r" &&
-        selected?.state !== "needs-send-verification" &&
+        selected &&
+        selected.state !== "needs-send-verification" &&
         (!bucketNavigation ||
           (bucketSelection !== "all" && bucketSelection !== "legacy"))
       ) {
         event.preventDefault();
         replaceRef.current?.requestSubmit();
-      } else if (key === "x" && selected?.state !== "needs-send-verification") {
+      } else if (key === "x" && selected && selected.state !== "needs-send-verification") {
         event.preventDefault();
         skipRef.current?.requestSubmit();
       } else if (key === "n") {
@@ -734,16 +738,14 @@ export function DraftsWorkspace({
       data-mobile-review={mobileReview ? "true" : undefined}
       data-five-bucket={bucketNavigation ? "true" : undefined}
     >
-      <a className={styles.skipLink} href="#draft-message">
-        Skip to selected message
-      </a>
+      <a className={styles.skipLink} href="#workspace-content">Skip to workspace</a>
       <NetworkNavigation current="drafts" status={simulated ? "Fictional test bench" : gmailAvailable ? `${drafts.length} active drafts · Gmail ready` : `${drafts.length} active drafts · Gmail unavailable`} />
-      <section id="workspace-content" className={styles.workspace}>
-        {bucketNavigation ? (
-          <div className={styles.bucketNavigation}>
-            <RecipientBucketNavigation data={bucketNavigation} selected={bucketSelection} earlyCareerOnly={earlyCareerOnly} onSelect={selectBucket} />
-          </div>
-        ) : null}
+      <section
+        id="workspace-content"
+        className={styles.workspace}
+        data-appearance={appearance}
+        tabIndex={-1}
+      >
         <header className={styles.contextBar}>
           <div>
             <h1>Drafts</h1>
@@ -756,6 +758,11 @@ export function DraftsWorkspace({
             </span>
           </div>
         </header>
+        {bucketNavigation ? (
+          <div className={styles.bucketNavigation}>
+            <RecipientBucketNavigation data={bucketNavigation} selected={bucketSelection} earlyCareerOnly={earlyCareerOnly} onSelect={selectBucket} />
+          </div>
+        ) : null}
         <details
           className={`${styles.creationRegion} ${transactionStyles.surface}`}
           aria-label="Create drafts"
@@ -777,7 +784,7 @@ export function DraftsWorkspace({
                   : "No ready candidates in this group"}
               </small>
             </span>
-            <span>{creationOpen ? "Hide" : "Choose group and quantity"}</span>
+            <span className={styles.creationToggle}><Icon name="chevron" /></span>
           </summary>
           <div className={styles.creationPanel}>
             <DraftCreationForm
@@ -834,13 +841,10 @@ export function DraftsWorkspace({
         ) : null}
         {viewDrafts.length === 0 ? (
           <div className={styles.empty}>
-            <span>—</span>
             <h2>
               {bucketSelection === "legacy"
                 ? "No legacy drafts in this view"
-                : activeHasReserve
-                  ? "No drafts yet"
-                  : "No candidates yet. Find people first."}
+                : activeHasReserve ? "No drafts yet" : "No candidates yet. Find people first."}
             </h2>
             <p>
               {bucketSelection === "legacy"
@@ -866,7 +870,7 @@ export function DraftsWorkspace({
               tabIndex={-1}
             >
               <div className={styles.planeLabel}>
-                <span>Messages</span>
+                <span>Messages <small>{viewDrafts.length}</small></span>
                 <kbd>J / K</kbd>
               </div>
               {queueGroups.map((queueGroup) => {
@@ -875,10 +879,10 @@ export function DraftsWorkspace({
                 );
                 return group.length ? (
                   <section key={queueGroup.key}>
-                    <h2>
+                    {queueGroup.key !== "drafts" || group.length !== viewDrafts.length ? <h2>
                       <span>{queueGroup.label}</span>
                       <b>{group.length}</b>
-                    </h2>
+                    </h2> : null}
                     {group.map((draft) => (
                       <button
                         id={`queue-${draft.candidateId}`}
@@ -904,12 +908,10 @@ export function DraftsWorkspace({
                           <strong>{draft.recipient}</strong>
                           <small>{draftEdits[draft.snapshotId]?.subject ?? savedEdits[draft.snapshotId]?.subject ?? draft.subject}</small>
                         </span>
-                        <em>{draft.company}</em>
-                        <i>
-                          {draft.bucketReviewState === "review-required"
-                            ? "Review needed"
-                            : stateLabels[draft.state]}
-                        </i>
+                        <span className={styles.queueMeta}>
+                          <em>{draft.company}</em>
+                          {draft.bucketReviewState === "review-required" ? <i>Review needed</i> : null}
+                        </span>
                         <span className={styles.queueOpen} aria-hidden="true"><Icon name="chevron" /></span>
                       </button>
                     ))}
@@ -933,7 +935,7 @@ export function DraftsWorkspace({
                     className={styles.mobileBack}
                     onClick={closeMobileReview}
                   >
-                    ← Drafts{" "}
+                    <span><Icon name="back" /> Drafts</span>
                     <span>
                       {selectedIndex + 1} of {viewDrafts.length}
                     </span>
@@ -972,7 +974,6 @@ export function DraftsWorkspace({
                     />
                     <header className={styles.messageHeader}>
                       <div>
-                        <small>To</small>
                         <h2 ref={recipientRef} tabIndex={-1}>{selected.recipient}</h2>
                         <span>{selected.title}</span>
                         <b>{selected.company}</b>
@@ -1261,7 +1262,7 @@ export function DraftsWorkspace({
                     ) : null}
                     {selected.state !== "needs-send-verification" ? (
                       <>
-                        <form ref={skipRef} action={skipDraft} className={styles.desktopSecondary}>
+                        <form ref={skipRef} action={skipDraft} hidden className={styles.actionForm}>
                           <input
                             type="hidden"
                             name="candidateId"
@@ -1272,12 +1273,8 @@ export function DraftsWorkspace({
                             name="nextCandidateId"
                             value={nextCandidateId}
                           />
-                          <button aria-keyshortcuts="X">
-                            <span>Skip</span>
-                            <kbd aria-hidden="true">X</kbd>
-                          </button>
                         </form>
-                        <form ref={replaceRef} action={replaceDraft} className={styles.desktopSecondary}>
+                        <form ref={replaceRef} action={replaceDraft} hidden className={styles.actionForm}>
                           <input
                             type="hidden"
                             name="candidateId"
@@ -1302,52 +1299,13 @@ export function DraftsWorkspace({
                               value="true"
                             />
                           ) : null}
-                          <button
-                            disabled={replacementBlocked}
-                            aria-keyshortcuts="R"
-                          >
-                            <span>
-                              Replace{" "}
-                              {scopeBucket
-                                ? `from ${({ recruiters: "recruiters", peers: "peers", managers: "managers", executives: "executives", ceos: "CEOs / presidents" } as const)[scopeBucket]}`
-                                : chooseBucketFirst
-                                  ? " after choosing a bucket"
-                                  : ""}
-                            </span>
-                            <kbd aria-hidden="true">R</kbd>
-                          </button>
                         </form>
-                        <details className={styles.desktopSecondary} onKeyDown={closeDetailsOnEscape}>
+                        <details key={selected.candidateId} className={styles.moreActions} onKeyDown={closeDetailsOnEscape}>
                           <summary>More</summary>
-                          <form
-                            action={permanentlyExcludeDraft}
-                            className={`${transactionStyles.surface} ${transactionStyles.menu}`}
-                          >
-                            <input
-                              type="hidden"
-                              name="candidateId"
-                              value={selected.candidateId}
-                            />
-                            <input
-                              type="hidden"
-                              name="nextCandidateId"
-                              value={nextCandidateId}
-                            />
-                            <p>Remove this person from all future outreach?</p>
-                            <button
-                              name="confirmation"
-                              value="do-not-show-again"
-                            >
-                              Don&apos;t show this person again
-                            </button>
-                          </form>
-                        </details>
-                        <details className={styles.mobileMore} onKeyDown={closeDetailsOnEscape}>
-                          <summary>More</summary>
-                          <div className={styles.mobileActions}>
-                            <button type="button" onClick={() => skipRef.current?.requestSubmit()}>Skip draft</button>
-                            <button type="button" disabled={replacementBlocked} onClick={() => replaceRef.current?.requestSubmit()}>Replace draft</button>
-                            {replacementBlocked ? <small>Choose a recipient group to replace a draft.</small> : null}
+                          <div className={styles.actionMenu}>
+                            <button type="button" aria-keyshortcuts="X" onClick={() => skipRef.current?.requestSubmit()}>Skip draft <kbd aria-hidden="true">X</kbd></button>
+                            <button type="button" aria-keyshortcuts="R" disabled={replacementBlocked} onClick={() => replaceRef.current?.requestSubmit()}>Replace draft <kbd aria-hidden="true">R</kbd></button>
+                            {replacementBlocked ? <small>{scopedLegacy ? "Switch to a current recipient group to replace a draft." : "Choose a recipient group to replace a draft."}</small> : null}
                             <form action={permanentlyExcludeDraft}>
                               <input type="hidden" name="candidateId" value={selected.candidateId} />
                               <input type="hidden" name="nextCandidateId" value={nextCandidateId} />
@@ -1360,11 +1318,6 @@ export function DraftsWorkspace({
                     ) : null}
                   </div>
                   <span className={styles.progress}>
-                    <b>
-                      {selected.bucketReviewState === "review-required"
-                        ? "Review needed"
-                        : stateLabels[selected.state]}
-                    </b>
                     <small>
                       {selectedIndex + 1} of {viewDrafts.length}
                     </small>

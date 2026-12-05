@@ -33,10 +33,23 @@
 }
 
 .workspace { border-radius: 14px; box-shadow: none; }
-.rowShell > button { min-height: 64px; padding: 10px 12px; }
+.list { padding: 6px; }
+.rowShell { border-radius: 8px; }
+.rowShell > button { grid-template-columns: minmax(0, 1fr) auto; min-height: 64px; align-items: start; padding: 9px 10px; gap: 6px; }
+.rowShell .rowOpen { display: none; }
+.rowSubject { color: var(--ink); font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; }
+.rowShell .state { align-items: end; align-self: start; max-width: 85px; text-align: right; }
 .rowShell > button[aria-pressed="true"] { background: var(--accent-soft); box-shadow: none; }
 .rowShell > button:focus-visible { outline-offset: -3px; }
-.inspector h2 { font-size: 22px; }
+.inspector { padding: 22px clamp(18px, 3vw, 36px) 32px; }
+.readingContent { max-width: 740px; margin-inline: auto; min-width: 0; }
+.readingContent .messageHeader { display: grid; gap: 3px; padding-bottom: 15px; border-bottom: 1px solid var(--line); }
+.inspector .messageHeader h2 { margin: 0; font-size: 22px; font-weight: 650; }
+.inspector .messageHeader p { display: flex; align-items: center; gap: 5px; margin: 0; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.message { padding: 17px 0 8px; border: 0; }
+.message h3 { margin: 4px 0 12px; font-size: 17px; font-weight: 650; overflow-wrap: anywhere; }
+.message p { max-width: 70ch; color: var(--ink); }
+.history .outcome { margin-bottom: 10px; }
 .history, .mailboxStatus { color: var(--muted); font-size: 13px; }
 .history { margin-top: 18px; max-width: 72ch; border-top: 1px solid var(--line); }
 .history summary, .mailboxStatus summary { min-height: 44px; align-content: center; cursor: pointer; }
@@ -48,4 +61,8 @@
 @media (max-width: 760px) {
   .mailboxStatus .syncStatus { left: 0; right: auto; }
   .page[data-detail-open="true"] :is(.header, .filterBar) { display: none; }
+  .page[data-detail-open="true"] { padding: 0; }
+  .page[data-detail-open="true"] .workspace { border: 0; border-radius: 0; overflow: visible; }
+  .page[data-detail-open="true"] .inspector { min-height: calc(100dvh - 120px); padding: 0 16px 26px; overflow: visible; border: 0; }
+  .mobileBack { margin: 0 0 10px; padding-inline: 0; background: transparent; }
 }

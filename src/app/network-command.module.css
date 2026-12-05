@@ -45,4 +45,9 @@
   color: inherit;
 }
 .mobileSettings svg { width: 19px; height: 19px; }
+.recipientViews { padding: 16px 30px 0; }
+@media (max-width: 760px) {
+  .recipientViews { padding: 16px 14px 0; }
+  .workspace:has(> [data-detail-open="true"]) > .recipientViews { display: none; }
+}
 .brand .brandMark { --brand-face: #f5f4f1; --brand-top: #9b9ea5; --brand-side: #55585f; }

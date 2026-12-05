@@ -418,12 +418,6 @@ export function CandidatesWorkspace({
       ? ((rows[selectedIndex + 1] ?? rows[selectedIndex - 1])?.id ?? "")
       : "";
   const active = [
-    bucketNavigation && bucketSelection !== "all"
-      ? bucketSelection === "legacy"
-        ? "Legacy / unclassified"
-        : roleLabel(bucketSelection)
-      : null,
-    earlyCareerOnly ? "Early-career only" : null,
     filters.track !== "all" ? roleLabel(filters.track) : null,
     filters.role !== "all" ? roleLabel(filters.role) : null,
     filters.industry !== "all" ? filters.industry : null,
@@ -638,7 +632,7 @@ export function CandidatesWorkspace({
         <div>
           <h1>Candidates</h1>
           <p>
-            <strong>{rows.length}</strong> people in this view
+            <strong>{rows.length}</strong> {rows.length === 1 ? "person" : "people"}
             {!isFirstRun ? (
               <span>
                 {" "}· {visibleActionable} ready for drafts
@@ -670,18 +664,12 @@ export function CandidatesWorkspace({
               Filter{active.length ? ` (${active.length})` : ""}
             </button>
           </div>
-          <div className={styles.summary}>
-          <span>
-            {active.length
-              ? active.join(" · ")
-              : "Showing all available people in this recipient view"}
-          </span>
           {active.length || search ? (
-            <button type="button" onClick={clear}>
-              Clear
-            </button>
+            <div className={styles.summary}>
+              {active.length ? <span>{active.join(" · ")}</span> : null}
+              <button type="button" onClick={clear}>Clear</button>
+            </div>
           ) : null}
-          </div>
         {filterOpen ? (
           <div
             ref={filterLayerRef}
@@ -691,7 +679,6 @@ export function CandidatesWorkspace({
           >
             <header className={transactionStyles.heading}>
               <div>
-                <small>Candidate view</small>
                 <strong>Filter candidates</strong>
               </div>
               <button
@@ -895,7 +882,7 @@ export function CandidatesWorkspace({
             aria-hidden={mobileDetail ? "true" : undefined}
           >
             <div className={styles.columns}>
-              <span>Candidate</span>
+              <span>{selectedScope === "peers" ? "Peers & practitioners" : selectedScope === "recruiters" ? "Recruiters" : "Candidate"}</span>
               <span>Status</span>
             </div>
             {rows.map((candidate) => (
@@ -934,7 +921,7 @@ export function CandidatesWorkspace({
                   </span>
                 </span>
                 <span className={styles.meta}>
-                  <span>{candidate.bucketLabel ?? "Legacy / unclassified"}</span>
+                  {bucketSelection === "all" ? <span>{candidate.bucketLabel ?? "Legacy / unclassified"}</span> : null}
                   <em
                     data-suppressed={
                       candidate.stage === "suppressed" ? "true" : undefined
