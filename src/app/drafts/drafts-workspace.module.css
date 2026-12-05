@@ -142,6 +142,28 @@
 .subject input { min-height: 44px; font-size: 16px; }
 .body textarea { min-height: 224px; font-size: 16px; }
 .body textarea:focus-visible { outline-offset: 2px; }
+.attachmentControl { position: relative; display: grid; min-width: 0; }
+.attachmentControl select {
+  width: 100%;
+  appearance: none;
+  padding-inline: 26px;
+  text-align: center;
+  text-align-last: center;
+  text-overflow: ellipsis;
+}
+.attachmentChevron {
+  position: absolute;
+  inset-inline-end: 8px;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  transform: translateY(-50%) rotate(90deg);
+  pointer-events: none;
+}
+@media (forced-colors: active) {
+  .attachmentControl select { appearance: auto; }
+  .attachmentChevron { display: none; }
+}
 .dock { min-height: 66px; gap: 8px; padding: 8px 14px; border-top: 1px solid var(--line); }
 .secondaryActions { flex-wrap: wrap; gap: 2px 4px; }
 .saveGroup { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 6px; }
@@ -191,10 +213,27 @@
   src: local("DIN Alternate Bold"), local("DINAlternate-Bold");
   font-weight: 700;
 }
+@font-face {
+  font-family: "NetworkPilot Preview Condensed";
+  src: local("DIN Condensed Bold"), local("DINCondensed-Bold");
+  font-weight: 700;
+}
+@font-face {
+  font-family: "NetworkPilot Preview Tahoma";
+  src: local("Tahoma Bold"), local("Tahoma-Bold");
+  font-weight: 700;
+}
 
 .shell[data-appearance="angular"] {
   --angular-label-font: "NetworkPilot Preview DIN", "Helvetica Neue", Arial, sans-serif;
+  --interaction-duration: 120ms;
   --line: #cbc9c3;
+}
+.shell[data-type-preview="condensed"] {
+  --angular-label-font: "NetworkPilot Preview Condensed", "Arial Narrow", Arial, sans-serif;
+}
+.shell[data-type-preview="tahoma"] {
+  --angular-label-font: "NetworkPilot Preview Tahoma", Tahoma, Arial, sans-serif;
 }
 .shell[data-appearance="angular"] :is(
   .creationRegion, .queue, .message, .dock, .actionMenu, .feedback, .additionResult,
@@ -217,4 +256,39 @@
 }
 .shell[data-appearance="angular"] .contextBar h1 {
   letter-spacing: -.015em;
+}
+.shell[data-appearance="angular"] :is(
+  .workspace :is(button, summary, a, select), .subject input, .body textarea
+) {
+  transition: color var(--interaction-duration) ease-out,
+    background-color var(--interaction-duration) ease-out,
+    border-color var(--interaction-duration) ease-out;
+}
+@media (hover: hover) {
+  .shell[data-appearance="angular"] :is(
+    .subject input:not([readonly]), .body textarea:not([readonly]), .resume select:enabled,
+    .saveGroup button:enabled
+  ):hover {
+    border-color: var(--accent);
+  }
+  .shell[data-appearance="angular"] .queue > section > button[aria-selected="true"]:hover {
+    background: #dfe4ff;
+  }
+}
+.shell[data-appearance="angular"] :is(
+  .subject input:not([readonly]), .body textarea:not([readonly]), .resume select:enabled
+):focus {
+  border-color: var(--accent);
+}
+.shell[data-appearance="angular"] .workspace button:enabled:active {
+  transform: none;
+}
+.shell[data-appearance="angular"] :is(.primary, .creationSubmit button):enabled:active {
+  background: #253cb5;
+  border-color: #253cb5;
+}
+.shell[data-appearance="angular"] :is(
+  .secondaryActions button:enabled, .secondaryActions summary, .queue > section > button
+):active {
+  background: #dbe1ff;
 }

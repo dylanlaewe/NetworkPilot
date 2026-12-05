@@ -40,6 +40,7 @@ export interface DraftsSearchParams {
   gmailStatus?: string;
   add?: string;
   appearance?: string;
+  typePreview?: string;
 }
 
 function feedback(params: DraftsSearchParams, simulated: boolean) {
@@ -183,13 +184,16 @@ export async function DraftsScreen({
         },
       }
     : undefined;
+  const angular = simulated && params.appearance === "angular";
+  const typePreview = params.typePreview;
   return (
     <DraftsWorkspace
       drafts={drafts}
       resumes={buildWorkspaceResumes(workflow.resumes)}
       gmailAvailable={simulated || workflow.gmail.readiness.available}
       simulated={simulated}
-      appearance={simulated && params.appearance === "angular" ? "angular" : undefined}
+      appearance={angular ? "angular" : undefined}
+      typePreview={angular && (typePreview === "din" || typePreview === "condensed" || typePreview === "tahoma") ? typePreview : undefined}
       gmailReason={
         workflow.gmail.readiness.reason
           ? humanDraftError(workflow.gmail.readiness.reason)

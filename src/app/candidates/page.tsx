@@ -164,7 +164,7 @@ async function renderCandidatesPage({
       ? "No candidates were added. This bucket’s provider search needs validation before it can continue; the existing reserve was left unchanged."
       : showResult
         ? testbench
-          ? `${params.added} fictional ${params.added === "1" ? "person" : "people"} added · ${params.qualified ?? 0} ready for drafts`
+          ? `${params.added} ${params.added === "1" ? "person" : "people"} added · ${params.qualified ?? 0} ready for drafts`
           : `${params.searched ?? 0} searched · ${params.enriched ?? 0} enriched · ${params.qualified ?? params.added ?? 0} qualified · ${params.added} added · ${params.rejected ?? 0} excluded${params.requested && Number(params.added) < Number(params.requested) ? ` · ${Number(params.requested) - Number(params.added)} shortfall` : ""} · ${params.companies ?? 0} companies · ${params.attempts ?? 0} enrichment attempts · ${params.confirmed !== undefined ? `${params.confirmed} confirmed credits` : params.unknown === "true" ? `${params.held ?? params.attempts ?? 0} held with exact consumption unknown` : `${params.held ?? 0} accounted or held`}${params.shortfallCode ? ` · ${params.shortfallCode.replaceAll("-", " ")}` : ""}`
         : null;
   const bucketNavigation = bucketEnabled

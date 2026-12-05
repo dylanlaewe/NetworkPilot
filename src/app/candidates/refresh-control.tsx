@@ -151,7 +151,7 @@ export function CandidateRefreshControl({
       <div ref={panelRef} className={transactionStyles.menu}>
         <header className={transactionStyles.heading}>
           <h3>Find {label}</h3>
-          <p>{simulated ? "Search fictional people in the local test bench." : "Choose a useful target, then confirm the maximum provider exposure."}</p>
+          {!simulated && <p>Choose a useful target, then confirm the maximum provider exposure.</p>}
         </header>
         <div
           className="sourcing-target"

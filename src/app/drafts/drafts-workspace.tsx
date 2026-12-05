@@ -341,6 +341,7 @@ export function DraftsWorkspace({
   sendAction = sendDraft,
   simulated = false,
   appearance,
+  typePreview,
 }: {
   drafts: WorkspaceDraft[];
   resumes: WorkspaceResume[];
@@ -358,6 +359,7 @@ export function DraftsWorkspace({
   sendAction?: (formData: FormData) => void | Promise<void>;
   simulated?: boolean;
   appearance?: "angular";
+  typePreview?: "din" | "condensed" | "tahoma";
 }) {
   const [bucketSelection, setBucketSelection] = useState<BucketSelection>(bucketNavigation?.selected ?? "all");
   const [earlyCareerOnly, setEarlyCareerOnly] = useState(Boolean(bucketNavigation?.earlyCareerOnly));
@@ -736,17 +738,17 @@ export function DraftsWorkspace({
     <main
       className={styles.shell}
       data-appearance={appearance}
+      data-type-preview={typePreview}
       data-mobile-review={mobileReview ? "true" : undefined}
       data-five-bucket={bucketNavigation ? "true" : undefined}
     >
       <a className={styles.skipLink} href="#workspace-content">Skip to workspace</a>
-      <NetworkNavigation current="drafts" status={simulated ? "Fictional test bench" : gmailAvailable ? `${drafts.length} active drafts · Gmail ready` : `${drafts.length} active drafts · Gmail unavailable`} />
+      <NetworkNavigation current="drafts" status={simulated ? "Simulation" : gmailAvailable ? `${drafts.length} active drafts · Gmail ready` : `${drafts.length} active drafts · Gmail unavailable`} />
       <section id="workspace-content" className={styles.workspace} tabIndex={-1}>
         <header className={styles.contextBar}>
           <div>
             <h1>Drafts</h1>
             <span>
-              {simulated ? "Fictional test bench · " : null}
               {viewDrafts.length} active · {counts.ready} need review
               {bucketNavigation && bucketSelection !== "all"
                 ? ` · ${bucketSelection === "legacy" ? "Legacy / unclassified" : bucketSelection}`
@@ -978,34 +980,36 @@ export function DraftsWorkspace({
                         <span>Attachment</span>
                         {selected.state === "ready" ? (
                           <>
-                            <select
-                              name="resumeId"
-                              value={selectedResumeId}
-                              aria-label="Resume attachment"
-                              title={
-                                resumeOptions.find(
-                                  (resume) => resume.id === selectedResumeId,
-                                )?.label ?? "No attachment"
-                              }
-                              disabled={!editsLoaded}
-                              onChange={(event) =>
-                                updateSelectedEdit({
-                                  resumeId: event.currentTarget.value,
-                                  continueWithoutAttachment: false,
-                                })
-                              }
-                            >
-                              <option value="">None</option>
-                              {resumeOptions.map((resume) => (
-                                <option key={resume.id} value={resume.id}>
-                                  {resume.label} · {resume.lane}
-                                  {selected.resumeSelection?.resumeId ===
-                                  resume.id
-                                    ? " · configured default"
-                                    : ""}
-                                </option>
-                              ))}
-                            </select>
+                            <span className={styles.attachmentControl}>
+                              <select
+                                name="resumeId"
+                                value={selectedResumeId}
+                                aria-label="Resume attachment"
+                                title={
+                                  resumeOptions.find(
+                                    (resume) => resume.id === selectedResumeId,
+                                  )?.label ?? "No attachment"
+                                }
+                                disabled={!editsLoaded}
+                                onChange={(event) =>
+                                  updateSelectedEdit({
+                                    resumeId: event.currentTarget.value,
+                                    continueWithoutAttachment: false,
+                                  })
+                                }
+                              >
+                                <option value="">None</option>
+                                {resumeOptions.map((resume) => (
+                                  <option key={resume.id} value={resume.id}>
+                                    {resume.label} · {resume.lane}
+                                    {selected.resumeSelection?.resumeId === resume.id
+                                      ? " · configured default"
+                                      : ""}
+                                  </option>
+                                ))}
+                              </select>
+                              <Icon name="chevron" className={styles.attachmentChevron} />
+                            </span>
                             {selected.resumeSelection?.source ===
                               "configured-default" && selectedResumeId ? (
                               <small>

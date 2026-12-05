@@ -604,11 +604,11 @@ export function CandidatesWorkspace({
           Find people
         </button>
       )}
-      <small>
-        {sourcingStatus.available
-          ? simulated ? "Search fictional people without using Apollo." : "Search may use Apollo credits. You’ll review people before drafting."
-          : sourcingStatus.detail}
-      </small>
+      {(!sourcingStatus.available || !simulated) && (
+        <small>{sourcingStatus.available
+          ? "Search may use Apollo credits. You’ll review people before drafting."
+          : sourcingStatus.detail}</small>
+      )}
     </div>
   );
   const findPeopleControl = showScopedConfirmation ? (
@@ -618,7 +618,7 @@ export function CandidatesWorkspace({
   ) : sourcingStatus.available ? (
     <Link className={styles.findPeopleHeader} href={sourcingHref}>
       <span>Find people</span>
-      <small>{simulated ? "Fictional search" : "May use Apollo credits"}</small>
+      {!simulated && <small>May use Apollo credits</small>}
     </Link>
   ) : (
     <button className={styles.findPeopleHeader} disabled>
