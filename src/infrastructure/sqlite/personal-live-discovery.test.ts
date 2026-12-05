@@ -13,6 +13,8 @@ import {
 import type { ApolloHttpTransport } from "@/infrastructure/providers/apollo/types";
 import { parsePersonalLiveCriteria, personalSearchName } from "@/domain/candidates/personal-live-search";
 import { RECIPIENT_BUCKETS } from "@/domain/recipient-buckets";
+import { writeProfile } from "../personal/profile-storage";
+import { emptyProfile } from "@/application/personal-profile/profile";
 import { approvedSnapshot, prepareEditedDraft } from "@/application/command-center-drafts";
 
 let repository: SqliteSimulationRepository;
@@ -422,6 +424,52 @@ describe("isolated Personal Apollo operations", () => {
     expect(personalDraftableSearchRecipient(repository)(cachedPage,cachedPage.matches[0])?.email).toBe("riley@research.example");
     expect(createPersonalLocalDraft(repository,{searchId:cachedPage.id,personId:"personal-mock-product",requireVerified:true})).toBe("zz-import:apollo:personal-mock-product");
     expect(cacheWire.request).not.toHaveBeenCalled();
+  });
+
+  it("leaves room to consider a selected recruiter despite a full cache of peers", async () => {
+    const criteria = parsePersonalLiveCriteria({title:"Product Analyst",groups:["peers"],company:"",industries:[],targetRoles:true});
+    vi.stubEnv("NETWORKPILOT_PERSONAL_MOCK","true");
+    const seeded = await findPersonalPeople(repository, {requestId:"peer-filled-cache",criteria,target:1});
+    expect(seeded.selected?.map(item=>item.bucket)).toEqual(["peers"]);
+    const recruiter = {...person, id:"new-recruiter", title:"Product Recruiter", organization:{...person.organization, industry:"Software"}};
+    const wire = transport(response({people:[recruiter]}), response(credit),
+      response({person:{...recruiter,last_name:"Example",email:"pat@fixture-labs.example",email_status:"verified"}}), response(spentCredit));
+    const run = await findPersonalPeople(repository, {requestId:"recruiter-considered",criteria:{...criteria,groups:["peers","recruiters"]},target:1},wire);
+    expect(run.selected?.map(item=>item.bucket)).toEqual(["recruiters"]);
+    expect(wire.request.mock.calls.map(([req])=>req.path)).toEqual([
+      "/api/v1/mixed_people/api_search", "/api/v1/usage_stats/credit_usage_stats", "/api/v1/people/match", "/api/v1/usage_stats/credit_usage_stats",
+    ]);
+    const emptyRecruiters = transport(response({people:[]}));
+    const freshCriteria = {...criteria,groups:["peers","managers"] as typeof criteria.groups};
+    const fallback = await findPersonalPeople(repository, {requestId:"manager-cache-fallback",criteria:freshCriteria,target:1},emptyRecruiters);
+    expect(fallback.selected?.map(item=>item.bucket)).toEqual(["peers"]);
+    expect(fallback.status).toBeUndefined();
+    expect(emptyRecruiters.request).toHaveBeenCalledTimes(1);
+  });
+
+  it("uses the verified recruiter’s selected search goal and preserves the stored draft across profile changes", async () => {
+    vi.stubEnv("NETWORKPILOT_PERSONAL_MOCK","true");
+    vi.stubEnv("NETWORKPILOT_PRIVATE_WORKSPACE","true");
+    const profile = {...emptyProfile, name:"Casey Example",findJob:true,stage:"early-career" as const,targetRoles:"Data Analyst, Product Analyst"};
+    writeProfile(repository.native,0,profile);
+    const criteria = parsePersonalLiveCriteria({title:"Product Analyst",groups:["recruiters"],company:"",industries:[],targetRoles:true});
+    const findRunId = "origin-product-search";
+    const result = await findPersonalPeople(repository,{requestId:findRunId,criteria,target:1});
+    const contact = result.selected![0];
+    expect(contact.bucket).toBe("recruiters");
+    expect(() => createPersonalLocalDraft(repository,{...contact,findRunId:"forged-find-run",requireVerified:true}))
+      .toThrow("personal-apollo-person-not-in-search");
+    const candidateId = createPersonalLocalDraft(repository,{...contact,findRunId,requireVerified:true});
+    const review = personalLocalDraftReviews(repository)[0].review;
+    expect(review.body).toMatch(/Hi Alex,.*Product Analyst roles.*Casey Example/s);
+    expect(review.body).not.toContain("Data Analyst");
+    const edit = {subject:"A reviewed subject", body:review.body.replace("track new openings","follow new postings")};
+    savePersonalDraftEdit(repository,{candidateId,snapshotId:review.snapshotId,edit});
+    writeProfile(repository.native,1,{...profile,name:"Changed Profile",targetRoles:"Data Analyst"});
+    expect(createPersonalLocalDraft(repository,{...contact,findRunId,requireVerified:true})).toBe(candidateId);
+    expect(personalLocalDraftReviews(repository)[0].review).toMatchObject({
+      snapshotId:review.snapshotId, recipientEmail:review.recipientEmail, body:review.body, personalSavedEdit:edit,
+    });
   });
 
   it("stops a Find People request on a provider 429 and never retries it on replay", async () => {

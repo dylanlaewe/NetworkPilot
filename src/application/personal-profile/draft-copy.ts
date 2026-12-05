@@ -11,6 +11,10 @@ export const personalDraftIntents = [
     { id: "peer-chat", label: "15-minute chat about the work" },
     { id: "getting-started", label: "One tip for getting started" },
   ] },
+  { id: "leadership", label: "Leadership guidance", asks: [
+    { id: "leadership-advice", label: "One piece of career advice" },
+    { id: "leadership-chat", label: "15-minute chat about their career path" },
+  ] },
   { id: "referral", label: "Referral request", asks: [
     { id: "future-referral", label: "Consider a referral if there’s a fit" },
     { id: "referral-process", label: "How referrals work" },
@@ -61,12 +65,34 @@ export function parsePersonalDraftChoice(input: FormData): PersonalDraftChoice {
   return { intent: intent.id, ask: ask.id, ...(targetRole ? { targetRole } : {}) };
 }
 
+export function draftTargetRole(input: { searchRoles?: readonly string[]; searchGoal?: string; recipientTitle: string; profile?: ProfileFields }) {
+  const fromSearch = input.searchRoles?.length ? input.searchRoles : input.searchGoal ? [input.searchGoal] : undefined;
+  if (!fromSearch) {
+    const saved = savedDraftTargetRoles(input.profile);
+    return saved.length === 1 ? saved[0] : undefined;
+  }
+  const titles = [...new Map(fromSearch.map((title) => [title.trim().toLowerCase(), title])).values()];
+  const title = titles.length === 1 ? titles[0] :
+    titles.find((target) => target.trim().toLowerCase() === input.recipientTitle.trim().toLowerCase());
+  return title ? roleName(title) || undefined : undefined;
+}
+
+function leadershipBucket(bucket: RecipientBucket) {
+  return bucket === "managers" || bucket === "executives" || bucket === "ceos";
+}
+
 export function defaultPersonalDraftChoice(bucket: RecipientBucket): PersonalDraftChoice {
-  return bucket === "recruiters" ? { intent: "recruiter", ask: "hiring-updates" } : { intent: "peer", ask: "peer-chat" };
+  if (bucket === "recruiters") return { intent: "recruiter", ask: "hiring-updates" };
+  if (leadershipBucket(bucket)) return { intent: "leadership", ask: "leadership-advice" };
+  return { intent: "peer", ask: "peer-chat" };
 }
 
 export function allowedPersonalDraftIntents(bucket: RecipientBucket) {
-  return personalDraftIntents.filter(({ id }) => id !== "recruiter" || bucket === "recruiters");
+  return personalDraftIntents.filter(({ id }) => {
+    if (id === "recruiter") return bucket === "recruiters";
+    if (id === "leadership") return leadershipBucket(bucket);
+    return true;
+  });
 }
 
 export function isPersonalDraftChoiceAvailable(bucket: RecipientBucket, choice: PersonalDraftChoice) {
@@ -74,26 +100,53 @@ export function isPersonalDraftChoiceAvailable(bucket: RecipientBucket, choice: 
     id === choice.intent && asks.some(({ id: ask }) => ask === choice.ask));
 }
 
-function askFor(choice: PersonalDraftChoice, role: string, company: string) {
+const leadershipCopy = {
+  managers: {
+    subject: "A question about moving into management",
+    reason: "I’m interested in how people make the move from individual contributor to manager.",
+    ask: "Could you share one skill you’d focus on before taking a first management role?",
+  },
+  executives: {
+    subject: "A question about growing into leadership",
+    reason: "I’m interested in how people take on broader responsibility while staying close to the work.",
+    ask: "Could you share one experience that helped prepare you for that shift?",
+  },
+  ceos: {
+    subject: "A question about preparing for leadership",
+    reason: "I’m interested in what prepares someone to run a company.",
+    ask: "Could you share one kind of experience you’d seek out early if you were starting again?",
+  },
+} as const;
+
+function askFor(choice: PersonalDraftChoice, recipient: PersonalCopyContext, role: string, company: string, earlyCareer: boolean) {
   switch (choice.ask) {
     case "hiring-updates":
-      return "Could you point me to the best place to follow hiring updates?";
+      return company
+        ? "Could you point me to the best place to track new openings?"
+        : "Could you point me to where your company posts new openings?";
     case "recruiting-chat":
       return "Would you be open to a 15-minute chat about what you look for when talking with candidates?";
     case "peer-chat":
-      return "Would you be open to a 15-minute chat about what your day-to-day work looks like?";
+      return earlyCareer
+        ? "Would you have 15 minutes to talk about how you got started?"
+        : "Would you have 15 minutes to talk about what the work is like day to day?";
     case "getting-started":
       return "Could you share one thing you wish you’d known when you started in this kind of work?";
+    case "leadership-advice": {
+      const lane = leadershipCopy[recipient.bucket as keyof typeof leadershipCopy];
+      return lane.ask;
+    }
+    case "leadership-chat":
+      return "Would you have 15 minutes to talk about your career path?";
     case "future-referral":
       return `If ${role ? `${article(role)} ${role} position` : "a position"} opens${company ? ` at ${company}` : ""} and you think I might be a fit, would you consider referring me?`;
     case "referral-process":
-      return "Could you tell me how employee referrals work there?";
+      return company ? `Could you tell me how employee referrals work at ${company}?` : "Could you tell me how employee referrals work at your company?";
   }
 }
 
-function signature(profile?: ProfileFields) {
-  const name = clean(profile?.name ?? "");
-  return namePattern.test(name) && safeCopyText(name) ? name : "Dylan";
+function shortSubject(text: string, fallback: string) {
+  return text.length <= 64 && !/\b(?:connecting|opportunity)\b/i.test(text) ? text : fallback;
 }
 
 export function renderPersonalDraftCopy(input: {
@@ -106,27 +159,45 @@ export function renderPersonalDraftCopy(input: {
     throw new Error("personal-draft-intent-unavailable");
 
   const firstName = clean(recipient.firstName);
-  const title = clean(recipient.title);
+  const title = roleName(recipient.title);
   const employer = clean(recipient.company);
   const company = contextPattern.test(employer) && safeCopyText(employer) ? employer : "";
-  const currentTitle = roleName(title) || "";
   const role = choice.targetRole ? roleName(choice.targetRole) : "";
   if (choice.targetRole && !role) throw new Error("personal-draft-target-role-invalid");
   const greeting = namePattern.test(firstName) && safeCopyText(firstName) ? `Hi ${firstName},` : "Hi,";
-  const roleInterest = role ? `I’m exploring ${role} roles.` : "";
-  const work = currentTitle
-    ? `I’d like to hear about your work as ${article(currentTitle)} ${currentTitle}${company ? ` at ${company}` : ""}.`
-    : company ? `I’d like to learn about the work at ${company}.` : "";
-  const subject = choice.intent === "recruiter" ? "A question about recruiting"
-    : choice.intent === "referral" ? "A question about referrals" : "A question about your work";
-  const opening = choice.intent === "recruiter" ? (role ? `I’m exploring ${role} roles${company ? ` at ${company}` : ""}.`
-      : company ? `I’m interested in future roles at ${company}.` : "I’m interested in future roles at your company.")
-    : choice.intent === "referral" ? (role
-      ? `I’m exploring ${role} roles${company ? ` and wanted to introduce myself to someone at ${company}` : ""}.`
-      : company ? `I’m interested in future roles at ${company}.` : "I’m interested in future roles at your company.")
-    : [roleInterest, work].filter(Boolean).join(" ");
-  const ask = askFor(choice, role, company);
-  const body = [greeting, opening, ask, `Thanks,\n${signature(profile)}`].filter(Boolean).join("\n\n");
+  const sender = clean(profile?.name ?? "");
+  const signOff = namePattern.test(sender) && safeCopyText(sender) ? `Thanks,\n${sender}` : "Thanks for your time.";
+  const earlyCareer = profile?.findJob === true && profile.stage === "early-career";
+  const observedRole = title
+    ? `I saw you’re ${article(title)} ${title}${company ? ` at ${company}` : ""}.`
+    : company ? `I saw you work at ${company}.` : "";
+  const asksAbout = role ? `${role} roles` : "future roles";
+  let subject: string;
+  let opening: string;
+  switch (choice.intent) {
+    case "recruiter":
+      subject = role ? shortSubject(`${role} roles${company ? ` at ${company}` : ""}`, "Following hiring updates") : "Following hiring updates";
+      opening = `I’m ${earlyCareer ? "early in my career and " : ""}exploring ${asksAbout}${company ? ` at ${company}` : ""}.`;
+      break;
+    case "peer":
+      subject = title ? shortSubject(`Your work as ${article(title)} ${title}`, "A question about your work") : "A question about your work";
+      opening = [observedRole, role && (!title || role.toLowerCase() !== title.toLowerCase())
+        ? `I’m exploring ${role} roles and would value your perspective.`
+        : role || earlyCareer ? `I’m ${earlyCareer ? "early in my career and " : ""}exploring similar work.` : "",
+      ].filter(Boolean).join(" ");
+      break;
+    case "leadership": {
+      const lane = leadershipCopy[recipient.bucket as keyof typeof leadershipCopy];
+      subject = lane.subject;
+      opening = [observedRole, earlyCareer ? "I’m early in my career." : "", lane.reason].filter(Boolean).join(" ");
+      break;
+    }
+    case "referral":
+      subject = choice.ask === "future-referral" ? "A question about a future referral" : "A question about referrals";
+      opening = `I’m exploring ${asksAbout}${company ? ` at ${company}` : ""}.`;
+  }
+  const ask = askFor(choice, recipient, role, company, earlyCareer);
+  const body = [greeting, opening, ask, signOff].filter(Boolean).join("\n\n");
   assertDylanVoice(subject, body, { semanticAsks: true });
   return { subject, body };
 }

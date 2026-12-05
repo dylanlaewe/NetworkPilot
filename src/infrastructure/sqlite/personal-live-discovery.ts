@@ -23,7 +23,7 @@ import { resolveDatastoreTopology } from "./datastore-topology";
 import { openPrivateWorkspace, privateWorkspaceEnabled, runtimeWorkspace } from "../personal/owner-store";
 import { readProfile } from "../personal/profile-storage";
 import {
-  isPersonalDraftChoiceAvailable, defaultPersonalDraftChoice, renderPersonalDraftCopy, savedDraftTargetRoles,
+  isPersonalDraftChoiceAvailable, defaultPersonalDraftChoice, draftTargetRole, renderPersonalDraftCopy,
   type PersonalDraftChoice, type PersonalDraftCopy, type PersonalDraftEdit,
 } from "@/application/personal-profile/draft-copy";
 import { listPersonalGoals } from "./personal-discovery-goals";
@@ -367,6 +367,7 @@ export async function findPersonalPeople(repository: SqliteSimulationRepository,
   const remaining = new Map(criteria.groups.map(group=>[group,undefined as SavedSearch | undefined]));
   let projection: ReturnType<typeof personalDraftableSearchRecipient>;
   let attempted = 0;
+  let deferredCached: Array<PersonalFindContact & {email:string}> = [];
   const allowance = personalLookupAllowance(target);
   function add(contact:PersonalFindContact, email:string) {
     if (selected.length >= target || ids.has(contact.personId) || emails.has(email.toLowerCase())) return;
@@ -404,10 +405,25 @@ export async function findPersonalPeople(repository: SqliteSimulationRepository,
         }
       }
     }
-    for (const contact of fairFindOrder(cached)) {
-      const {email,...pointer} = contact;
-      add(pointer,email);
+    const cachedEmails = new Set<string>();
+    const distinctCache = fairFindOrder(cached).filter(({email}) => {
+      const identity = email.toLowerCase();
+      if (cachedEmails.has(identity)) return false;
+      cachedEmails.add(identity);
+      return true;
+    });
+    const cachedGroups = new Set(distinctCache.map(contact => contact.bucket));
+    const uncovered = criteria.groups.filter(group => !cachedGroups.has(group));
+    // A full cache may cover only one group. Leave one slot for each group
+    // without cached matches, then fall back to verified cache if sourcing stops.
+    const firstPass = distinctCache.length >= target && uncovered.length
+      ? target - Math.min(target, uncovered.length) : target;
+    const seedCache = distinctCache.slice(0, firstPass);
+    deferredCached = distinctCache.slice(firstPass);
+    if (distinctCache.length >= target && uncovered.length) {
+      for (const group of cachedGroups) remaining.delete(group);
     }
+    for (const {email, ...pointer} of seedCache) add(pointer, email);
     for (let round=1; round<=PERSONAL_SEARCH_PAGES_PER_GROUP && selected.length<target && attempted<allowance && remaining.size; round++) {
       const pages:SavedSearch[] = [];
       for (const [group, previous] of remaining) {
@@ -472,6 +488,10 @@ export async function findPersonalPeople(repository: SqliteSimulationRepository,
     const code = personalApolloErrorCode(error);
     if (!Object.values(result.errors).includes(code)) result.status = code;
   } finally {
+    for (const {email, ...pointer} of deferredCached) add(pointer, email);
+    const searchShortfalls = ["personal-apollo-lookup-allowance-reached", "personal-apollo-page-allowance-reached",
+      "personal-apollo-no-verified-results", "personal-apollo-no-people-matched"];
+    if (selected.length === target && result.status && searchShortfalls.includes(result.status)) delete result.status;
     repository.transaction(()=>{
       repository.setSetting(key, JSON.stringify({signature,result}), new Date());
       repository.setSetting(LATEST_FIND,input.requestId,new Date());
@@ -488,6 +508,7 @@ export interface PersonalDraftSource {
   searchId?: string;
   initialCopy?: PersonalDraftCopy;
   initialChoice?: PersonalDraftChoice;
+  copyVersion?: string;
 }
 const draftEditKey = (candidateId: string) => `personal.apollo-draft-edit.${hash(candidateId)}`;
 
@@ -574,11 +595,15 @@ export function personalDraftableSearchRecipient(repository: SqliteSimulationRep
   };
 }
 
-export function createPersonalLocalDraft(repository: SqliteSimulationRepository, input: {searchId: string; personId: string; requireVerified?: boolean}) {
+export function createPersonalLocalDraft(repository: SqliteSimulationRepository, input: {searchId: string; personId: string; findRunId?: string; requireVerified?: boolean}) {
   return repository.transaction(() => {
     const {search, match, bucket} = getResult(repository, input.searchId, input.personId);
     if (!input.requireVerified && search.criteria && assessPersonalLiveResult(search.criteria, match.record, true, match.industryFilter) !== bucket)
       throw new Error("personal-apollo-filters-invalid");
+    const run = input.findRunId ? readPersonalFindResult(repository, input.findRunId) : undefined;
+    if (input.findRunId && !run?.selected?.some((contact) =>
+      contact.searchId === search.id && contact.personId === input.personId && contact.bucket === bucket))
+      throw new Error("personal-apollo-person-not-in-search");
     const candidateId = personalCandidateId(input.personId);
     const readyRecipient = input.requireVerified ? personalDraftableSearchRecipient(repository)(search,match) : null;
     if (input.requireVerified) {
@@ -595,14 +620,19 @@ export function createPersonalLocalDraft(repository: SqliteSimulationRepository,
         currentTitle: verified.currentTitle, currentOrganization: verified.currentOrganization } : match.record;
       const profile = personalSenderProfile(repository);
       const defaultChoice = defaultPersonalDraftChoice(bucket);
-      const targetRole = savedDraftTargetRoles(profile)[0];
+      const targetRole = draftTargetRole({
+        searchRoles: run?.criteria?.titles ?? search.criteria?.titles,
+        searchGoal: search.goal?.role,
+        recipientTitle: record.currentTitle,
+        profile,
+      });
       const initialChoice = targetRole ? { ...defaultChoice, targetRole } : defaultChoice;
       const initialCopy = verified ? renderPersonalDraftCopy({
         recipient: personalRecipientCopyContext(record, bucket), profile, choice: initialChoice,
       }) : undefined;
       const draft: PersonalDraftSource = {
         record, bucket, searchId: search.id, createdAt: new Date().toISOString(),
-        ...(initialCopy ? { initialChoice, initialCopy } : {}),
+        ...(initialCopy ? { initialChoice, initialCopy, copyVersion: "personal-outreach-intents-v2" } : {}),
       };
       repository.setSetting(key, JSON.stringify(draft), new Date(draft.createdAt));
     }
@@ -619,7 +649,7 @@ export function personalLocalDraftReviews(repository: SqliteSimulationRepository
   const drafts = readPersonalLocalDrafts(repository);
   if (!drafts.length) return [];
   const contacts = priorContacts(repository, { includeImported: false });
-  return drafts.map(({record, bucket, createdAt, searchId, initialCopy, initialChoice}) => {
+  return drafts.map(({record, bucket, createdAt, searchId, initialCopy, initialChoice, copyVersion}) => {
     const recipient = savedPersonalRecipient(repository, record.providerRecordId) ?? record;
     const candidateId = personalCandidateId(record.providerRecordId);
     const company = record.currentOrganization.name;
@@ -627,7 +657,7 @@ export function personalLocalDraftReviews(repository: SqliteSimulationRepository
     const subject = initialCopy?.subject ?? (bucket === "recruiters" ? "A question about recruiting" : "A question about your work");
     const firstName = /[\*•…]/u.test(record.person.firstName) ? "" : record.person.firstName;
     const body = initialCopy?.body ?? `Hi${firstName ? ` ${firstName}` : ""},\n\nI came across your profile while learning more about ${bucket === "recruiters" ? "recruiting" : "different career paths"}. I’d value hearing about your experience as ${/^[aeiou]/i.test(title) ? "an" : "a"} ${title} at ${company}. Would you be open to a short conversation sometime?\n\nThanks,\nDylan`;
-    const catalogVersion = initialCopy ? "personal-outreach-intents-v1" : "personal-search-introduction-v1";
+    const catalogVersion = copyVersion ?? (initialCopy ? "personal-outreach-intents-v1" : "personal-search-introduction-v1");
     const track = bucket === "recruiters" ? "recruiter" : "professional";
     const approvedEmail = personalVerifiedRecipient(recipient)?.email ?? "";
     const blockedReason = employerDisallowed(contacts, recipient.currentOrganization) ? "company-trust-disallowed" :

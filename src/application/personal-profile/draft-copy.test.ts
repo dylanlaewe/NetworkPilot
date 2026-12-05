@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { primaryAskCount } from "@/domain/drafting/primary-ask";
-import { defaultPersonalDraftChoice, parsePersonalDraftChoice, renderPersonalDraftCopy, savedDraftTargetRoles } from "./draft-copy";
+import { defaultPersonalDraftChoice, draftTargetRole, parsePersonalDraftChoice, renderPersonalDraftCopy, savedDraftTargetRoles } from "./draft-copy";
 import { emptyProfile } from "./profile";
 
 const recruiter = { bucket: "recruiters", firstName: "Morgan", title: "Technical Recruiter", company: "Cedar Systems" } as const;
@@ -14,8 +14,8 @@ describe("Personal first-draft copy", () => {
       ...defaultPersonalDraftChoice("recruiters"), targetRole: savedDraftTargetRoles(profile)[0],
     } });
     expect(draft).toEqual({
-      subject: "A question about recruiting",
-      body: "Hi Morgan,\n\nI’m exploring Data Analyst roles at Cedar Systems.\n\nCould you point me to the best place to follow hiring updates?\n\nThanks,\nCasey Example",
+      subject: "Data Analyst roles at Cedar Systems",
+      body: "Hi Morgan,\n\nI’m exploring Data Analyst roles at Cedar Systems.\n\nCould you point me to the best place to track new openings?\n\nThanks,\nCasey Example",
     });
     expect(primaryAskCount(draft.body)).toBe(1);
   });
@@ -34,7 +34,7 @@ describe("Personal first-draft copy", () => {
     expect(referral.body).toContain("If an Analytics Engineer position opens at Alder Studio and you think I might be a fit");
     expect(referral.body).toContain("would you consider referring me?");
     const process = renderPersonalDraftCopy({ recipient: peer, choice: { intent: "referral", ask: "referral-process" } });
-    expect(process.body).toContain("Could you tell me how employee referrals work there?");
+    expect(process.body).toContain("Could you tell me how employee referrals work at Alder Studio?");
     expect(primaryAskCount(referral.body)).toBe(1);
     expect(primaryAskCount(process.body)).toBe(1);
   });
@@ -42,8 +42,28 @@ describe("Personal first-draft copy", () => {
   it("omits unsupported optional context, masks, and unapproved profile fields", () => {
     const draft = renderPersonalDraftCopy({ recipient: { ...peer, firstName: "A***", title: "", company: "" },
       choice: defaultPersonalDraftChoice("peers") });
-    expect(draft.body).toBe("Hi,\n\nWould you be open to a 15-minute chat about what your day-to-day work looks like?\n\nThanks,\nDylan");
+    expect(draft.body).toBe("Hi,\n\nWould you have 15 minutes to talk about what the work is like day to day?\n\nThanks for your time.");
     expect(savedDraftTargetRoles({ ...profile, findJob: false })).toEqual([]);
+  });
+
+  it("uses the search role before saved preferences and leaves ambiguous matches unfilled", () => {
+    expect(draftTargetRole({ searchRoles: ["Product Analyst"], recipientTitle: "Product Recruiter", profile })).toBe("Product Analyst");
+    expect(draftTargetRole({ searchRoles: ["Product Analyst", "Data Analyst"], recipientTitle: "Product Recruiter", profile })).toBeUndefined();
+    expect(draftTargetRole({ searchRoles: ["Product Analyst", "Data Analyst"], recipientTitle: "Product Analyst", profile })).toBe("Product Analyst");
+  });
+
+  it.each([
+    ["managers", "Analytics Manager", "first management role"],
+    ["executives", "Director of Analytics", "prepare you for that shift"],
+    ["ceos", "Chief Executive Officer", "if you were starting again"],
+  ] as const)("asks about the %s career path with title-only context and one relevant saved fact", (bucket, title, ask) => {
+    const draft = renderPersonalDraftCopy({ recipient: { ...peer, bucket, title },
+      profile: { ...profile, stage: "early-career" }, choice: defaultPersonalDraftChoice(bucket) });
+    expect(draft.body).toContain(title);
+    expect(draft.body).toContain("I’m early in my career.");
+    expect(draft.body).toContain(ask);
+    expect(primaryAskCount(draft.body)).toBe(1);
+    expect(draft.body).not.toMatch(/leading the|your team|Marist|invented credential|attached|—/i);
   });
 
   it("rejects wrong groups, incompatible asks and target roles that contain extra claims or contact information", () => {

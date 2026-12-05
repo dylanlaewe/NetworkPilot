@@ -122,15 +122,15 @@ export async function searchLivePersonalCandidates(form: FormData) {
 export async function createLivePersonalDraft(form: FormData) {
   const searchId = String(form.get("searchId") ?? "");
   const personId = String(form.get("personId") ?? "");
+  const run = String(form.get("findRun") ?? "");
   const bucket = viewBucket(form.get("bucket"));
   const repository = await openLocalApolloAction();
   let id: string | undefined, status: string | undefined;
-  try { id = createPersonalLocalDraft(repository, { searchId, personId, requireVerified: true }); }
+  try { id = createPersonalLocalDraft(repository, { searchId, personId, findRunId: run || undefined, requireVerified: true }); }
   catch (error) { status = personalApolloErrorCode(error); }
   finally { repository.close(); }
   if (!id) {
     const query = new URLSearchParams({ bucket: viewBucket(form.get("returnBucket")), findMore: "true", apolloStatus: status ?? "" });
-    const run = String(form.get("findRun") ?? "");
     if (/^[a-f0-9-]{36}$/i.test(run)) query.set("findRun",run);
     else appendRetainedSearches(query, form, searchId);
     redirect(`/candidates?${query}`);
