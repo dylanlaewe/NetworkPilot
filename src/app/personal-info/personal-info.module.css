@@ -171,17 +171,6 @@
 
 .signIn { min-height: 100svh; }
 .brand { padding: 11px clamp(16px, 4vw, 48px); background: #191a1d; color: white; }
-.brand span {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  border: 3px solid #3d5af1;
-  padding: 4px 9px;
-  --brand-face: #f3f0eb;
-  --brand-top: #afb0b6;
-  --brand-side: #81858e;
-}
-.brand strong { font: 680 19px/1 "Avenir Next", Avenir, "Segoe UI", sans-serif; letter-spacing: -.024em; }
 .signInBody { width: min(calc(100% - 32px), 460px); margin: clamp(26px, 10vh, 90px) auto; }
 .signInForm { display: grid; justify-items: start; gap: 13px; }
 .signInForm .field { width: 100%; }
