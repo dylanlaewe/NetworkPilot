@@ -65,10 +65,6 @@
   font-family: var(--angular-label-font);
   font-weight: 700;
 }
-[data-type-preview] .brand strong {
-  font-family: var(--angular-label-font);
-  font-weight: 700;
-}
 [data-appearance="angular"] :is(.primaryNav a, .secondaryNav a, .newOutreach, .personalBadge, .mobileSettings) {
   border-radius: 0;
 }
