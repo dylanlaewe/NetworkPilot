@@ -255,3 +255,57 @@
 ):active {
   background: #dbe1ff;
 }
+
+.draftIntent {
+  border: 1px solid var(--line, #d2d2d6);
+  background: var(--paper, #fcfcfa);
+  color: var(--ink, #191a1d);
+  margin: 0 0 12px;
+  font-size: 14px;
+}
+.draftIntent summary {
+  min-height: 44px;
+  padding: 11px 13px;
+  line-height: 22px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.draftIntent summary small, .draftIntentFields small { margin-inline-start: 6px; color: #53565e; font-weight: 400; }
+.draftIntentPanel { display: grid; gap: 10px; padding: 0 13px 13px; }
+.draftIntentPanel p { margin: 0; max-width: 70ch; }
+.draftIntentFields {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+}
+.draftIntentFields label { display: grid; grid-template-columns: auto 1fr; gap: 4px; align-items: baseline; font-weight: 600; min-width: 0; }
+.draftIntentFields :is(input, select) {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 1px solid #878992;
+  border-radius: 0;
+  color: #191a1d;
+  background: #fff;
+  font: inherit;
+  font-weight: 400;
+}
+.draftIntentPanel button {
+  justify-self: start;
+  min-height: 44px;
+  padding: 7px 12px;
+  border: 1px solid #878992;
+  border-radius: 0;
+  background: #f6f6fa;
+  color: #191a1d;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 650;
+}
+.draftIntentPanel button:hover:not(:disabled) { background: #e8ebff; border-color: #3d5af1; }
+.draftIntentPanel button:disabled { opacity: .7; cursor: default; }
+.draftIntent :is(button, summary, input, select):focus-visible { outline: 3px solid #3d5af1; outline-offset: 2px; }
+.draftIntentPreview { display: grid; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line, #d2d2d6); }
+.draftIntentPreview p { white-space: pre-wrap; overflow-wrap: anywhere; }

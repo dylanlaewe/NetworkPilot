@@ -17,7 +17,9 @@ export type {
 
 export interface CommandCenterDraftReview {
   personalDraft?: boolean;
-  personalSavedEdit?: {subject: string; body: string; resumeId?: string; continueWithoutAttachment?: boolean};
+  personalSavedEdit?: import("@/application/personal-profile/draft-copy").PersonalDraftEdit;
+  personalEditRevision?: string;
+  personalDraftChoice?: import("@/application/personal-profile/draft-copy").PersonalDraftChoice;
   personalLookup?: {searchId: string; personId: string; bucket: import("@/domain/recipient-buckets").RecipientBucket};
   recipientBucket?:import("@/domain/recipient-buckets").RecipientBucketClassification|null;
   classificationChange?:{previous:import("@/domain/recipient-buckets").RecipientBucketClassification|null;current:import("@/domain/recipient-buckets").RecipientBucketClassification;decisionRequired:true};

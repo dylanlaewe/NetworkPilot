@@ -14,6 +14,8 @@ export interface WorkspaceResume {
 export interface WorkspaceDraft {
   personalDraft?: boolean;
   personalSavedEdit?: import("@/application/command-center-drafts").CommandCenterDraftReview["personalSavedEdit"];
+  personalEditRevision?: string;
+  personalDraftChoice?: import("@/application/personal-profile/draft-copy").PersonalDraftChoice;
   personalLookup?: import("@/application/command-center-drafts").CommandCenterDraftReview["personalLookup"];
   snapshotId:string;
   candidateId:string;
@@ -72,6 +74,8 @@ export function buildWorkspaceDrafts(input:{rows:readonly SimpleDraft[];outreach
     return{
       personalDraft:review.personalDraft,
       personalSavedEdit:review.personalSavedEdit,
+      personalEditRevision:review.personalEditRevision,
+      personalDraftChoice:review.personalDraftChoice,
       personalLookup: review.personalLookup,
       snapshotId:review.snapshotId,
       candidateId:review.candidateId,

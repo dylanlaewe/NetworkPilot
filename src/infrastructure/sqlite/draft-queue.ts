@@ -11,7 +11,7 @@ import {prepareControlledRealCampaign} from "@/application/providers/prepare-con
 import {renderRecruiterDraft} from "@/domain/recruiters";
 import {CONTACT_IMPACTING_EVENT_TYPES} from "@/domain/outreach";
 import type {DailyRefreshResult} from "@/application/daily-refresh";
-import {personalLocalDraftReviews} from "./personal-live-discovery";
+import {personalLiveEnabled,personalLocalDraftReviews} from "./personal-live-discovery";
 import type {SqliteSimulationRepository} from "./database";
 import {assertDatastoreSchema,resolveDatastoreTopology} from "./datastore-topology";
 
@@ -93,7 +93,7 @@ export function loadQueueReviews(repository:SqliteSimulationRepository,at=new Da
   // Preserve pre-queue pilot recommendations until the first explicit generation.
   if(!generations.length){const latest=(db.prepare("SELECT date(MAX(updated_at_utc)) day FROM imported_candidates WHERE batch_id LIKE 'operational-enrichment-%'").get() as {day:string|null}).day;
     for(const candidate of (latest?candidates.filter(c=>c.outreachTrack!=="recruiter"&&c.source.sourceTimestamps.retrievedAt.slice(0,10)===latest).slice(0,10).concat(candidates.filter(c=>c.outreachTrack==="recruiter").slice(0,5)):[])){const review=renderQueueReview(candidate,base.size,at);if(review)base.set(candidate.id,{review,date:at.toISOString().slice(0,10)});}}
-  const localDrafts = process.env.NETWORKPILOT_PERSONAL_LIVE_DISCOVERY === "true" ? personalLocalDraftReviews(repository) : [];
+  const localDrafts = personalLiveEnabled() ? personalLocalDraftReviews(repository) : [];
   const localBlockers = new Map(localDrafts.map(({review}) => [review.candidateId, review.blockedReason]));
   for (const entry of localDrafts) if (!base.has(entry.review.candidateId)) base.set(entry.review.candidateId, entry);
   const operations=readQueueOperations(repository);

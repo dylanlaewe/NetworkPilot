@@ -21,6 +21,11 @@ import { initialResumeSelection } from "@/application/resumes/recruiter-default"
 import { SqliteSimulationRepository } from "./database";
 import { resolveDatastoreTopology } from "./datastore-topology";
 import { openPrivateWorkspace, privateWorkspaceEnabled, runtimeWorkspace } from "../personal/owner-store";
+import { readProfile } from "../personal/profile-storage";
+import {
+  isPersonalDraftChoiceAvailable, defaultPersonalDraftChoice, renderPersonalDraftCopy, savedDraftTargetRoles,
+  type PersonalDraftChoice, type PersonalDraftCopy, type PersonalDraftEdit,
+} from "@/application/personal-profile/draft-copy";
 import { listPersonalGoals } from "./personal-discovery-goals";
 import { completeScopedCandidateRecords } from "./scoped-candidate-completion";
 import { readConfirmedContactIndex } from "./draft-queue";
@@ -476,26 +481,71 @@ export async function findPersonalPeople(repository: SqliteSimulationRepository,
   return result;
 }
 
-export interface PersonalDraftSource {record: CandidateSourceRecord; bucket: RecipientBucket; createdAt: string; searchId?: string}
+export interface PersonalDraftSource {
+  record: CandidateSourceRecord;
+  bucket: RecipientBucket;
+  createdAt: string;
+  searchId?: string;
+  initialCopy?: PersonalDraftCopy;
+  initialChoice?: PersonalDraftChoice;
+}
 const draftEditKey = (candidateId: string) => `personal.apollo-draft-edit.${hash(candidateId)}`;
 
-export interface PersonalDraftEdit {
-  subject: string;
-  body: string;
-  resumeId?: string;
-  continueWithoutAttachment?: boolean;
+export function personalDraftEditRevision(edit?: PersonalDraftEdit) {
+  return edit ? hash(JSON.stringify(edit)) : "";
 }
 
-export function savePersonalDraftEdit(repository: SqliteSimulationRepository, input: {candidateId: string; snapshotId: string; edit: PersonalDraftEdit}) {
+function editablePersonalDraft(repository: SqliteSimulationRepository, input: {candidateId: string; snapshotId: string}) {
+  const review = personalLocalDraftReviews(repository).find(({review}) => review.candidateId === input.candidateId)?.review;
+  if (!review || review.snapshotId !== input.snapshotId || repository.native.prepare(
+    "SELECT 1 FROM gmail_draft_operations WHERE json_extract(approved_snapshot_json,'$.candidateId')=? AND state<>'failed'",
+  ).get(input.candidateId)) throw new Error("personal-apollo-draft-stale");
+  return review;
+}
+
+export function savePersonalDraftEdit(repository: SqliteSimulationRepository, input: {
+  candidateId: string; snapshotId: string; expectedRevision?: string; edit: PersonalDraftEdit;
+}) {
   return repository.transaction(() => {
-    const review = personalLocalDraftReviews(repository).find(({review}) => review.candidateId === input.candidateId)?.review;
-    if (!review || review.snapshotId !== input.snapshotId || repository.native.prepare(
-      "SELECT 1 FROM gmail_draft_operations WHERE json_extract(approved_snapshot_json,'$.candidateId')=? AND state<>'failed'",
-    ).get(input.candidateId)) throw new Error("personal-apollo-draft-stale");
+    const review = editablePersonalDraft(repository, input);
+    if (input.expectedRevision !== undefined && input.expectedRevision !== review.personalEditRevision)
+      throw new Error("personal-apollo-draft-stale");
+    const choice = input.edit.choice;
+    const bucket = review.recipientBucket?.bucket;
+    if (choice && (!bucket || !isPersonalDraftChoiceAvailable(bucket, choice)))
+      throw new Error("personal-draft-intent-unavailable");
     if (input.edit.subject.length > 140 || input.edit.body.length > 15000 ||
         (input.edit.resumeId && !repository.findResume(input.edit.resumeId)?.active)) throw new Error("personal-apollo-draft-input-invalid");
     repository.setSetting(draftEditKey(input.candidateId), JSON.stringify(input.edit), new Date());
+    return personalDraftEditRevision(input.edit);
   });
+}
+
+function personalSenderProfile(repository: SqliteSimulationRepository) {
+  return privateWorkspaceEnabled() ? readProfile(repository.native)?.fields : undefined;
+}
+
+function personalRecipientCopyContext(record: CandidateSourceRecord, bucket: RecipientBucket, recipient?: CandidateSourceRecord) {
+  const verified = recipient && personalVerifiedRecipient(recipient) ? recipient : undefined;
+  return {
+    firstName: verified?.person.firstName ?? record.person.firstName,
+    title: verified?.currentTitle ?? record.currentTitle,
+    company: verified?.currentOrganization.name ?? record.currentOrganization.name,
+    bucket,
+  };
+}
+
+export function previewPersonalDraftCopy(repository: SqliteSimulationRepository, input: {
+  candidateId: string; snapshotId: string; choice: PersonalDraftChoice;
+}) {
+  const review = editablePersonalDraft(repository, input);
+  if (!review.recipientEmail) throw new Error("personal-professional-recipient-required");
+  const draft = read<PersonalDraftSource>(repository, DRAFT + hash(input.candidateId));
+  const recipient = draft && savedPersonalRecipient(repository, draft.record.providerRecordId);
+  if (!draft || !recipient || !personalVerifiedRecipient(recipient))
+    throw new Error("personal-professional-recipient-required");
+  return renderPersonalDraftCopy({ recipient: personalRecipientCopyContext(draft.record, draft.bucket, recipient),
+    profile: personalSenderProfile(repository), choice: input.choice });
 }
 
 function getResult(repository: SqliteSimulationRepository, searchId: string, personId: string) {
@@ -530,9 +580,9 @@ export function createPersonalLocalDraft(repository: SqliteSimulationRepository,
     if (!input.requireVerified && search.criteria && assessPersonalLiveResult(search.criteria, match.record, true, match.industryFilter) !== bucket)
       throw new Error("personal-apollo-filters-invalid");
     const candidateId = personalCandidateId(input.personId);
+    const readyRecipient = input.requireVerified ? personalDraftableSearchRecipient(repository)(search,match) : null;
     if (input.requireVerified) {
-      const recipient = personalDraftableSearchRecipient(repository)(search,match);
-      if (!recipient || recipient.dismissed) throw new Error("personal-apollo-draft-recipient-unverified");
+      if (!readyRecipient || readyRecipient.dismissed) throw new Error("personal-apollo-draft-recipient-unverified");
     } else {
       const contacts = priorContacts(repository, { includeImported: false });
       if (contacts.ids.has(candidateId) || employerInOutreach(contacts, match.record.currentOrganization) || employerDisallowed(contacts, match.record.currentOrganization))
@@ -540,9 +590,20 @@ export function createPersonalLocalDraft(repository: SqliteSimulationRepository,
     }
     const key = DRAFT + hash(candidateId);
     if (!repository.getSetting(key)) {
-      const verified = input.requireVerified ? savedPersonalRecipient(repository,input.personId) : undefined;
-      const record = verified ? {...match.record,currentTitle:verified.currentTitle,currentOrganization:verified.currentOrganization} : match.record;
-      const draft: PersonalDraftSource = {record, bucket, searchId: search.id, createdAt: new Date().toISOString()};
+      const verified = readyRecipient?.source;
+      const record = verified ? { ...match.record, person: verified.person,
+        currentTitle: verified.currentTitle, currentOrganization: verified.currentOrganization } : match.record;
+      const profile = personalSenderProfile(repository);
+      const defaultChoice = defaultPersonalDraftChoice(bucket);
+      const targetRole = savedDraftTargetRoles(profile)[0];
+      const initialChoice = targetRole ? { ...defaultChoice, targetRole } : defaultChoice;
+      const initialCopy = verified ? renderPersonalDraftCopy({
+        recipient: personalRecipientCopyContext(record, bucket), profile, choice: initialChoice,
+      }) : undefined;
+      const draft: PersonalDraftSource = {
+        record, bucket, searchId: search.id, createdAt: new Date().toISOString(),
+        ...(initialCopy ? { initialChoice, initialCopy } : {}),
+      };
       repository.setSetting(key, JSON.stringify(draft), new Date(draft.createdAt));
     }
     return candidateId;
@@ -558,21 +619,22 @@ export function personalLocalDraftReviews(repository: SqliteSimulationRepository
   const drafts = readPersonalLocalDrafts(repository);
   if (!drafts.length) return [];
   const contacts = priorContacts(repository, { includeImported: false });
-  return drafts.map(({record, bucket, createdAt, searchId}) => {
+  return drafts.map(({record, bucket, createdAt, searchId, initialCopy, initialChoice}) => {
     const recipient = savedPersonalRecipient(repository, record.providerRecordId) ?? record;
     const candidateId = personalCandidateId(record.providerRecordId);
     const company = record.currentOrganization.name;
     const title = record.currentTitle;
-    const subject = bucket === "recruiters" ? "A question about recruiting" : "A question about your work";
+    const subject = initialCopy?.subject ?? (bucket === "recruiters" ? "A question about recruiting" : "A question about your work");
     const firstName = /[\*•…]/u.test(record.person.firstName) ? "" : record.person.firstName;
-    const body = `Hi${firstName ? ` ${firstName}` : ""},\n\nI came across your profile while learning more about ${bucket === "recruiters" ? "recruiting" : "different career paths"}. I’d value hearing about your experience as ${/^[aeiou]/i.test(title) ? "an" : "a"} ${title} at ${company}. Would you be open to a short conversation sometime?\n\nThanks,\nDylan`;
-    const catalogVersion = "personal-search-introduction-v1";
+    const body = initialCopy?.body ?? `Hi${firstName ? ` ${firstName}` : ""},\n\nI came across your profile while learning more about ${bucket === "recruiters" ? "recruiting" : "different career paths"}. I’d value hearing about your experience as ${/^[aeiou]/i.test(title) ? "an" : "a"} ${title} at ${company}. Would you be open to a short conversation sometime?\n\nThanks,\nDylan`;
+    const catalogVersion = initialCopy ? "personal-outreach-intents-v1" : "personal-search-introduction-v1";
     const track = bucket === "recruiters" ? "recruiter" : "professional";
     const approvedEmail = personalVerifiedRecipient(recipient)?.email ?? "";
     const blockedReason = employerDisallowed(contacts, recipient.currentOrganization) ? "company-trust-disallowed" :
       contacts.ids.has(candidateId) || contacts.emails.has(approvedEmail.toLowerCase())
       ? "previous-contact" : employerInOutreach(contacts, recipient.currentOrganization, candidateId) ? "company-cooldown"
       : !approvedEmail ? "personal-professional-recipient-required" : null;
+    const edit = read<PersonalDraftEdit>(repository, draftEditKey(candidateId));
     const review: CommandCenterDraftReview = {
       candidateId, recipient: personalSearchName(recipient), recipientEmail: approvedEmail, company,
       companyId: `personal-employer:${hash(employerName(company))}`, title, outreachTrack: track,
@@ -582,7 +644,8 @@ export function personalLocalDraftReviews(repository: SqliteSimulationRepository
       factIds: ["apollo.person.title", "apollo.person.organization.name"], catalogVersion,
       snapshotId: commandCenterSnapshotId({candidateId, subject, body, catalogVersion}), operation: null,
       blockedReason, personalLookup: searchId && !approvedEmail && recipient === record ? {searchId, personId: record.providerRecordId, bucket} : undefined,
-      personalDraft: true, personalSavedEdit: read<PersonalDraftEdit>(repository, draftEditKey(candidateId)),
+      personalDraft: true, personalSavedEdit: edit, personalEditRevision: personalDraftEditRevision(edit),
+      personalDraftChoice: edit?.choice ?? initialChoice ?? defaultPersonalDraftChoice(bucket),
       recipientBucket: {bucket, classifierVersion: RECIPIENT_BUCKET_VERSION, confidence: "low",
         reviewState: "accepted", explanationCodes: ["title-supported-personal-networking"], evidence: [], evidenceReferences: [], earlyCareer: false},
       bucketLabel: BUCKET_LABELS[bucket], resumeSelection: initialResumeSelection(track, repository),

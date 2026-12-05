@@ -208,3 +208,10 @@ For owner-authorized live sourcing, add `--apollo` to the private workspace's
 start command. This reuses the configured Personal Apollo credential and
 reads existing Personal suppression/contact history. New search records stay
 in the private workspace. Gmail remains disabled in that workspace.
+
+For a verified contact’s draft, **Draft intent** offers recruiter outreach,
+peer networking, and referral requests as appropriate for the recipient.
+Change the ask or target role, then preview the subject and message.
+**Use this wording** puts the preview in the editor. **Save draft** commits your
+reviewed text and attachment choice. Existing drafts retain their wording
+until you choose to replace it. The starter copy is generated locally.

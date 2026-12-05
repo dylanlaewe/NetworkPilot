@@ -6,24 +6,55 @@ import { headers } from "next/headers";
 import { requireOwner } from "@/infrastructure/personal/owner-request";
 import { privateWorkspaceEnabled } from "@/infrastructure/personal/owner-store";
 import { DEFAULT_PERSONAL_TARGET, parsePersonalLiveCriteria } from "@/domain/candidates/personal-live-search";
+import { parsePersonalDraftChoice } from "@/application/personal-profile/draft-copy";
 import { RECIPIENT_BUCKETS } from "@/domain/recipient-buckets";
 import {
   createPersonalLocalDraft, findPersonalPeople, openPersonalLive, personalApolloErrorCode, personalLiveApolloConfigured, refreshPersonalApolloBalance,
-  savePersonalDraftEdit, searchPersonalApollo, setPersonalResultDismissed,
+  previewPersonalDraftCopy, savePersonalDraftEdit, searchPersonalApollo, setPersonalResultDismissed,
 } from "@/infrastructure/sqlite/personal-live-discovery";
 
-export async function saveLivePersonalDraftEdit(form: FormData): Promise<boolean> {
+export async function saveLivePersonalDraftEdit(form: FormData) {
+  const repository = await openLocalApolloAction();
+  let revision: string;
+  try {
+    revision = savePersonalDraftEdit(repository, {
+      candidateId: String(form.get("candidateId") ?? ""), snapshotId: String(form.get("snapshotId") ?? ""),
+      expectedRevision: String(form.get("expectedRevision") ?? ""),
+      edit: {
+        subject: String(form.get("subject") ?? ""), body: String(form.get("body") ?? "").replace(/\r\n?/g, "\n"),
+        resumeId: String(form.get("resumeId") ?? "") || undefined,
+        continueWithoutAttachment: form.get("continueWithoutAttachment") === "true",
+        ...(form.has("intent") ? {choice: parsePersonalDraftChoice(form)} : {}),
+      },
+    });
+  } catch (error) {
+    return { error: error instanceof Error && error.message === "personal-apollo-draft-stale"
+      ? "The saved draft changed. Keep a copy of your edits, then reload to review the latest version."
+      : "This draft couldn’t be saved. Your changes are still in the editor." } as const;
+  } finally {
+    repository.close();
+  }
+  revalidatePath("/drafts");
+  return { revision } as const;
+}
+
+export async function previewLivePersonalDraft(form: FormData) {
   const repository = await openLocalApolloAction();
   try {
-    savePersonalDraftEdit(repository, {candidateId: String(form.get("candidateId") ?? ""), snapshotId: String(form.get("snapshotId") ?? ""), edit: {
-      subject: String(form.get("subject") ?? ""), body: String(form.get("body") ?? ""),
-      resumeId: String(form.get("resumeId") ?? "") || undefined,
-      continueWithoutAttachment: form.get("continueWithoutAttachment") === "true",
-    }});
-  } catch { return false; }
-  finally { repository.close(); }
-  revalidatePath("/drafts");
-  return true;
+    const choice = parsePersonalDraftChoice(form);
+    const copy = previewPersonalDraftCopy(repository, {
+      candidateId: String(form.get("candidateId") ?? ""), snapshotId: String(form.get("snapshotId") ?? ""), choice,
+    });
+    return { copy, choice } as const;
+  } catch (error) {
+    const code = error instanceof Error ? error.message : "";
+    return { error: code === "personal-draft-target-role-invalid"
+      ? "Enter a short job title without an email address, link, or line break."
+      : code === "personal-draft-intent-unavailable" ? "That intent is unavailable for this recipient."
+        : "Could not prepare the preview. Reopen the draft and check that the recipient is verified." } as const;
+  } finally {
+    repository.close();
+  }
 }
 
 async function openLocalApolloAction() {

@@ -13,6 +13,8 @@ import {
 } from "react";
 import { useFormStatus } from "react-dom";
 import { saveLivePersonalDraftEdit } from "@/app/personal-apollo-actions";
+import type { PersonalDraftChoice, PersonalDraftEdit } from "@/application/personal-profile/draft-copy";
+import { PersonalDraftIntentControl } from "./personal-draft-intent";
 import {
   confirmAlreadySent,
   approveAndCreateGmailDraft,
@@ -96,7 +98,16 @@ type DraftEdit = {
   body: string;
   resumeId: string;
   continueWithoutAttachment: boolean;
+  choice?: PersonalDraftChoice;
+  baseRevision?: string;
 };
+function sameDraftEdit(left: PersonalDraftEdit, right: PersonalDraftEdit) {
+  return left.subject === right.subject && left.body.replace(/\r\n?/g, "\n") === right.body.replace(/\r\n?/g, "\n") &&
+    (left.resumeId || "") === (right.resumeId || "") &&
+    Boolean(left.continueWithoutAttachment) === Boolean(right.continueWithoutAttachment) &&
+    left.choice?.intent === right.choice?.intent && left.choice?.ask === right.choice?.ask &&
+    (left.choice?.targetRole || "") === (right.choice?.targetRole || "");
+}
 const draftEditsKey = "networkpilot.draft-edits.v1";
 const savedDraftEditsKey = "networkpilot.saved-draft-edits.v1";
 const recipientBucketLabels = {
@@ -380,6 +391,7 @@ export function DraftsWorkspace({
   const [reconcileOpen, setReconcileOpen] = useState(false);
   const [draftEdits, setDraftEdits] = useState<Record<string, DraftEdit>>({});
   const [savedEdits, setSavedEdits] = useState<Record<string, DraftEdit>>({});
+  const [localRevisions, setLocalRevisions] = useState<Record<string, { previous: string; current: string }>>({});
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [editsLoaded, setEditsLoaded] = useState(false);
@@ -457,9 +469,18 @@ export function DraftsWorkspace({
         document.getElementById(`queue-${candidateId}`)?.focus();
     });
   }, [selected?.candidateId]);
-  const savedEdit = selected ? savedEdits[selected.snapshotId] ?? selected.personalSavedEdit : undefined;
+  const serverEdit = selected?.personalSavedEdit;
+  const savedEdit = selected?.personalDraft
+    ? savedEdits[selected.snapshotId] ?? serverEdit
+    : selected ? savedEdits[selected.snapshotId] : undefined;
+  const revision = selected?.personalEditRevision ?? "";
+  const lastLocalSave = selected ? localRevisions[selected.snapshotId] : undefined;
+  const currentRevision = lastLocalSave?.previous === revision ? lastLocalSave.current : revision;
   const selectedEdit = selected?.state === "ready" ? draftEdits[selected.snapshotId] ?? savedEdit : undefined;
-  const draftSaved = Boolean(selectedEdit && JSON.stringify(selectedEdit) === JSON.stringify(savedEdit));
+  const draftSaved = Boolean(selectedEdit && (
+    (savedEdit && sameDraftEdit(selectedEdit, savedEdit)) ||
+    (selected?.personalDraft && serverEdit && sameDraftEdit(selectedEdit, serverEdit))
+  ));
   const editedSubject = selectedEdit?.subject ?? selected?.subject ?? "";
   const editedBody = selectedEdit?.body ?? selected?.body ?? "";
   const requestedResumeId =
@@ -544,7 +565,10 @@ export function DraftsWorkspace({
       }
       try {
         const saved = localStorage.getItem(savedDraftEditsKey);
-        if (saved) setSavedEdits(JSON.parse(saved) as Record<string, DraftEdit>);
+        if (saved) {
+          const local = JSON.parse(saved) as Record<string, DraftEdit>;
+          setSavedEdits((current) => ({ ...local, ...current }));
+        }
       } catch {
         /* Local saving remains optional when browser storage is unavailable. */
       }
@@ -567,10 +591,31 @@ export function DraftsWorkspace({
       if (selected.personalDraft) {
         setSaving(true);
         const payload = new FormData();
-        for (const [key, value] of Object.entries({ ...selectedEdit, candidateId:selected.candidateId, snapshotId:selected.snapshotId }))
-          if (value !== undefined) payload.set(key, String(value));
-        if (!await saveLivePersonalDraftEdit(payload)) throw new Error("local-save-failed");
-        setSavedEdits(current => ({ ...current, [selected.snapshotId]: selectedEdit }));
+        const choice = selectedEdit.choice;
+        const expectedRevision = "baseRevision" in selectedEdit ? String(selectedEdit.baseRevision ?? currentRevision) : currentRevision;
+        for (const [key, value] of Object.entries({
+          subject: selectedEdit.subject, body: selectedEdit.body, resumeId: selectedEdit.resumeId,
+          continueWithoutAttachment: selectedEdit.continueWithoutAttachment,
+          candidateId: selected.candidateId, snapshotId: selected.snapshotId, expectedRevision, ...choice,
+        })) if (value !== undefined) payload.set(key, String(value));
+        const result = await saveLivePersonalDraftEdit(payload);
+        if ("error" in result) {
+          setSaveError(result.error ?? "This draft couldn’t be saved.");
+          return;
+        }
+        setLocalRevisions(current => ({ ...current, [selected.snapshotId]: { previous: revision, current: result.revision } }));
+        setSavedEdits(current => ({ ...current, [selected.snapshotId]: {
+          ...selectedEdit, resumeId: selectedEdit.resumeId ?? "", continueWithoutAttachment: Boolean(selectedEdit.continueWithoutAttachment),
+        } }));
+        setDraftEdits(current => {
+          const openEdit = current[selected.snapshotId];
+          if (!openEdit || openEdit.baseRevision !== expectedRevision) return current;
+          const next = { ...current };
+          if (sameDraftEdit(openEdit, selectedEdit)) delete next[selected.snapshotId];
+          else next[selected.snapshotId] = { ...openEdit, baseRevision: result.revision };
+          try { sessionStorage.setItem(draftEditsKey, JSON.stringify(next)); } catch { /* State is retained in this tab. */ }
+          return next;
+        });
         setSaveError(null);
         return;
       }
@@ -601,6 +646,8 @@ export function DraftsWorkspace({
               "",
             continueWithoutAttachment:
               current[selected.snapshotId]?.continueWithoutAttachment ?? selectedEdit?.continueWithoutAttachment ?? false,
+            choice: current[selected.snapshotId]?.choice ?? selectedEdit?.choice,
+            baseRevision: selected.personalDraft ? current[selected.snapshotId]?.baseRevision ?? currentRevision : undefined,
             ...patch,
           },
         };
@@ -614,7 +661,7 @@ export function DraftsWorkspace({
       setResumePrompt(null);
       setSaveError(null);
     },
-    [selected, selectedEdit],
+    [selected, selectedEdit, currentRevision],
   );
   const move = useCallback(
     (step: 1 | -1) => {
@@ -1114,6 +1161,16 @@ export function DraftsWorkspace({
                         {resumePrompt}
                       </p>
                     ) : null}
+                    {selected.state === "ready" && selected.personalDraft && selected.recipientEmail &&
+                      selected.recipientBucket?.bucket && selected.personalDraftChoice ? (
+                        <PersonalDraftIntentControl key={selected.snapshotId} candidateId={selected.candidateId}
+                          snapshotId={selected.snapshotId} bucket={selected.recipientBucket.bucket}
+                          initial={selectedEdit?.choice ?? selected.personalDraftChoice} enabled={editsLoaded && !saving}
+                          onApply={({ copy, choice }) => {
+                            updateSelectedEdit({ ...copy, choice });
+                            requestAnimationFrame(() => subjectRef.current?.focus());
+                          }} />
+                      ) : null}
                     <label className={styles.subject}>
                       <span>Subject</span>
                       <input

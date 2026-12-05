@@ -8,7 +8,7 @@ import { savePersonalGoal } from "./personal-discovery-goals";
 import {
   availablePersonalSearches, createPersonalLocalDraft, personalLiveUsage, personalLocalDraftReviews, personalLookupAvailability, readPersonalApolloDetails, readPersonalLocalDrafts, refreshPersonalApolloBalance, revealPersonalWorkEmail, savePersonalDraftEdit,
   searchPersonalApollo, findPersonalPeople, verifyPersonalSearchRecipients, personalVerifiedRecipient, personalResultIsDismissed, setPersonalResultDismissed,
-  readPersonalSearch, personalDraftableSearchRecipient,
+  readPersonalSearch, personalDraftableSearchRecipient, previewPersonalDraftCopy,
 } from "./personal-live-discovery";
 import type { ApolloHttpTransport } from "@/infrastructure/providers/apollo/types";
 import { parsePersonalLiveCriteria, personalSearchName } from "@/domain/candidates/personal-live-search";
@@ -173,6 +173,27 @@ describe("isolated Personal Apollo operations", () => {
     const edited = prepareEditedDraft(ready, {subject:"Climate risk research", body:ready.body});
     expect(approvedSnapshot(edited, new Date())).toMatchObject({recipientProfessionalEmail:"pat@fixture-labs.example", subject:"Climate risk research"});
     expect(repository.native.prepare("SELECT COUNT(*) FROM gmail_draft_operations").pluck().get()).toBe(0);
+    const identity = {candidateId: ready.candidateId, snapshotId: ready.snapshotId};
+    const choice = {intent: "referral", ask: "future-referral", targetRole: "Climate Risk Modeler"} as const;
+    const preview = previewPersonalDraftCopy(repository, {...identity, choice});
+    expect(preview.body).toContain("would you consider referring me?");
+    expect(personalLocalDraftReviews(repository)[0]!.review.personalSavedEdit?.subject).toBe("Climate risk research");
+    const revision = savePersonalDraftEdit(repository, {
+      ...identity, expectedRevision: ready.personalEditRevision, edit: {...preview, choice},
+    });
+    expect(() => savePersonalDraftEdit(repository, {
+      ...identity, expectedRevision: ready.personalEditRevision, edit: { subject: "Stale edit", body: ready.body },
+    })).toThrow("personal-apollo-draft-stale");
+    const reopened = personalLocalDraftReviews(repository)[0]!.review;
+    expect(reopened).toMatchObject({
+      snapshotId: ready.snapshotId, personalEditRevision: revision, personalSavedEdit: {...preview, choice},
+      recipientEmail: "pat@fixture-labs.example",
+    });
+    const confirmed = approvedSnapshot(prepareEditedDraft(reopened, preview), new Date());
+    expect(confirmed).toMatchObject({
+      recipientProfessionalEmail: reopened.recipientEmail, subject: preview.subject, body: preview.body,
+    });
+    expect(wire.request).toHaveBeenCalledTimes(4);
   });
 
   it("can retain a full name without promoting an unverified address", async () => {
