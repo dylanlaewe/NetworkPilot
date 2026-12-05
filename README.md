@@ -51,6 +51,24 @@ Open a candidate and select **Create draft**. **Save draft** keeps edits in this
 history in **Sent**. The preview disables Apollo and Gmail credentials and
 binds to IPv4 loopback.
 
+For a separate live Apollo workspace, build first and run
+`npm run personal:testbench -- 3336 live start` from the Personal testbench.
+The launcher passes the existing Personal Apollo key to the loopback server
+and stores live state in `data/personal-live/`. It reads suppression and
+contact history from the owner’s operational database in read-only mode.
+Keep the fixture and live URLs on separate ports.
+
+Live **Find people** uses zero-credit People Search in pages of 25, with
+explicit **Load next page** controls. **Settings → Apollo usage** shows the
+operation ledger and requests a balance only when you choose to refresh it.
+Open searches can show relevant titles when Apollo supplies only an employer
+name. Exact-company and industry filters require supporting provider evidence.
+Enrichment requires the operator to verify the workspace’s included-only
+billing settings, and the application checks a positive lead-credit balance
+immediately before each explicitly confirmed work-email request. The app
+adds the person only if Apollo confirms the employer and returns a verified
+work address on its domain. The live preview keeps Gmail disabled.
+
 ## Local database
 
 The default SQLite file is `data/networkpilot.sqlite`. Set `NETWORKPILOT_DATABASE_PATH` to another local file when needed. Database files, SQLite journals, environment files, and build output are ignored by Git.

@@ -13,6 +13,7 @@ import {createExactCandidateDraft} from "@/infrastructure/sqlite/daily-refresh";
 import {recordCandidateDispositionInRepository} from "@/infrastructure/sqlite/candidate-disposition";
 import {personalTestbenchEnabled} from "@/infrastructure/sqlite/personal-testbench";
 import {savePersonalGoal,removePersonalGoal} from "@/infrastructure/sqlite/personal-discovery-goals";
+import {personalLiveEnabled} from "@/infrastructure/sqlite/personal-live-discovery";
 
 const TRUST_DECISIONS = [
   "trusted-operating",
@@ -149,6 +150,7 @@ export async function reviewCandidateCompanyTrust(formData: FormData) {
 }
 
 export async function refreshCandidates(formData:FormData){
+  if (personalLiveEnabled()) throw new Error("personal-apollo-search-only-required");
   if(formData.get("confirmation")!=="confirmed")throw new Error("candidate-refresh-confirmation-required");
   const bucket=formData.get("bucket"),scope=typeof bucket==="string"?parseBucketScope({bucket,earlyCareerOnly:formData.get("earlyCareerOnly")==="true"}):undefined,requestId=formData.get("requestId");
   const goalId = String(formData.get("goalId") ?? "");
@@ -218,7 +220,7 @@ export async function refreshCandidates(formData:FormData){
 }
 
 export async function updatePersonalDiscoveryGoal(formData: FormData) {
-  if (!personalTestbenchEnabled()) throw new Error("personal-testbench-required");
+  if (!personalTestbenchEnabled() && !personalLiveEnabled()) throw new Error("personal-discovery-mode-required");
   const bucket = formData.get("bucket") === "recruiters" ? "recruiters" : "peers";
   const query = new URLSearchParams({ bucket, findMore: "true" });
   if (bucket === "peers" && formData.get("earlyCareerOnly") === "true")

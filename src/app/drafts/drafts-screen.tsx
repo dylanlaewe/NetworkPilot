@@ -8,6 +8,7 @@ import { activeDrafts } from "@/application/product-workflow";
 import { loadCommandCenterDraftReviews } from "@/infrastructure/sqlite/command-center-drafts";
 import { loadDailyCommandCenter } from "@/infrastructure/sqlite/daily-command-center";
 import { personalTestbenchEnabled } from "@/infrastructure/sqlite/personal-testbench";
+import { personalLiveEnabled } from "@/infrastructure/sqlite/personal-live-discovery";
 import { DraftsWorkspace } from "./drafts-workspace";
 import { buildWorkspaceDrafts, buildWorkspaceResumes } from "./workspace-data";
 import {
@@ -120,6 +121,7 @@ export async function DraftsScreen({
   reviewMode?: boolean;
 }) {
   const simulated = personalTestbenchEnabled();
+  const personalLive = personalLiveEnabled();
   const workflowPromise = loadCommandCenterDraftReviews();
   const commandCenter = loadDailyCommandCenter();
   const workflow = await workflowPromise;
@@ -177,6 +179,7 @@ export async function DraftsScreen({
         legacyCount: drafts.filter((draft) => !draft.recipientBucket?.bucket)
           .length,
         earlyCareerOnly,
+        square: simulated || personalLive,
         preservedQuery: {
           earlyCareerOnly: earlyCareerOnly ? "true" : undefined,
         },
@@ -188,6 +191,7 @@ export async function DraftsScreen({
       resumes={buildWorkspaceResumes(workflow.resumes)}
       gmailAvailable={simulated || workflow.gmail.readiness.available}
       simulated={simulated}
+      personalLive={personalLive}
       gmailReason={
         workflow.gmail.readiness.reason
           ? humanDraftError(workflow.gmail.readiness.reason)

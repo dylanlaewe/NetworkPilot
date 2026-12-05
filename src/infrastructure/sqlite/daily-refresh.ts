@@ -9,6 +9,7 @@ import {resolveManualOutreachDatabaseSelection} from "./manual-outreach-operator
 import {SqliteSimulationRepository} from "./database";
 import {ApolloDailyReplenisher} from "@/infrastructure/providers/apollo/daily-replenisher";
 import {assertRuntimeSchema} from "./schema-contract";
+import {personalLiveEnabled} from "./personal-live-discovery";
 
 const tableExists=(db:Database.Database)=>Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='daily_refresh_runs'").get());
 export class SqliteDailyRefreshRepository implements DailyRefreshRepository{
@@ -21,10 +22,11 @@ export async function runDailyRefreshFromToday(input:{allowProvider:boolean;forc
 
 
 export function runNextDraftBatchFromReserve(additionalDraftCount=5,now:()=>Date=()=>new Date(),scope?:BucketScope,requestId?:string):DailyRefreshResult{
-  if(!Number.isInteger(additionalDraftCount)||additionalDraftCount<1||additionalDraftCount>20)throw new Error("draft-batch-size-invalid");
+  const verifiedReserveOnly = Boolean(scope && personalLiveEnabled());
+  if(!Number.isSafeInteger(additionalDraftCount)||additionalDraftCount<1||(!verifiedReserveOnly&&additionalDraftCount>20))throw new Error("draft-batch-size-invalid");
   if(scope)assertFiveBucketEnabled();
   const repository=new SqliteSimulationRepository(resolveManualOutreachDatabaseSelection().path);
-  try{repository.assertRuntimeSchema();if(scope)return addBucketDraftsFromRepository(repository,additionalDraftCount,scope,now(),{requestId});return repository.transaction(()=>{
+  try{repository.assertRuntimeSchema();if(scope)return addBucketDraftsFromRepository(repository,additionalDraftCount,scope,now(),{requestId,verifiedReserveOnly});return repository.transaction(()=>{
     const at=now(),campaignDate=localCampaignDate(at),store=new SqliteDailyRefreshRepository(repository.native),existing=store.findLatest(campaignDate),state=loadDailyCommandCenter(at),generations=readDraftGenerations(repository.native);
     const alreadyPlanned=new Set(generations.filter(g=>g.campaignDate===campaignDate).flatMap(g=>[...g.candidateIds,...(g.carriedDraftReviews??[]).map(r=>r.candidateId)]));
     const operations=(repository.native.prepare("SELECT approved_snapshot_json FROM gmail_draft_operations").all() as {approved_snapshot_json:string}[]).map(row=>JSON.parse(row.approved_snapshot_json) as {candidateId:string});

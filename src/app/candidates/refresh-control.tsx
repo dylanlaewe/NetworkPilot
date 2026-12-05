@@ -7,6 +7,7 @@ import {
   type ScopedDiscoveryReadiness,
 } from "@/application/candidate-refresh/scoped-readiness";
 import { refreshCandidates, updatePersonalDiscoveryGoal } from "./actions";
+import { searchLivePersonalCandidates } from "@/app/personal-apollo-actions";
 import { PERSONAL_TARGET_ROLES, PERSONAL_FIXTURE_INDUSTRIES, type PersonalIndustry, type PersonalSearchGoal } from "@/domain/candidates/personal-discovery";
 import transactionStyles from "@/app/transactional-surface.module.css";
 import { closeDetailsOnEscape } from "@/app/use-transactional-surface";
@@ -51,6 +52,8 @@ export function CandidateRefreshControl({
   initialGoal,
   goalError,
   initialIndustries,
+  live = false,
+  liveConnected = false,
 }: {
   available: number;
   totalReserve?: number;
@@ -69,6 +72,8 @@ export function CandidateRefreshControl({
   initialGoal?: string;
   goalError?: string;
   initialIndustries?: readonly PersonalIndustry[];
+  live?: boolean;
+  liveConnected?: boolean;
 }) {
   const [preset, setPreset] = useState<"5" | "10" | "custom">("5");
   const [custom, setCustom] = useState(5);
@@ -133,9 +138,11 @@ export function CandidateRefreshControl({
         groups.
       </p>
     );
-  if (simulated && bucket && bucket !== "peers" && bucket !== "recruiters")
+  if ((simulated || live) && bucket && bucket !== "peers" && bucket !== "recruiters")
     return <p className="budget-message" role="status">Choose Peers or Recruiters to search using a saved goal.</p>;
-  if (remaining === 0)
+  if (live && !liveConnected)
+    return <p className="budget-message" role="status">Apollo is not configured in this Personal instance. Check Apollo usage in Settings.</p>;
+  if (!live && remaining === 0)
     return (
       <p className="budget-message" role="status">
         NetworkPilot&apos;s local daily allowance is fully accounted or held.
@@ -145,7 +152,7 @@ export function CandidateRefreshControl({
         </small>
       </p>
     );
-  if (fiveBucketEnabled && readiness && !readiness.ready)
+  if (!live && fiveBucketEnabled && readiness && !readiness.ready)
     return (
       <div className="budget-message" role="status">
         <strong>Find people is unavailable</strong>
@@ -167,7 +174,8 @@ export function CandidateRefreshControl({
       <div ref={panelRef} className={transactionStyles.menu}>
         <header className={transactionStyles.heading}>
           <h3>Find {label}</h3>
-          {!simulated && <p>Choose a useful target, then confirm the maximum provider exposure.</p>}
+          {live ? <p>Live Apollo People Search · no credits. Work-email enrichment is a separate action.</p> :
+            !simulated && <p>Choose a useful target, then confirm the maximum provider exposure.</p>}
         </header>
         {goals ? (
           <div className={transactionStyles.goalPicker}>
@@ -223,7 +231,7 @@ export function CandidateRefreshControl({
             </details>
           </div>
         ) : null}
-        <div
+        {!live ? <><div
           className="sourcing-target"
           role="group"
           aria-label="Desired candidate quantity"
@@ -273,7 +281,8 @@ export function CandidateRefreshControl({
           {earlyCareerOnly ? "Scope: Early-career peers only. " : ""}
           {simulated ? "No Apollo request or real credit use." : "The requested quantity is a target, not a guaranteed yield. This scoped search may use Apollo, up to the displayed maximum. Existing people are deduplicated before enrichment."}
         </p>
-        <form action={refreshCandidates} className={transactionStyles.actions}>
+        </> : null}
+        <form action={live ? searchLivePersonalCandidates : refreshCandidates} className={transactionStyles.actions}>
           <input type="hidden" name="confirmation" value="confirmed" />
           <input type="hidden" name="allowProvider" value="yes" />
           <input type="hidden" name="requested" value={desired} />

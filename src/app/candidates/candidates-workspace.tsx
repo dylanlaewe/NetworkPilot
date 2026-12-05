@@ -323,6 +323,8 @@ export function CandidatesWorkspace({
   apolloEnabled,
   apolloReady,
   simulated = false,
+  live = false,
+  liveResults,
 }: {
   candidates: CandidateWorkspaceRow[];
   initialSelectedId?: string;
@@ -344,6 +346,8 @@ export function CandidatesWorkspace({
   apolloEnabled: boolean;
   apolloReady: boolean;
   simulated?: boolean;
+  live?: boolean;
+  liveResults?: ReactNode;
 }) {
   let rejectionReasons: Record<string, number> = {};
   try {
@@ -369,7 +373,7 @@ export function CandidatesWorkspace({
     [sourcingBucket, setSourcingBucket] = useState<RecipientBucket>(
       bucketNavigation && bucketNavigation.selected !== "all" && bucketNavigation.selected !== "legacy"
         ? bucketNavigation.selected
-        : simulated ? "peers" : "recruiters",
+        : simulated || live ? "peers" : "recruiters",
     ),
     [search, setSearch] = useState(""),
     [filters, setFilters] = useState<Filters>(initialFilters);
@@ -559,7 +563,7 @@ export function CandidatesWorkspace({
     ready: apolloReady,
   });
   const personalSearchParams = new URLSearchParams();
-  if (simulated) {
+  if (simulated || live) {
     for (const key of ["goal", "industries"]) {
       const value = bucketNavigation?.preservedQuery?.[key];
       if (value) personalSearchParams.set(key, value);
@@ -591,11 +595,7 @@ export function CandidatesWorkspace({
       document.getElementById(`candidate-${candidate.id}`)?.focus(),
     );
   };
-  const sourcingAction = showScopedConfirmation ? (
-    <div className={`${styles.sourcingDisclosure} ${styles.sourcingDisclosureStandalone}`}>
-      {refreshControl}
-    </div>
-  ) : (
+  const sourcingAction = showScopedConfirmation ? null : (
     <div className={styles.sourcingAction}>
       {!selectedScope ? (
         <label>
@@ -608,7 +608,7 @@ export function CandidatesWorkspace({
           >
             <option value="recruiters">Recruiters</option>
             <option value="peers">Peers &amp; practitioners</option>
-            {!simulated ? <>
+            {!simulated && !live ? <>
               <option value="managers">Managers &amp; team leaders</option>
               <option value="executives">Executives</option>
               <option value="ceos">CEOs &amp; presidents</option>
@@ -627,19 +627,15 @@ export function CandidatesWorkspace({
       )}
       {(!sourcingStatus.available || !simulated) && (
         <small>{sourcingStatus.available
-          ? "Search may use Apollo credits. You’ll review people before drafting."
+          ? live ? "Apollo People Search uses no credits." : "Search may use Apollo credits. You’ll review people before drafting."
           : sourcingStatus.detail}</small>
       )}
     </div>
   );
-  const findPeopleControl = showScopedConfirmation ? (
-    isBlockedPool || rows.length === 0 ? null : (
-      <div className={styles.headerSourcing}>{refreshControl}</div>
-    )
-  ) : sourcingStatus.available ? (
+  const findPeopleControl = showScopedConfirmation ? null : sourcingStatus.available ? (
     <Link className={styles.findPeopleHeader} href={sourcingHref}>
       <span>Find people</span>
-      {!simulated && <small>May use Apollo credits</small>}
+      {!simulated && <small>{live ? "Zero-credit search" : "May use Apollo credits"}</small>}
     </Link>
   ) : (
     <button className={styles.findPeopleHeader} disabled>
@@ -664,6 +660,12 @@ export function CandidatesWorkspace({
         {!isFirstRun ? findPeopleControl : null}
       </header>
       {bucketNavigation ? <div className={styles.bucketNavigation}><RecipientBucketNavigation data={bucketNavigation} selected={bucketSelection} earlyCareerOnly={earlyCareerOnly} onSelect={selectBucket} /></div> : null}
+      {showScopedConfirmation ? (
+        <section className={`${styles.sourcingDisclosure} ${styles.fullWidthSourcing}`} aria-label="Find people">
+          {refreshControl}
+        </section>
+      ) : null}
+      {liveResults}
       {!isFirstRun ? (
         <div className={styles.controlBar}>
           <div className={styles.tools}>

@@ -1,15 +1,17 @@
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, lstatSync, mkdirSync, readdirSync, realpathSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
+import { parseEnv } from "node:util";
 
 const require = createRequire(import.meta.url);
 const [port = "3331", fixture = "default", mode = "dev"] = process.argv.slice(2);
 if (!/^[a-z0-9-]{1,32}$/.test(fixture) || !["dev", "start"].includes(mode))
   throw new Error("Use a short fixture name and dev or start.");
-const base = resolve("data/personal-testbench");
+const live = fixture === "live";
+const base = resolve(live ? "data/personal-live" : "data/personal-testbench");
 const data = fixture === "default" ? base : resolve(base, fixture);
-const database = resolve(data, "fixture.sqlite");
+const database = resolve(data, live ? "personal.sqlite" : "fixture.sqlite");
 const resumes = resolve(data, "resumes");
 if (!/^\d{4,5}$/.test(port) || Number(port) < 1024 || Number(port) > 65535)
   throw new Error("Use an available loopback port between 1024 and 65535.");
@@ -17,6 +19,16 @@ if (!/^\d{4,5}$/.test(port) || Number(port) < 1024 || Number(port) > 65535)
 const projectFiles = readdirSync(".");
 if (projectFiles.some(file => /^\.env(?:\.(?:local|development|production)(?:\.local)?)?$/.test(file)))
   throw new Error("Start the test bench from a credential-free Personal worktree.");
+// Take only Apollo configuration from the existing Personal checkout. Never
+// load its Gmail, database, or other environment into the isolated process.
+const owner = resolve("../network-pilot");
+const credentialPath = resolve(owner, ".env.local");
+const ownerConfig = live && existsSync(credentialPath)
+  ? parseEnv(readFileSync(credentialPath, "utf8")) : {};
+const ownerDatabase = resolve(owner, ownerConfig.NETWORKPILOT_MANUAL_OUTREACH_DATABASE_PATH ??
+  "data/apollo-operational-scale-enrichment.sqlite");
+if (live && !existsSync(ownerDatabase))
+  throw new Error("Personal live discovery needs read-only access to the existing contact and suppression history.");
 for (const directory of new Set([resolve("data"), base, data, resumes])) {
   mkdirSync(directory, { mode: 0o700, recursive: true });
   if (realpathSync(directory) !== directory) throw new Error("Test bench directories must stay inside the worktree.");
@@ -43,23 +55,33 @@ Object.assign(environment, {
   NETWORKPILOT_PERSONAL_FIXTURE: fixture,
   NEXT_TELEMETRY_DISABLED: "1",
 });
+if (live) Object.assign(environment, {
+  NETWORKPILOT_PERSONAL_TESTBENCH: "false",
+  NETWORKPILOT_PERSONAL_LIVE_DISCOVERY: "true",
+  NETWORKPILOT_PERSONAL_LIVE_PORT: port,
+  NETWORKPILOT_PERSONAL_HISTORY_DATABASE: ownerDatabase,
+  NETWORKPILOT_PERSONAL_APOLLO_ENABLED: ownerConfig.NETWORKPILOT_APOLLO_ENABLED === "true" ? "true" : "false",
+  NETWORKPILOT_PERSONAL_APOLLO_KEY: ownerConfig.APOLLO_API_KEY ?? "",
+});
 
 const Database = require("better-sqlite3");
 if (fresh) {
-  for (const command of ["db:migrate", "db:seed"]) {
-    const result = spawnSync("npm", ["run", command], { env: environment, stdio: "inherit" });
-    if (result.status !== 0) throw new Error(`Fictional setup failed during ${command}.`);
+  for (const command of live ? ["db:migrate"] : ["db:migrate", "db:seed"]) {
+    const setupEnv = { ...environment };
+    delete setupEnv.NETWORKPILOT_PERSONAL_APOLLO_KEY;
+    const result = spawnSync("npm", ["run", command], { env: setupEnv, stdio: "inherit" });
+    if (result.status !== 0) throw new Error(`Isolated Personal setup failed during ${command}.`);
   }
   const db = new Database(database, { fileMustExist: true });
   try {
     const set = db.prepare("INSERT INTO campaign_settings VALUES (?, ?, ?)");
     const at = new Date().toISOString();
     db.transaction(() => {
-      set.run("personalTestbench", "v1", at);
+      set.run(live ? "personalLiveDiscovery" : "personalTestbench", "v1", at);
       set.run("personal.discovery-goals.v1", JSON.stringify([
         { id: "product-analyst", role: "Product Analyst", companyDomain: "" },
         { id: "data-analyst", role: "Data Analyst", companyDomain: "" },
-        { id: "juniper-product", role: "Product Analyst", companyDomain: "juniper-product.example" },
+        ...(!live ? [{ id: "juniper-product", role: "Product Analyst", companyDomain: "juniper-product.example" }] : []),
       ]), at);
     })();
   } finally {
@@ -69,12 +91,14 @@ if (fresh) {
 const db = new Database(database, { readonly: true, fileMustExist: true });
 try {
   const setting = db.prepare("SELECT value FROM campaign_settings WHERE key = ?");
-  if (setting.get("datasetType")?.value !== "fictional" || setting.get("personalTestbench")?.value !== "v1")
-    throw new Error("The existing file does not belong to the fictional test bench.");
+  const valid = live
+    ? setting.get("personalLiveDiscovery")?.value === "v1" && !setting.get("datasetType") && !setting.get("personalTestbench")
+    : setting.get("datasetType")?.value === "fictional" && setting.get("personalTestbench")?.value === "v1";
+  if (!valid) throw new Error("The database is marked for a different Personal mode.");
 } finally {
   db.close();
 }
-console.log(`Fictional Personal preview: http://127.0.0.1:${port}/candidates?bucket=peers`);
+console.log(`${live ? "Personal · Live Apollo" : "Fictional Personal preview"}: http://127.0.0.1:${port}/candidates?bucket=peers`);
 const child = spawn(process.execPath, [require.resolve("next/dist/bin/next"), mode, ...(mode === "dev" ? ["--webpack"] : []), "--hostname", "127.0.0.1", "--port", port], {
   env: environment,
   stdio: "inherit",

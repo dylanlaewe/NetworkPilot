@@ -25,6 +25,7 @@ export interface BucketNavigationData {
   earlyCareerOnly?: boolean;
   total: number;
   preservedQuery?: Record<string, string | undefined>;
+  square?: boolean;
 }
 
 export function recipientBucketHref(path: BucketSection, bucket: BucketSelection, query: BucketNavigationData["preservedQuery"]) {
@@ -54,7 +55,7 @@ export function RecipientBucketNavigation({ data, selected, earlyCareerOnly, onS
     document.querySelector<HTMLAnchorElement>(`a[data-bucket-href="${CSS.escape(href)}"]`)?.click();
   };
   return (
-    <div id="recipient-bucket-navigation" className={styles.navigation} aria-busy={pending}>
+    <div id="recipient-bucket-navigation" className={styles.navigation} data-square={data.square} aria-busy={pending}>
       <div className={styles.heading}>
         <strong>Recipient view</strong>
         <span role="status">{pending ? "Updating…" : `${count(active)} shown`}</span>

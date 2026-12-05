@@ -167,7 +167,9 @@ describe("v1 daily workflow UX", () => {
     expect(drafts).toContain("Create drafts");
     expect(drafts).toContain('"5", "10", "custom"');
     expect(drafts).toContain('min="1"');
-    expect(drafts).toContain('max="20"');
+    expect(drafts).toContain("maximumCount = 20");
+    expect(drafts).toContain("max={maximumCount}");
+    expect(drafts).toContain("maximumCount={personalLive ? Math.max(1, creationCapacity) : 20}");
     expect(drafts).toContain("Skip");
     expect(drafts).toContain("Don&apos;t show this person again");
     expect(drafts).toContain("Replace");

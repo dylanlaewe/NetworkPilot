@@ -44,3 +44,6 @@
   .quickViews a[aria-current="page"] { background: var(--accent-soft); font-weight: 650; }
   .quickViews small { color: var(--muted); font-size: 12px; }
 }
+.navigation[data-square="true"] :is(.desktop, .desktop a, .quickViews a, .mobile select) {
+  border-radius: 0;
+}

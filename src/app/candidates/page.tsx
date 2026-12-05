@@ -22,6 +22,9 @@ import {loadSourcingUsage} from "@/infrastructure/sqlite/sourcing-limits";
 import {personalTestbenchEnabled} from "@/infrastructure/sqlite/personal-testbench";
 import {listPersonalGoals} from "@/infrastructure/sqlite/personal-discovery-goals";
 import {assessPersonalGoal,PERSONAL_ENRICHMENT_CAP,PERSONAL_FIXTURE_INDUSTRIES} from "@/domain/candidates/personal-discovery";
+import {personalLiveEnabled, personalLiveApolloConfigured, personalLiveUsage, readPersonalSearch} from "@/infrastructure/sqlite/personal-live-discovery";
+import {personalApolloStatus} from "@/app/personal-apollo-status";
+import {LiveApolloResults} from "./live-apollo-results";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Candidates" };
@@ -55,9 +58,12 @@ async function renderCandidatesPage({
     goal?: string;
     goalError?: string;
     industries?: string;
+    liveSearch?: string;
+    apolloStatus?: string;
   }>;
 }) {
   const testbench = personalTestbenchEnabled(),
+    live = personalLiveEnabled(),
     data = loadDailyCommandCenter(),
     params = await searchParams,
     bucketEnabled = fiveBucketEnabled(),
@@ -109,23 +115,29 @@ async function renderCandidatesPage({
     ),
     allMetrics=bucketEnabled?loadBucketReserveMetricsForScopes([...RECIPIENT_BUCKETS.map((bucket)=>({bucket})),{bucket:"peers",earlyCareerOnly:true}]):null,
     metrics=bucketEnabled&&scopedBucket?(earlyCareerOnly?allMetrics?.byScope["peers:early-career"]??null:allMetrics?.byBucket[scopedBucket]??null):null,
-    sourcingReadiness=bucketEnabled&&scopedBucket?loadScopedDiscoveryReadiness({bucket:scopedBucket,...earlyCareerOnly?{earlyCareerOnly:true}:{}},new Date(),testbench||undefined):undefined,
+    sourcingReadiness=!live&&bucketEnabled&&scopedBucket?loadScopedDiscoveryReadiness({bucket:scopedBucket,...earlyCareerOnly?{earlyCareerOnly:true}:{}},new Date(),testbench||undefined):undefined,
     showResult = params.added !== undefined;
   const refreshRequestId = crypto.randomUUID(),
     apolloConfig = readApolloConfig(process.env),
     operationalRepository=openRuntimeRepository(resolveManualOutreachDatabaseSelection().path,{readonly:true});
   let sourcingUsage:ReturnType<typeof loadSourcingUsage>;
   let goals: ReturnType<typeof listPersonalGoals> | undefined;
+  let liveSearch: ReturnType<typeof readPersonalSearch>;
+  let includedOnly = false;
   const sources = new Map<string, ReturnType<typeof operationalRepository.listImportedCandidates>[number]["source"]>();
   try {
     sourcingUsage=loadSourcingUsage(operationalRepository,apolloConfig);
-    if (testbench) {
+    if (testbench || live) {
       goals = listPersonalGoals(operationalRepository);
       for (const candidate of operationalRepository.listImportedCandidates()) sources.set(candidate.id, candidate.source);
     }
+    if (live) {
+      liveSearch = readPersonalSearch(operationalRepository, params.liveSearch);
+      includedOnly = personalLiveUsage(operationalRepository).allowed;
+    }
   } finally {operationalRepository.close();}
-  const goal = goals?.find(goal => goal.id === params.goal) ?? goals?.[0];
-  const industries = PERSONAL_FIXTURE_INDUSTRIES.filter(industry => params.industries?.split(",").includes(industry));
+  const goal = liveSearch?.goal ?? goals?.find(goal => goal.id === params.goal) ?? goals?.[0];
+  const industries = liveSearch?.industries ?? PERSONAL_FIXTURE_INDUSTRIES.filter(industry => params.industries?.split(",").includes(industry));
   const workspaceCandidates = data.reserve.map((candidate) => ({
     ...candidate,
     ...(goal && (candidate.recipientBucket?.bucket === "peers" || candidate.recipientBucket?.bucket === "recruiters") && sources.has(candidate.id)
@@ -171,9 +183,12 @@ async function renderCandidatesPage({
       initialGoal={goal?.id}
       goalError={params.goalError}
       initialIndustries={industries}
+      live={live}
+      liveConnected={live && personalLiveApolloConfigured()}
     />
   );
-  const result =
+  const result = (live ? personalApolloStatus(params.apolloStatus) : null) ??
+    (
     params.disposition === "skipped"
       ? "Skipped. This person stays out of today’s candidate queue."
       : params.disposition === "excluded"
@@ -196,7 +211,7 @@ async function renderCandidatesPage({
           ? Number(params.added) > 0 ? `${params.added} ${params.added === "1" ? "person" : "people"} added · ${params.qualified ?? 0} ready for drafts` :
             "No new draftable people for this goal. Check exclusions or try another saved goal."
           : `${params.searched ?? 0} searched · ${params.enriched ?? 0} enriched · ${params.qualified ?? params.added ?? 0} qualified · ${params.added} added · ${params.rejected ?? 0} excluded${params.requested && Number(params.added) < Number(params.requested) ? ` · ${Number(params.requested) - Number(params.added)} shortfall` : ""} · ${params.companies ?? 0} companies · ${params.attempts ?? 0} enrichment attempts · ${params.confirmed !== undefined ? `${params.confirmed} confirmed credits` : params.unknown === "true" ? `${params.held ?? params.attempts ?? 0} held with exact consumption unknown` : `${params.held ?? 0} accounted or held`}${params.shortfallCode ? ` · ${params.shortfallCode.replaceAll("-", " ")}` : ""}`
-        : null;
+        : null);
   const bucketNavigation = bucketEnabled
     ? {
         enabled: true as const,
@@ -206,6 +221,7 @@ async function renderCandidatesPage({
       total: classifiedRows.length,
         legacyCount,
         earlyCareerOnly,
+        square: testbench || live,
         preservedQuery: {
           goal: goal?.id,
           industries: industries.length ? industries.join(",") : undefined,
@@ -216,8 +232,8 @@ async function renderCandidatesPage({
   return (
     <NetworkCommandShell
       current="candidates"
-      status={testbench ? "Simulation" : health}
-      personalTestbench={testbench}
+      status={testbench ? "Simulation" : live ? "Live Apollo · local workspace" : health}
+      personalTestbench={testbench || live}
     >
       <CandidatesWorkspace
         key={candidateWorkspaceRouteKey(selectedBucket, earlyCareerOnly, params.findMore === "true")}
@@ -238,9 +254,13 @@ async function renderCandidatesPage({
         refreshScope={scopedBucket}
         refreshEarlyCareerOnly={earlyCareerOnly}
         findMoreOpen={params.findMore === "true"}
-        apolloEnabled={testbench || data.safety.apolloEnabled}
-        apolloReady={testbench || data.safety.apolloReady}
+        apolloEnabled={testbench || live || data.safety.apolloEnabled}
+        apolloReady={testbench || live || data.safety.apolloReady}
         simulated={testbench}
+        live={live}
+        liveResults={liveSearch && liveSearch.bucket === selectedBucket ? (
+          <LiveApolloResults search={liveSearch} includedOnly={includedOnly} imported={new Set(sources.keys())} />
+        ) : null}
       />
     </NetworkCommandShell>
   );

@@ -107,10 +107,13 @@ export function assessPersonalGoal(
   bucket: PersonalSearchBucket,
   source: GoalSource,
   industries: readonly PersonalIndustry[] = [],
+  browseWithoutDomain = false,
 ): GoalEvidence {
   const { currentTitle, currentOrganization } = source;
   const domain = currentOrganization.domain?.toLowerCase();
-  if (!domain || !domainPattern.test(domain)) return { rejected: "employer-evidence-missing" };
+  const domainVerified = Boolean(domain && domainPattern.test(domain));
+  if (!domainVerified && (!browseWithoutDomain || goal.companyDomain || industries.length || !currentOrganization.name.trim()))
+    return { rejected: "employer-evidence-missing" };
   if (goal.companyDomain && domain !== goal.companyDomain) return { rejected: "target-company-mismatch" };
   if (industries.length) {
     const observed = [...new Set(source.industrySignals.map(industry => industry.trim().toLowerCase()).filter(Boolean))];
@@ -119,7 +122,7 @@ export function assessPersonalGoal(
     if (!industries.some(industry => industry.toLowerCase() === observed[0]))
       return { rejected: "industry-outside-filter" };
   }
-  const evidence = goal.companyDomain ? " · Exact employer domain" : "";
+  const evidence = !domainVerified ? " · Employer domain unavailable" : goal.companyDomain ? " · Exact employer domain" : "";
   const role = roles[goal.role];
   if (bucket === "peers") {
     if (/\b(?:director|vice president|vp|head|chief|founder|intern|president|manager|team lead)\b/.test(normalizeTitle(currentTitle)) ||

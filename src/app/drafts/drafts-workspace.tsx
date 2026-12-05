@@ -212,6 +212,7 @@ export function DraftCreationForm({
   onBucketChange,
   onCountModeChange,
   onCustomCountChange,
+  maximumCount = 20,
 }: {
   action: (payload: FormData) => void;
   requestId: string;
@@ -227,6 +228,7 @@ export function DraftCreationForm({
   onBucketChange: (bucket: DraftCreationBucket) => void;
   onCountModeChange: (mode: "5" | "10" | "custom") => void;
   onCustomCountChange: (count: number) => void;
+  maximumCount?: number;
 }) {
   const requested = countMode === "custom" ? customCount : Number(countMode);
   return (
@@ -290,12 +292,12 @@ export function DraftCreationForm({
       </fieldset>
       {countMode === "custom" ? (
         <label className={styles.customQuantity}>
-          <span>Custom, 1–20</span>
+          <span>Custom, 1–{maximumCount}</span>
           <input
             className={transactionStyles.field}
             type="number"
             min="1"
-            max="20"
+            max={maximumCount}
             value={customCount}
             required
             disabled={pending}
@@ -340,6 +342,7 @@ export function DraftsWorkspace({
   initialAddOpen = false,
   sendAction = sendDraft,
   simulated = false,
+  personalLive = false,
 }: {
   drafts: WorkspaceDraft[];
   resumes: WorkspaceResume[];
@@ -356,6 +359,7 @@ export function DraftsWorkspace({
   initialAddOpen?: boolean;
   sendAction?: (formData: FormData) => void | Promise<void>;
   simulated?: boolean;
+  personalLive?: boolean;
 }) {
   const [bucketSelection, setBucketSelection] = useState<BucketSelection>(bucketNavigation?.selected ?? "all");
   const [earlyCareerOnly, setEarlyCareerOnly] = useState(Boolean(bucketNavigation?.earlyCareerOnly));
@@ -733,7 +737,7 @@ export function DraftsWorkspace({
   return (
     <main
       className={styles.shell}
-      data-appearance={simulated ? "angular" : undefined}
+      data-appearance={simulated || personalLive ? "angular" : undefined}
       data-mobile-review={mobileReview ? "true" : undefined}
       data-five-bucket={bucketNavigation ? "true" : undefined}
     >
@@ -794,6 +798,7 @@ export function DraftsWorkspace({
               capacity={creationCapacity}
               countMode={creationCountMode}
               customCount={customCreationCount}
+              maximumCount={personalLive ? Math.max(1, creationCapacity) : 20}
               pending={additionPending}
               submitRef={createDraftsRef}
               onBucketChange={setCreationBucket}

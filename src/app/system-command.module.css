@@ -59,3 +59,6 @@
   .header h1 { font-size: 27px; }
   .groups :global(.sourcing-limits-form) { grid-template-columns: minmax(0, 1fr); }
 }
+.apolloLedger { max-width: 100%; overflow-x: auto; }
+.apolloLedger table { width: 100%; border-collapse: collapse; text-align: left; }
+.apolloLedger :is(td, th) { padding: 9px; border-bottom: 1px solid var(--line); vertical-align: top; }
