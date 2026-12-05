@@ -4,7 +4,8 @@ import { normalizeSource, profileFields, sourceLimit } from "@/application/perso
 import { requireOwner } from "@/infrastructure/personal/owner-request";
 import { openPrivateWorkspace, ownerSessionIsValid } from "@/infrastructure/personal/owner-store";
 import { generatePersonalProfile } from "@/infrastructure/personal/profile-model";
-import { clearRetainedSource, readRetainedSource, retainSource, writeProfile, type RetainedSource } from "@/infrastructure/personal/profile-storage";
+import { clearRetainedSource, readProfile, readRetainedSource, retainSource, writeProfile, type RetainedSource } from "@/infrastructure/personal/profile-storage";
+import { confirmProfileFacts, profileFactToken } from "@/infrastructure/personal/profile-fact-approval";
 import { readResume, resumeText } from "@/infrastructure/personal/resume-text";
 
 const generating = new Set<string>();
@@ -61,27 +62,40 @@ export async function removeCareerSource() {
 }
 
 export async function suggestCareerProfile(text: string, consent: boolean) {
-  const { name } = await requireOwner(true);
+  const { name, token } = await requireOwner(true);
   if (typeof text !== "string" || typeof consent !== "boolean")
     return { error: "Add career context within the length limit." } as const;
   if (generating.has(name)) return { error: "A profile request is already running. Wait for it to finish." } as const;
   generating.add(name);
   try {
-    return await generatePersonalProfile({ text, consent });
+    const result = await generatePersonalProfile({ text, consent });
+    if (!("suggestions" in result) || !result.suggestions) return { error: result.error ?? "No suggestions were available." } as const;
+    const db = openPrivateWorkspace(name, "read");
+    try {
+      if (!ownerSessionIsValid(db, token)) return { error: "Sign in again to review profile suggestions." } as const;
+      return { suggestions: { ...result.suggestions,
+        facts: result.suggestions.facts.map(fact => ({ ...fact, approvalToken: profileFactToken(token, fact) })),
+      } } as const;
+    } finally { db.close(); }
   } finally {
     generating.delete(name);
   }
 }
 
-export async function saveCareerProfile(version: number, fields: unknown) {
-  const { name } = await requireOwner(true);
+export async function saveCareerProfile(version: number, fields: unknown, factTokens: unknown = []) {
+  const { name, token } = await requireOwner(true);
   const parsed = profileFields.safeParse(fields);
   if (!parsed.success || !Number.isSafeInteger(version) || version < 0)
     return { error: "Check the field lengths and choose a listed career stage." } as const;
-  if (!Object.values(parsed.data).some(Boolean))
+  if (!(parsed.data.approvedFacts?.length ||
+        Object.entries(parsed.data).some(([key, value]) => key !== "approvedFacts" && key !== "voice" && Boolean(value))))
     return { error: "Add at least one detail or goal to save your profile." } as const;
   const db = openPrivateWorkspace(name, "write");
   try {
+    const approved = confirmProfileFacts({ session: token, requested: parsed.data.approvedFacts ?? [],
+      tokens: factTokens, previous: readProfile(db)?.fields.approvedFacts ?? [] });
+    if (!approved) return { error: "Review the source and confirm each new fact before saving it." } as const;
+    if (!ownerSessionIsValid(db, token)) return { error: "Sign in again to save this profile." } as const;
     const outcome = writeProfile(db, version, parsed.data);
     if ("conflict" in outcome) return { error: "The saved profile changed in another tab. Copy your edits before reloading." } as const;
     return outcome;

@@ -1,5 +1,7 @@
 const endpoint = "https://api.openai.com/v1/responses";
-export const personalOpenAIModel = "gpt-4.1-mini";
+export function personalOpenAIModel(env = process.env) {
+  return env.NETWORKPILOT_PROFILE_OPENAI_MODEL === "gpt-6-luna" ? "gpt-6-luna" : "gpt-4.1-mini";
+}
 
 export function personalModelMode(env = process.env): "unavailable" | "openai" | "rehearsal" {
   if (env.NETWORKPILOT_PROFILE_MODEL_MODE === "openai" && env.NETWORKPILOT_PROFILE_OPENAI_KEY) return "openai";
@@ -19,6 +21,7 @@ export async function requestPersonalOpenAI(options: {
   env: NodeJS.ProcessEnv;
   transport?: typeof fetch;
 }): Promise<{ output: unknown } | { error: string }> {
+  const model = personalOpenAIModel(options.env);
   const response = await (options.transport ?? fetch)(endpoint, {
     method: "POST",
     cache: "no-store",
@@ -29,7 +32,8 @@ export async function requestPersonalOpenAI(options: {
     },
     signal: AbortSignal.timeout(22_000),
     body: JSON.stringify({
-      model: personalOpenAIModel,
+      model,
+      ...(model === "gpt-6-luna" ? { reasoning: { effort: "none" } } : {}),
       store: false,
       input: options.input,
       instructions: options.instructions,

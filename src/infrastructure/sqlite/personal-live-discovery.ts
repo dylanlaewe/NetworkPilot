@@ -524,6 +524,15 @@ function editablePersonalDraft(repository: SqliteSimulationRepository, input: {c
   return review;
 }
 
+export function inspectPersonalDraftForEdit(repository: SqliteSimulationRepository, input: {
+  candidateId: string; snapshotId: string; revision: string;
+}) {
+  const review = editablePersonalDraft(repository, input);
+  if (!review.recipientEmail || review.blockedReason || review.personalEditRevision !== input.revision)
+    throw new Error("personal-apollo-draft-stale");
+  return review;
+}
+
 export function savePersonalDraftEdit(repository: SqliteSimulationRepository, input: {
   candidateId: string; snapshotId: string; expectedRevision?: string; edit: PersonalDraftEdit;
 }) {

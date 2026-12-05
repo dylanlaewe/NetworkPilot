@@ -2,12 +2,14 @@
 
 import { useRef, useState, useTransition } from "react";
 import { careerStages, emptyProfile, sourceLimit, type ProfileFields } from "@/application/personal-profile/profile";
+import type { ProposedProfileFact } from "@/application/personal-profile/approved-facts";
 import { prepareResume, removeCareerSource, saveCareerProfile, saveCareerSource, suggestCareerProfile } from "./actions";
 import styles from "./personal-info.module.css";
 
 type Props = {
   profile: { version: number; fields: ProfileFields } | null;
   model: "unavailable" | "openai" | "rehearsal";
+  modelName: string;
   retainedText: string;
   retainedName: string | null;
 };
@@ -17,8 +19,11 @@ function Feedback({ message }: { message: Message | null }) {
   return <div role={message?.error ? "alert" : "status"} className={message?.error ? styles.error : styles.feedback}>{message?.text}</div>;
 }
 
-export function CareerProfileForm({ profile, model, retainedText, retainedName }: Props) {
+export function CareerProfileForm({ profile, model, modelName, retainedText, retainedName }: Props) {
   const [fields, setFields] = useState(profile?.fields ?? emptyProfile);
+  const [proposedFacts, setProposedFacts] = useState<ProposedProfileFact[]>([]);
+  const [factTokens, setFactTokens] = useState<Record<string, string>>({});
+  const [preferences, setPreferences] = useState<{roles: string[]; findJob: boolean; growNetwork: boolean; voice?: ProfileFields["voice"]}>();
   const [version, setVersion] = useState(profile?.version ?? 0);
   const [context, setContext] = useState(retainedText);
   const [retained, setRetained] = useState(Boolean(retainedText || retainedName));
@@ -110,7 +115,7 @@ export function CareerProfileForm({ profile, model, retainedText, retainedName }
           </details>
         </> : <>
           <p>{model === "openai"
-            ? "OpenAI is configured. Generating sends only the career text shown above to OpenAI (gpt-4.1-mini) and may use API credit. Remove any details you prefer to keep on this Mac."
+            ? `OpenAI (${modelName}) is configured. Generating sends the career text above and may use API credit. Remove any details you prefer to keep on this Mac.`
             : "Fictional model rehearsal. Suggestions use the text above locally and make no model request."}</p>
           <label className={styles.check}>
             <input type="checkbox" checked={consent} disabled={busy} onChange={(event) => setConsent(event.target.checked)} />
@@ -120,13 +125,15 @@ export function CareerProfileForm({ profile, model, retainedText, retainedName }
             setConsent(false);
             setSourceMessage({ text: model === "openai" ? "Requesting suggestions…" : "Reading fictional career text…" });
             const result = await suggestCareerProfile(context, consent);
-            if (result.error !== undefined) setSourceMessage({ text: result.error, error: true });
+            if (!("suggestions" in result) || !result.suggestions) setSourceMessage({ text: result.error ?? "No suggestions were available.", error: true });
             else {
               setFields((current) => ({
                 ...current,
                 headline: result.suggestions.headline || current.headline,
                 background: result.suggestions.background || current.background,
               }));
+              setProposedFacts(result.suggestions.facts);
+              setPreferences(result.suggestions.preferences);
               setSourceMessage({ text: "Suggestions are ready. Review and edit them before saving." });
               setProfileMessage({ text: "Review the suggested headline and background before saving." });
               reviewTitle.current?.focus();
@@ -140,7 +147,7 @@ export function CareerProfileForm({ profile, model, retainedText, retainedName }
     <form className={styles.section} aria-labelledby="review-profile" onSubmit={(event) => {
       event.preventDefault();
       run(async () => {
-        const result = await saveCareerProfile(version, fields);
+        const result = await saveCareerProfile(version, fields, (fields.approvedFacts ?? []).flatMap(fact => factTokens[fact.evidence] ? [factTokens[fact.evidence]] : []));
         if ("error" in result) setProfileMessage({ text: result.error, error: true });
         else {
           setVersion(result.profile.version);
@@ -155,6 +162,51 @@ export function CareerProfileForm({ profile, model, retainedText, retainedName }
         <label className={styles.field}>Professional headline<input value={fields.headline} maxLength={160} onChange={(event) => update("headline", event.target.value)} /></label>
         <label className={styles.field}>Background<textarea rows={5} value={fields.background} maxLength={4000} onChange={(event) => update("background", event.target.value)} /></label>
       </fieldset>
+      <fieldset className={styles.goals} disabled={busy}>
+        <legend>Facts approved for drafts</legend>
+        <p>Confirm each source line you’d like NetworkPilot to use in a relevant message. Saving your profile applies these choices.</p>
+        {!proposedFacts.length && !(fields.approvedFacts ?? []).length &&
+          <p>Generate profile suggestions to review facts from your career context.</p>}
+        {[...new Map([...(fields.approvedFacts ?? []), ...proposedFacts].map(fact => [fact.evidence, fact])).values()].map(fact =>
+          <div key={fact.evidence} className={styles.fact}>
+            <label className={styles.check}>
+              <input type="checkbox" checked={fields.approvedFacts?.some(value => value.evidence === fact.evidence) ?? false}
+                disabled={(fields.approvedFacts?.length ?? 0) >= 8 && !fields.approvedFacts?.some(value => value.evidence === fact.evidence)}
+                onChange={(event) => {
+                  if ("approvalToken" in fact && typeof fact.approvalToken === "string") {
+                    const token = fact.approvalToken;
+                    setFactTokens(current => ({ ...current, [fact.evidence]: token }));
+                  }
+                  const reviewed = (fields.approvedFacts ?? []).filter(value => value.evidence !== fact.evidence);
+                  update("approvedFacts", event.target.checked ? [...reviewed, { evidence: fact.evidence, sentence: fact.sentence, topics: fact.topics }] : reviewed);
+                }} />
+              {fact.sentence}
+            </label>
+            <p>Source: {fact.evidence}</p>
+          </div>)}
+      </fieldset>
+      <fieldset className={styles.goals} disabled={busy}>
+        <legend>Writing voice</legend>
+        <label className={styles.field}>Tone
+          <select value={fields.voice ?? "direct"} onChange={(event) => update("voice", event.target.value === "warm" ? "warm" : "direct")}>
+            <option value="direct">Plain and direct</option>
+            <option value="warm">Warm and direct</option>
+          </select>
+        </label>
+      </fieldset>
+      {preferences && (preferences.roles.length > 0 || preferences.findJob || preferences.growNetwork || preferences.voice) &&
+        <div className={styles.fact}>
+          <strong>Suggested preferences from your source</strong>
+          <p>{[...preferences.roles, preferences.findJob ? "Find a job" : "", preferences.growNetwork ? "Grow my network" : "",
+            preferences.voice === "warm" ? "Warm and direct" : preferences.voice === "direct" ? "Plain and direct" : ""].filter(Boolean).join(" · ")}</p>
+          <button type="button" className={styles.secondary} disabled={busy} onClick={() => {
+            setFields(current => ({ ...current,
+              targetRoles: preferences.roles.length ? preferences.roles.join(", ").slice(0, 500) : current.targetRoles,
+              findJob: current.findJob || preferences.findJob, growNetwork: current.growNetwork || preferences.growNetwork,
+              voice: preferences.voice ?? current.voice }));
+            setPreferences(undefined);
+          }}>Use these preferences</button>
+        </div>}
       <fieldset className={styles.goals} disabled={busy}>
         <legend>What would you like to do?</legend>
         <label className={styles.check}><input type="checkbox" checked={fields.findJob} onChange={(event) =>

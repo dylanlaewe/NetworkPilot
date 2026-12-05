@@ -14,6 +14,7 @@ import {
 import { useFormStatus } from "react-dom";
 import { saveLivePersonalDraftEdit } from "@/app/personal-apollo-actions";
 import type { PersonalDraftChoice, PersonalDraftEdit } from "@/application/personal-profile/draft-copy";
+import { DraftAIEditControl, type DraftEditModel } from "./draft-ai-edit";
 import { PersonalDraftIntentControl } from "./personal-draft-intent";
 import {
   confirmAlreadySent,
@@ -358,6 +359,7 @@ export function DraftsWorkspace({
   simulated = false,
   personalLive = false,
   demoLogin = false,
+  editModel,
 }: {
   drafts: WorkspaceDraft[];
   resumes: WorkspaceResume[];
@@ -376,6 +378,7 @@ export function DraftsWorkspace({
   simulated?: boolean;
   personalLive?: boolean;
   demoLogin?: boolean;
+  editModel?: DraftEditModel;
 }) {
   const [bucketSelection, setBucketSelection] = useState<BucketSelection>(bucketNavigation?.selected ?? "all");
   const [earlyCareerOnly, setEarlyCareerOnly] = useState(Boolean(bucketNavigation?.earlyCareerOnly));
@@ -478,7 +481,9 @@ export function DraftsWorkspace({
   const revision = selected?.personalEditRevision ?? "";
   const lastLocalSave = selected ? localRevisions[selected.snapshotId] : undefined;
   const currentRevision = lastLocalSave?.previous === revision ? lastLocalSave.current : revision;
-  const selectedEdit = selected?.state === "ready" ? draftEdits[selected.snapshotId] ?? savedEdit : undefined;
+  const openEdit = selected?.state === "ready" ? draftEdits[selected.snapshotId] : undefined;
+  const selectedEdit = selected?.state === "ready" ? openEdit ?? savedEdit : undefined;
+  const aiEditCurrent = openEdit?.baseRevision === undefined || openEdit.baseRevision === currentRevision;
   const draftSaved = Boolean(selectedEdit && (
     (savedEdit && sameDraftEdit(selectedEdit, savedEdit)) ||
     (selected?.personalDraft && serverEdit && sameDraftEdit(selectedEdit, serverEdit))
@@ -1173,6 +1178,14 @@ export function DraftsWorkspace({
                             requestAnimationFrame(() => subjectRef.current?.focus());
                           }} />
                       ) : null}
+                    {editModel && selected.state === "ready" && selected.personalDraft && selected.recipientEmail && !selected.blockedReason &&
+                      <DraftAIEditControl key={selected.snapshotId} model={editModel} candidateId={selected.candidateId}
+                        snapshotId={selected.snapshotId} revision={currentRevision}
+                        enabled={editsLoaded && !saving && aiEditCurrent}
+                        subject={editedSubject} body={editedBody} onApply={(copy) => {
+                          updateSelectedEdit(copy);
+                          requestAnimationFrame(() => subjectRef.current?.focus());
+                        }} />}
                     <label className={styles.subject}>
                       <span>Subject</span>
                       <input

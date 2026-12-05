@@ -1,3 +1,5 @@
+import { personalModelMode, personalOpenAIModel } from "@/infrastructure/personal/openai-model";
+import { privateWorkspaceEnabled } from "@/infrastructure/personal/owner-store";
 import { demoLoginConfigured } from "@/infrastructure/personal/demo-login";
 import { notFound } from "next/navigation";
 import {
@@ -196,6 +198,7 @@ export async function DraftsScreen({
       simulated={simulated}
       personalLive={personalLive}
       demoLogin={demoLoginConfigured()}
+      editModel={privateWorkspaceEnabled() ? { mode: personalModelMode(), name: personalOpenAIModel() } : undefined}
       gmailReason={
         workflow.gmail.readiness.reason
           ? humanDraftError(workflow.gmail.readiness.reason)

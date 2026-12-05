@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { approvedProfileFact, factFromCareerLine, profileVoices } from "./approved-facts";
 
 export const sourceLimit = 24_000;
 export const resumeFileLimit = 4 * 1024 * 1024;
@@ -19,6 +20,8 @@ export const profileFields = z.object({
   stage: z.union([z.literal(""), z.enum(stageIds)]),
   growNetwork: z.boolean(),
   customGoal: z.string().trim().max(240),
+  approvedFacts: z.array(approvedProfileFact).max(8).optional(),
+  voice: z.enum(profileVoices).optional(),
 });
 export type ProfileFields = z.infer<typeof profileFields>;
 export const emptyProfile: ProfileFields = {
@@ -37,10 +40,10 @@ export function normalizeSource(text: string) {
 const modelSelections = z.object({
   headline: z.string(),
   facts: z.array(z.string()).max(8),
+  preferences: z.array(z.string()).max(6).optional(),
 });
-type Suggestions = Pick<ProfileFields, "headline" | "background">;
 
-export function groundedSuggestions(raw: unknown, source: string): Suggestions {
+export function groundedSuggestions(raw: unknown, source: string) {
   const result = modelSelections.parse(raw);
   const sourceLines = new Set(normalizeSource(source).split("\n").map(collapseWhitespace));
   const contained = (value: string, limit: number) => {
@@ -49,8 +52,19 @@ export function groundedSuggestions(raw: unknown, source: string): Suggestions {
   };
   const headline = contained(result.headline, 160);
   const facts = [...new Set(result.facts.map((fact) => contained(fact, 480)).filter(Boolean))];
-  if (!headline && !facts.length) throw new Error("no-supported-profile-evidence");
-  return { headline, background: facts.join("\n") };
+  const preferences = (result.preferences ?? []).map((line) => contained(line, 180)).filter(Boolean);
+  const roles = preferences.flatMap(line => line.match(/^target roles?:\s*(.+)$/i)?.[1].split(/[,;]/) ?? [])
+    .map(role => role.trim()).filter(role => /^[\p{L}][\p{L}\p{N} &/+()-]{0,63}$/u.test(role))
+    .slice(0, 6);
+  const goals = {
+    findJob: preferences.some(line => /^goal:\s*find a job[.!]?$/i.test(line)),
+    growNetwork: preferences.some(line => /^goal:\s*grow my network[.!]?$/i.test(line)),
+  };
+  const voice = profileVoices.find(value => preferences.some(line => new RegExp(`^voice:\\s*${value}[.!]?$`, "i").test(line)));
+  if (!headline && !facts.length && !roles.length && !goals.findJob && !goals.growNetwork && !voice)
+    throw new Error("no-supported-profile-evidence");
+  return { headline, background: facts.join("\n"), facts: facts.flatMap(line => factFromCareerLine(line) ?? []),
+    preferences: { roles, ...goals, voice } };
 }
 
 function collapseWhitespace(text: string) {

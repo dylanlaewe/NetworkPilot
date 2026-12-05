@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireOwner } from "@/infrastructure/personal/owner-request";
 import { openPrivateWorkspace, privateWorkspaceEnabled } from "@/infrastructure/personal/owner-store";
+import { personalOpenAIModel } from "@/infrastructure/personal/openai-model";
 import { profileModelStatus } from "@/infrastructure/personal/profile-model";
 import { readProfile, readRetainedSource } from "@/infrastructure/personal/profile-storage";
 import { signOutOwner } from "../owner-sign-in/actions";
@@ -25,7 +26,7 @@ export default async function PersonalInfo() {
           <form action={signOutOwner}><button className={styles.secondary}>Sign out</button></form>
         </header>
         <CareerProfileForm profile={profile} retainedText={source?.text ?? ""} retainedName={source?.file?.name ?? null}
-          model={profileModelStatus()} />
+          model={profileModelStatus()} modelName={personalOpenAIModel()} />
         <Link className={styles.workspaceLink} href="/today">{profile ? "Back to Today" : "Explore workspace"}</Link>
       </div>
     </NetworkCommandShell>;

@@ -52,7 +52,9 @@ describe("Personal profile generation", () => {
     expect(await generatePersonalProfile({ text: source, consent: false, env: openai, transport })).toHaveProperty("error");
     const fake = { NODE_ENV: "test", NETWORKPILOT_PROFILE_MODEL_MODE: "rehearsal" } as const;
     expect(await generatePersonalProfile({ text: source, consent: true, env: fake, transport })).toEqual({
-      suggestions: { headline: "Junior Data Analyst", background: "Built dashboards with SQL for a fictional library." },
+      suggestions: { headline: "Junior Data Analyst", background: "Built dashboards with SQL for a fictional library.",
+        facts: [{ evidence: "Built dashboards with SQL for a fictional library.", sentence: "I built dashboards with SQL for a fictional library.", topics: ["analytics"] }],
+        preferences: { roles: [], findJob: false, growNetwork: false, voice: undefined } },
     });
     expect(transport).not.toHaveBeenCalled();
   });
@@ -66,7 +68,9 @@ describe("Personal profile generation", () => {
       }] }],
     }));
     expect(await generatePersonalProfile({ text: source, consent: true, env: openai, transport })).toEqual({
-      suggestions: { headline: "Junior Data Analyst", background: "Built dashboards with SQL for a fictional library." },
+      suggestions: { headline: "Junior Data Analyst", background: "Built dashboards with SQL for a fictional library.",
+        facts: [{ evidence: "Built dashboards with SQL for a fictional library.", sentence: "I built dashboards with SQL for a fictional library.", topics: ["analytics"] }],
+        preferences: { roles: [], findJob: false, growNetwork: false, voice: undefined } },
     });
     const [[url, init]] = transport.mock.calls;
     expect(url).toBe("https://api.openai.com/v1/responses");

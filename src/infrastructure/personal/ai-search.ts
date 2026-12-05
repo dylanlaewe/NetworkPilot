@@ -11,7 +11,7 @@ export function aiSearchSetup(profile: ReturnType<typeof readProfile>, env = pro
   if (!evidence.roles.length) return { state: "no-roles" };
   return {
     state: "ready", mode, version: profile.version, evidence,
-    attribution: mode === "openai" ? `Powered by OpenAI · ${personalOpenAIModel}` : "Fictional model rehearsal",
+    attribution: mode === "openai" ? `Powered by OpenAI · ${personalOpenAIModel(env)}` : "Fictional model rehearsal",
   };
 }
 

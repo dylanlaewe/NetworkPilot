@@ -84,6 +84,10 @@ if (command === "initialize") {
     environment.NETWORKPILOT_PERSONAL_MOCK = "true";
   }
   if (useOpenAI) {
+    const model = process.env.NETWORKPILOT_PROFILE_OPENAI_MODEL;
+    if (model && model !== "gpt-4.1-mini" && model !== "gpt-6-luna")
+      throw new Error("Choose gpt-4.1-mini or gpt-6-luna for the Personal model.");
+    if (model) environment.NETWORKPILOT_PROFILE_OPENAI_MODEL = model;
     try {
       environment.NETWORKPILOT_PROFILE_OPENAI_KEY = execFileSync("/usr/bin/security", [
         "find-generic-password", "-a", userInfo().username, "-s", "NetworkPilot Personal Profile OpenAI", "-w",

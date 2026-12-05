@@ -1,5 +1,6 @@
 import { assertDylanVoice, BANNED_OUTREACH_PHRASES } from "@/domain/drafting/voice";
 import type { RecipientBucket } from "@/domain/recipient-buckets";
+import { relevantApprovedFact } from "./approved-facts";
 import type { ProfileFields } from "./profile";
 
 export const personalDraftIntents = [
@@ -166,8 +167,13 @@ export function renderPersonalDraftCopy(input: {
   if (choice.targetRole && !role) throw new Error("personal-draft-target-role-invalid");
   const greeting = namePattern.test(firstName) && safeCopyText(firstName) ? `Hi ${firstName},` : "Hi,";
   const sender = clean(profile?.name ?? "");
-  const signOff = namePattern.test(sender) && safeCopyText(sender) ? `Thanks,\n${sender}` : "Thanks for your time.";
+  const closing = profile?.voice === "warm" ? "Thank you" : "Thanks";
+  const signOff = namePattern.test(sender) && safeCopyText(sender) ? `${closing},\n${sender}` : "Thanks for your time.";
   const earlyCareer = profile?.findJob === true && profile.stage === "early-career";
+  const relevantContext = choice.intent === "recruiter" || choice.intent === "referral" ? role : `${role} ${title}`;
+  const fact = relevantApprovedFact(profile?.approvedFacts ?? [], relevantContext)?.sentence;
+  const approvedFact = fact && safeCopyText(fact) ? fact : "";
+  const includeCareerStage = earlyCareer && !approvedFact;
   const observedRole = title
     ? `I saw you’re ${article(title)} ${title}${company ? ` at ${company}` : ""}.`
     : company ? `I saw you work at ${company}.` : "";
@@ -177,19 +183,19 @@ export function renderPersonalDraftCopy(input: {
   switch (choice.intent) {
     case "recruiter":
       subject = role ? shortSubject(`${role} roles${company ? ` at ${company}` : ""}`, "Following hiring updates") : "Following hiring updates";
-      opening = `I’m ${earlyCareer ? "early in my career and " : ""}exploring ${asksAbout}${company ? ` at ${company}` : ""}.`;
+      opening = `I’m ${includeCareerStage ? "early in my career and " : ""}exploring ${asksAbout}${company ? ` at ${company}` : ""}.`;
       break;
     case "peer":
       subject = title ? shortSubject(`Your work as ${article(title)} ${title}`, "A question about your work") : "A question about your work";
       opening = [observedRole, role && (!title || role.toLowerCase() !== title.toLowerCase())
         ? `I’m exploring ${role} roles and would value your perspective.`
-        : role || earlyCareer ? `I’m ${earlyCareer ? "early in my career and " : ""}exploring similar work.` : "",
+        : role || includeCareerStage ? `I’m ${includeCareerStage ? "early in my career and " : ""}exploring similar work.` : "",
       ].filter(Boolean).join(" ");
       break;
     case "leadership": {
       const lane = leadershipCopy[recipient.bucket as keyof typeof leadershipCopy];
       subject = lane.subject;
-      opening = [observedRole, earlyCareer ? "I’m early in my career." : "", lane.reason].filter(Boolean).join(" ");
+      opening = [observedRole, includeCareerStage ? "I’m early in my career." : "", lane.reason].filter(Boolean).join(" ");
       break;
     }
     case "referral":
@@ -197,7 +203,7 @@ export function renderPersonalDraftCopy(input: {
       opening = `I’m exploring ${asksAbout}${company ? ` at ${company}` : ""}.`;
   }
   const ask = askFor(choice, recipient, role, company, earlyCareer);
-  const body = [greeting, opening, ask, signOff].filter(Boolean).join("\n\n");
+  const body = [greeting, [opening, approvedFact].filter(Boolean).join(" "), ask, signOff].filter(Boolean).join("\n\n");
   assertDylanVoice(subject, body, { semanticAsks: true });
   return { subject, body };
 }

@@ -221,3 +221,34 @@ the rehearsal with `--rehearsal --demo-login`. The first visitor on this Mac
 creates the demo login in the browser. Sign-out is available in Drafts. Use a
 unique demo password. This option requires fictional providers and is unavailable
 in private workspaces with real provider credentials or records.
+
+
+### Reviewed facts and wording previews
+
+In Personal Info, use fictional or explicitly reviewed career text to generate
+suggestions. Confirm individual source lines under **Facts approved for drafts**
+and save. New drafts can use one relevant confirmed fact. Existing drafts keep
+their saved wording. The model may also propose roles, goals and writing voice
+from explicit source lines, with a separate review before saving.
+
+In Drafts, **Edit with AI** previews small wording changes. The model receives
+the instruction and limited draft metadata. The message, recipient, profile
+facts, and résumé remain local. Apply a preview to the editor and use **Save
+draft** to keep it.
+
+To rehearse without a credential in a new fictional workspace:
+
+```sh
+NETWORKPILOT_PRIVATE_BUILD=ai-review npm run build
+npm run personal:workspace -- initialize my-ai-rehearsal 3353
+NETWORKPILOT_PRIVATE_BUILD=ai-review npm run personal:workspace -- start my-ai-rehearsal 3353 --rehearsal --demo-login
+```
+
+Open the printed URL, create a demo login, then add fictional career context
+in Settings → Personal Info. For a real model, confirm access and API allowance
+for an approved OpenAI API project. Store its API key only in macOS Keychain as
+described above. Then use an owner-authenticated private workspace with
+`NETWORKPILOT_PROFILE_OPENAI_MODEL=gpt-6-luna` and `--openai` in place of the
+rehearsal options. The default is GPT-4.1 mini. See OpenAI's
+[GPT-6 Luna model](https://developers.openai.com/api/docs/models/gpt-6-luna)
+and [subscription API credit eligibility](https://developers.openai.com/api/docs/guides/chatgpt-api-credits).
