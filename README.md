@@ -32,6 +32,53 @@ Open [http://localhost:3000/today](http://localhost:3000/today). Stop the local 
 
 The simulation-only [Candidate Review](http://localhost:3000/candidate-review) and [Draft Studio](http://localhost:3000/draft-studio) workspaces are local. Run `npm run db:migrate` and `npm run db:seed` after upgrading so import, review, strategy-registry, fictional-evidence, and draft schema are present.
 
+## Personal test bench
+
+From a credential-free Personal worktree with dependencies installed, run
+`npm run personal:testbench` and open <http://127.0.0.1:3331/candidates?bucket=peers>.
+An optional port argument follows `--`. Setup initializes a fictional SQLite
+database under that worktree's `data/personal-testbench/` on first launch.
+Subsequent launches reuse the fixture and its local Sent history.
+
+Use `npm run personal:testbench -- 3333 rehearsal start` after `npm run build`
+to run a built preview on port 3333 with a separate named fixture. Paste the
+printed `http://127.0.0.1:…` address into Safari or Firefox on the same Mac.
+Use **Find people** in Peers or Recruiters and choose a saved target. The
+optional exact company domain and Industry filter narrow results. Each
+search allows one fixture search and up to three fixture enrichments.
+Open a candidate and select **Create draft**. **Save draft** keeps edits in this browser.
+**Simulate send** uses the normal final confirmation and records fictional
+history in **Sent**. The preview disables Apollo and Gmail credentials and
+binds to IPv4 loopback.
+
+For a separate live Apollo workspace, build first and run
+`npm run personal:testbench -- 3336 live start` from the Personal testbench.
+The launcher passes the existing Personal Apollo key to the loopback server
+and stores live state in `data/personal-live/`. It reads suppression and
+contact history from the owner’s operational database in read-only mode.
+Keep the fixture and live URLs on separate ports.
+
+Live **Find people** accepts exact job titles, any combination of the five
+recipient groups, an optional company name or domain, and optional Apollo
+industry names. Zero-credit People Search loads 25 rows at a time with **Load
+next page**. A search result can open a local draft before it has a verified
+address. **Save draft** persists edits to the isolated Personal database.
+
+**Settings → Apollo usage** shows the operation ledger and can refresh the
+balance. Looking up contact details requires included-only billing, a fresh
+positive balance, and explicit confirmation. A full name can be available
+even when an address cannot be verified.
+
+**Settings → Sending mailbox** can check the existing Personal account or
+start same-account Gmail OAuth with the configured loopback callback. A new
+authorization is saved in the preview's own Keychain entry. Gmail creation
+and sending each require a verified work address and explicit confirmation.
+The preview leaves background mailbox synchronization disabled.
+
+For the same five-group UI with fictional Apollo responses, use
+`npm run personal:testbench -- 3338 apollo-rehearsal start` after building.
+The rehearsal has no provider credentials and cannot access Gmail.
+
 ## Local database
 
 The default SQLite file is `data/networkpilot.sqlite`. Set `NETWORKPILOT_DATABASE_PATH` to another local file when needed. Database files, SQLite journals, environment files, and build output are ignored by Git.

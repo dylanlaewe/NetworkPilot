@@ -25,7 +25,7 @@ describe("Network Command supporting surfaces", () => {
   it("treats Sent as relationship memory with truthful message, timeline, and outcomes", () => {
     const view = source("src/app/sent/relationship-workspace.tsx");
     for (const value of [
-      "Who you contacted, what you sent, and what happened next.",
+      "Review sent messages and track what happens next.",
       "Message sent",
       "Timeline",
       "Current outcome",
@@ -67,8 +67,8 @@ describe("Network Command supporting surfaces", () => {
   it("makes System quiet, progressive, and free of provider actions or secrets", () => {
     const page = source("src/app/page.tsx");
     for (const value of [
-      "Settings and operational health",
-      "Health",
+      "Operational health",
+      "Operator tools",
       "Gmail",
       "Apollo",
       "Data & migrations",

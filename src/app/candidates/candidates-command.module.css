@@ -215,3 +215,77 @@
   .columns { min-height:42px; padding-inline:18px; }.row { min-height:82px; padding:13px 18px; }
   .candidateLead { top:-34px; }
 }
+
+.work { border-radius: 14px; box-shadow: none; }
+.columns { background: var(--soft); }
+.controlBar { padding-block: 4px; }
+.row { min-height: 64px; padding: 9px 14px; }
+.identity { gap: 0; }
+.identity strong { font-size: 14px; }
+.candidateLead { padding-bottom: 16px; }
+.empty { min-height: 240px; padding: 32px 18px; border: 1px solid var(--line); }
+.row[aria-selected="true"] { background: var(--accent-soft); box-shadow: none; }
+.row:focus-visible { outline-offset: -3px; }
+.search input { min-height: 44px; border-color: color-mix(in srgb, var(--muted) 56%, var(--line)); background: var(--paper); }
+.header p { margin-top: 5px; }
+.candidateLead > small { display: none; }
+.inspector h2 { margin-top: 0; font-size: 22px; }
+@media (min-width: 761px) {
+  .work { grid-template-columns: minmax(210px, .86fr) minmax(250px, 1.14fr); }
+}
+@media (max-width: 760px) {
+  .candidates { padding-top: 18px; }
+  .tools { grid-template-columns: minmax(0, 1fr) auto; }
+  .search input { font-size: 16px; }
+  .row { min-height: 64px; grid-template-columns: minmax(0, 1fr) minmax(70px, 28%); gap: 6px; }
+  .row .meta { display: grid; text-align: right; }
+}
+.fullWidthSourcing { max-width: 1120px; margin: 0 auto 18px; }
+.fullWidthSourcing :global(.refresh-candidates) { min-width: 0; border: 0; }
+.fullWidthSourcing :global(.refresh-candidates > summary) {
+  justify-content: flex-start;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  color: var(--ink);
+}
+.fullWidthSourcing :global(.refresh-candidates > div) {
+  max-width: none;
+  max-height: none;
+  overflow: visible;
+  border-radius: 0;
+  margin-top: 0;
+  border-top: 0;
+}
+.fullWidthSourcing :global(.refresh-candidates > div > header) { min-width: 0; }
+.liveApolloResults { max-width: 1120px; margin: 0 auto 18px; padding: clamp(14px, 3vw, 24px); border: 1px solid var(--line); background: var(--paper); }
+.liveApolloResults h2 { margin: 0 0 4px; font-size: 19px; }
+.liveApolloResults p { margin: 4px 0; }
+.liveApolloResults > ul { padding: 0; margin: 14px 0; list-style: none; }
+.liveApolloResults > ul > li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 240px); gap: 8px 22px; padding: 12px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.liveApolloResults footer { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 14px; }
+.liveApolloResults summary { cursor: pointer; }
+@media (max-width: 620px) {
+  .liveApolloResults > ul > li { grid-template-columns: 1fr; }
+}
+@media (min-width: 761px) {
+  .fullWidthSourcing :global(.refresh-candidates dl) {
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  }
+}
+.personalSearch { display: grid; gap: 18px; padding: 20px; background: var(--paper, white); border: 1px solid var(--line, #ddd); }
+.personalSearch h2 { margin: 0; font-size: 18px; }
+.personalSearchGroups { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 0; margin: 0; border: 0; min-width: 0; }
+.personalSearchGroups legend { margin-bottom: 4px; font-weight: 600; }
+.personalSearchGroups label { display: flex; align-items: center; gap: 7px; min-height: 35px; }
+.personalSearchGroups input { accent-color: #3d5af1; margin: 0; }
+.personalSearchFilters { display: grid; grid-template-columns: 1.45fr 1fr 1fr; gap: 14px; }
+.personalSearchFilters label { display: grid; gap: 6px; align-content: start; min-width: 0; font-weight: 600; }
+.personalSearchFilters small, .personalSearchFilters span { color: var(--muted, #5f5f62); font-weight: 400; }
+.personalSearchFilters input { min-width: 0; width: 100%; }
+.personalResultActions { display: flex; flex-wrap: wrap; justify-content: end; align-items: start; gap: 10px; }
+@media (max-width: 760px) {
+  .personalSearch { padding: 14px; }
+  .personalSearchFilters { grid-template-columns: 1fr; }
+  .personalSearchGroups label { min-height: 44px; }
+  .personalResultActions { justify-content: start; }
+}

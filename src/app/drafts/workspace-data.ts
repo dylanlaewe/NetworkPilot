@@ -12,6 +12,9 @@ export interface WorkspaceResume {
 }
 
 export interface WorkspaceDraft {
+  personalDraft?: boolean;
+  personalSavedEdit?: import("@/application/command-center-drafts").CommandCenterDraftReview["personalSavedEdit"];
+  personalLookup?: import("@/application/command-center-drafts").CommandCenterDraftReview["personalLookup"];
   snapshotId:string;
   candidateId:string;
   recipient:string;
@@ -67,6 +70,9 @@ export function buildWorkspaceDrafts(input:{rows:readonly SimpleDraft[];outreach
     const sendBlock=state==="gmail-draft-created"?gmailSendBlockReason(review,input.readiness):null;
     const creationUncertain=review.operation?.state==="creating-gmail-draft"||review.operation?.state==="reconciliation-required";
     return{
+      personalDraft:review.personalDraft,
+      personalSavedEdit:review.personalSavedEdit,
+      personalLookup: review.personalLookup,
       snapshotId:review.snapshotId,
       candidateId:review.candidateId,
       recipient:immutable?.recipientDisplayName??review.recipient,

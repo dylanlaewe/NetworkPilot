@@ -19,6 +19,14 @@ import { candidateHealthStatus } from "./sourcing-status";
 import {openRuntimeRepository} from "@/infrastructure/sqlite/runtime";
 import {resolveManualOutreachDatabaseSelection} from "@/infrastructure/sqlite/manual-outreach-operator";
 import {loadSourcingUsage} from "@/infrastructure/sqlite/sourcing-limits";
+import {personalTestbenchEnabled} from "@/infrastructure/sqlite/personal-testbench";
+import {listPersonalGoals} from "@/infrastructure/sqlite/personal-discovery-goals";
+import {assessPersonalGoal,PERSONAL_ENRICHMENT_CAP,PERSONAL_FIXTURE_INDUSTRIES} from "@/domain/candidates/personal-discovery";
+import {personalLiveEnabled, personalLiveApolloConfigured, personalLiveUsage, readPersonalSearch, readPersonalApolloDetails, readPersonalLocalDrafts, personalCandidateId} from "@/infrastructure/sqlite/personal-live-discovery";
+import {personalSearchName} from "@/domain/candidates/personal-live-search";
+import {PersonalLiveSearchForm} from "./personal-live-search-form";
+import {personalApolloStatus} from "@/app/personal-apollo-status";
+import {LiveApolloResults} from "./live-apollo-results";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Candidates" };
@@ -49,9 +57,16 @@ async function renderCandidatesPage({
     earlyCareerOnly?: string;
     findMore?: string;
     disposition?: string;
+    goal?: string;
+    goalError?: string;
+    industries?: string;
+    liveSearch?: string;
+    apolloStatus?: string;
   }>;
 }) {
-  const data = loadDailyCommandCenter(),
+  const testbench = personalTestbenchEnabled(),
+    live = personalLiveEnabled(),
+    data = loadDailyCommandCenter(),
     params = await searchParams,
     bucketEnabled = fiveBucketEnabled(),
     requestedBucket = params.bucket ?? "all",
@@ -102,15 +117,40 @@ async function renderCandidatesPage({
     ),
     allMetrics=bucketEnabled?loadBucketReserveMetricsForScopes([...RECIPIENT_BUCKETS.map((bucket)=>({bucket})),{bucket:"peers",earlyCareerOnly:true}]):null,
     metrics=bucketEnabled&&scopedBucket?(earlyCareerOnly?allMetrics?.byScope["peers:early-career"]??null:allMetrics?.byBucket[scopedBucket]??null):null,
-    sourcingReadiness=bucketEnabled&&scopedBucket?loadScopedDiscoveryReadiness({bucket:scopedBucket,...earlyCareerOnly?{earlyCareerOnly:true}:{}}):undefined,
+    sourcingReadiness=!live&&bucketEnabled&&scopedBucket?loadScopedDiscoveryReadiness({bucket:scopedBucket,...earlyCareerOnly?{earlyCareerOnly:true}:{}},new Date(),testbench||undefined):undefined,
     showResult = params.added !== undefined;
   const refreshRequestId = crypto.randomUUID(),
     apolloConfig = readApolloConfig(process.env),
     operationalRepository=openRuntimeRepository(resolveManualOutreachDatabaseSelection().path,{readonly:true});
   let sourcingUsage:ReturnType<typeof loadSourcingUsage>;
-  try{sourcingUsage=loadSourcingUsage(operationalRepository,apolloConfig);}finally{operationalRepository.close();}
+  let goals: ReturnType<typeof listPersonalGoals> | undefined;
+  let liveSearch: ReturnType<typeof readPersonalSearch>;
+  let includedOnly = false;
+  const drafted = new Set<string>();
+  const personDetails = new Map<string, {name: string; verified: boolean}>();
+  const sources = new Map<string, ReturnType<typeof operationalRepository.listImportedCandidates>[number]["source"]>();
+  try {
+    sourcingUsage=loadSourcingUsage(operationalRepository,apolloConfig);
+    if (testbench || live) {
+      goals = listPersonalGoals(operationalRepository);
+      for (const candidate of operationalRepository.listImportedCandidates()) sources.set(candidate.id, candidate.source);
+    }
+    if (live) {
+      liveSearch = readPersonalSearch(operationalRepository, params.liveSearch);
+      includedOnly = personalLiveUsage(operationalRepository).allowed;
+      for (const draft of readPersonalLocalDrafts(operationalRepository)) drafted.add(personalCandidateId(draft.record.providerRecordId));
+      for (const {record} of liveSearch?.matches ?? []) {
+        const person = readPersonalApolloDetails(operationalRepository, record.providerRecordId) ?? sources.get(personalCandidateId(record.providerRecordId));
+        if (person) personDetails.set(record.providerRecordId, {name: personalSearchName(person), verified: person.email.verificationStatus === "verified"});
+      }
+    }
+  } finally {operationalRepository.close();}
+  const goal = liveSearch?.goal ?? goals?.find(goal => goal.id === params.goal) ?? goals?.[0];
+  const industries = liveSearch?.industries ?? PERSONAL_FIXTURE_INDUSTRIES.filter(industry => params.industries?.split(",").includes(industry));
   const workspaceCandidates = data.reserve.map((candidate) => ({
     ...candidate,
+    ...(goal && (candidate.recipientBucket?.bucket === "peers" || candidate.recipientBucket?.bucket === "recruiters") && sources.has(candidate.id)
+      ? { goalEvidence: assessPersonalGoal(goal, candidate.recipientBucket.bucket, sources.get(candidate.id)!, industries) } : {}),
     draftRequestId: `candidate-draft-ui:${crypto.randomUUID()}`,
     ...(candidate.employerTrust?.state === "unverified" && candidate.companyId
       ? {
@@ -120,7 +160,10 @@ async function renderCandidatesPage({
           },
         }
       : {}),
-  }));
+  })).sort((left, right) => {
+    const rank = (candidate: typeof left) => candidate.goalEvidence && "rank" in candidate.goalEvidence ? candidate.goalEvidence.rank : 0;
+    return rank(right) - rank(left);
+  });
   const actionableCapacity =
     allMetrics?.actionableCapacity ?? scopedAvailable.length;
   const health = candidateHealthStatus({
@@ -130,12 +173,12 @@ async function renderCandidatesPage({
     exposure: data.safety.apolloExposure,
     maximumPerDay: sourcingUsage.dailyAllowance,
   });
-  const refresh = (
+  const refresh = live ? <PersonalLiveSearchForm initial={liveSearch?.criteria} bucket={scopedBucket} available={personalLiveApolloConfigured()} /> : (
     <CandidateRefreshControl
       available={metrics?.actionableCapacity??allMetrics?.actionableCapacity??scopedAvailable.length}
       totalReserve={metrics?.totalReserve??scopeRows.length}
       exposure={sourcingUsage.accountedOrHeldExposure}
-      maximumPerBatch={sourcingUsage.maximumPerRun}
+      maximumPerBatch={testbench ? Math.min(PERSONAL_ENRICHMENT_CAP, sourcingUsage.maximumPerRun) : sourcingUsage.maximumPerRun}
       maximumPerDay={sourcingUsage.dailyAllowance}
       fiveBucketEnabled={bucketEnabled}
       bucket={scopedBucket}
@@ -143,10 +186,16 @@ async function renderCandidatesPage({
       legacyView={bucketEnabled && selectedBucket === "legacy"}
       requestId={bucketEnabled && scopedBucket ? refreshRequestId : undefined}
       readiness={sourcingReadiness}
+      simulated={testbench}
       open={params.findMore === "true"}
+      goals={goals}
+      initialGoal={goal?.id}
+      goalError={params.goalError}
+      initialIndustries={industries}
     />
   );
-  const result =
+  const result = (live ? personalApolloStatus(params.apolloStatus) : null) ??
+    (
     params.disposition === "skipped"
       ? "Skipped. This person stays out of today’s candidate queue."
       : params.disposition === "excluded"
@@ -159,9 +208,17 @@ async function renderCandidatesPage({
       ? "No candidates were added. Apollo rejected or rate-limited this request; NetworkPilot’s local daily allowance is a separate control."
       : params.refreshError === "scoped-provider-validation-required"
       ? "No candidates were added. This bucket’s provider search needs validation before it can continue; the existing reserve was left unchanged."
+      : params.refreshError === "personal-retry" ? "Search stopped before any enrichment. You can try Find people again."
+      : params.refreshError === "personal-uncertain" ? "Search stopped after an enrichment attempt. Its reservation is held for reconciliation. No automatic retry."
+      : params.refreshError === "personal-in-progress" ? "This search is already in progress."
+      : params.refreshError === "personal-request-conflict" ? "The search was already submitted with different options. Open Find people to start a new search."
+      : params.refreshError === "personal-goal-required" ? "Choose a current saved goal in Find people."
       : showResult
-        ? `${params.searched ?? 0} searched · ${params.enriched ?? 0} enriched · ${params.qualified ?? params.added ?? 0} qualified · ${params.added} added · ${params.rejected ?? 0} excluded${params.requested && Number(params.added) < Number(params.requested) ? ` · ${Number(params.requested) - Number(params.added)} shortfall` : ""} · ${params.companies ?? 0} companies · ${params.attempts ?? 0} enrichment attempts · ${params.confirmed !== undefined ? `${params.confirmed} confirmed credits` : params.unknown === "true" ? `${params.held ?? params.attempts ?? 0} held with exact consumption unknown` : `${params.held ?? 0} accounted or held`}${params.shortfallCode ? ` · ${params.shortfallCode.replaceAll("-", " ")}` : ""}`
-        : null;
+        ? testbench
+          ? Number(params.added) > 0 ? `${params.added} ${params.added === "1" ? "person" : "people"} added · ${params.qualified ?? 0} ready for drafts` :
+            "No new draftable people for this goal. Check exclusions or try another saved goal."
+          : `${params.searched ?? 0} searched · ${params.enriched ?? 0} enriched · ${params.qualified ?? params.added ?? 0} qualified · ${params.added} added · ${params.rejected ?? 0} excluded${params.requested && Number(params.added) < Number(params.requested) ? ` · ${Number(params.requested) - Number(params.added)} shortfall` : ""} · ${params.companies ?? 0} companies · ${params.attempts ?? 0} enrichment attempts · ${params.confirmed !== undefined ? `${params.confirmed} confirmed credits` : params.unknown === "true" ? `${params.held ?? params.attempts ?? 0} held with exact consumption unknown` : `${params.held ?? 0} accounted or held`}${params.shortfallCode ? ` · ${params.shortfallCode.replaceAll("-", " ")}` : ""}`
+        : null);
   const bucketNavigation = bucketEnabled
     ? {
         enabled: true as const,
@@ -171,7 +228,10 @@ async function renderCandidatesPage({
       total: classifiedRows.length,
         legacyCount,
         earlyCareerOnly,
+        square: testbench || live,
         preservedQuery: {
+          goal: goal?.id,
+          industries: industries.length ? industries.join(",") : undefined,
           earlyCareerOnly: earlyCareerOnly ? "true" : undefined,
         },
       }
@@ -179,7 +239,8 @@ async function renderCandidatesPage({
   return (
     <NetworkCommandShell
       current="candidates"
-      status={health}
+      status={testbench || process.env.NETWORKPILOT_PERSONAL_MOCK === "true" ? "Simulation" : live ? "Live Apollo · local workspace" : health}
+      personalTestbench={testbench || live}
     >
       <CandidatesWorkspace
         key={candidateWorkspaceRouteKey(selectedBucket, earlyCareerOnly, params.findMore === "true")}
@@ -200,10 +261,15 @@ async function renderCandidatesPage({
         refreshScope={scopedBucket}
         refreshEarlyCareerOnly={earlyCareerOnly}
         findMoreOpen={params.findMore === "true"}
-        apolloEnabled={data.safety.apolloEnabled}
-        apolloReady={data.safety.apolloReady}
+        apolloEnabled={testbench || live || data.safety.apolloEnabled}
+        apolloReady={testbench || live || data.safety.apolloReady}
+        simulated={testbench}
+        live={live}
+        liveResults={liveSearch && selectedBucket !== "legacy" ? (
+          <LiveApolloResults search={liveSearch} includedOnly={includedOnly} drafted={drafted} details={personDetails} viewBucket={selectedBucket} />
+        ) : null}
       />
     </NetworkCommandShell>
   );
 }
-export default async function CandidatesPage(input:{searchParams:Promise<{selected?:string;filters?:string;added?:string;searched?:string;enriched?:string;qualified?:string;rejected?:string;professional?:string;recruiter?:string;companies?:string;attempts?:string;confirmed?:string;held?:string;unknown?:string;reasons?:string;requested?:string;shortfallCode?:string;refreshError?:string;bucket?:string;earlyCareerOnly?:string;findMore?:string;disposition?:string}>}){try{return await renderCandidatesPage(input);}catch(error){return migrationRequiredView(error);}}
+export default async function CandidatesPage(input:Parameters<typeof renderCandidatesPage>[0]){try{return await renderCandidatesPage(input);}catch(error){return migrationRequiredView(error);}}

@@ -66,6 +66,7 @@ export function gmailSendBlockReason(
 
 export const humanDraftError = (code: string): string =>
   ({
+    "personal-professional-recipient-required": "You can edit and save this draft. Gmail requires a verified work email.",
     "bucket-correction-copy-review-required":
       "Review the corrected bucket and explicitly keep your edits or regenerate this unapproved message.",
     "recipient-bucket-review-required":

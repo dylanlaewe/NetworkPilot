@@ -18,6 +18,7 @@ export class ScopedDiscoveryProviderFailure extends Error {
       attempts: number;
       observedCredits: number | null;
     },
+    readonly traffic?: { searchCalls: number; searchedCandidates: number },
   ) {
     super(message);
     this.name = "ScopedDiscoveryProviderFailure";
@@ -26,13 +27,13 @@ export class ScopedDiscoveryProviderFailure extends Error {
 export interface ScopedDiscoveryPolicy { maximumPerBatch: number; maximumPerDay: number; maximumSearchCalls: number; hardStop: boolean; }
 export interface ScopedDiscoveryStore {
   preflight(input: { requestId?: string; scope: BucketScope; requested: number; policy: ScopedDiscoveryPolicy; at: Date }): ScopedDiscoveryReadiness;
-  claim(input: { requestId: string; scope: BucketScope; requested: number; policy: ScopedDiscoveryPolicy; at: Date }): { operationId: string; maximum: number; existing?: CandidateRefreshResult };
+  claim(input: { requestId: string; scope: BucketScope; requested: number; policy: ScopedDiscoveryPolicy; at: Date; requestFingerprint?: string }): { operationId: string; maximum: number; existing?: CandidateRefreshResult };
   complete(input: { operationId: string; scope: BucketScope; requested: number; maximum: number; usableBefore: number; records: CandidateSourceRecord[]; searchedCandidates: number; rejectedCandidates: number; rejectionReasons?: Record<string, number>; attempts: number; searchCalls: number; observedCredits: number | null; diagnostics?: RefreshDiagnostics; at: Date }): CandidateRefreshResult;
-  fail(operationId: string, reason: string, accounting?: { attempts: number; observedCredits: number | null; at: Date }): void;
+  fail(operationId: string, reason: string, accounting?: { attempts: number; observedCredits: number | null; at: Date; traffic?: { searchCalls: number; searchedCandidates: number } }): void;
 }
 
 /** Scope travels with the request; one existing Apollo budget account authorizes every bucket. */
-export async function refreshScopedCandidateReserve(input: { requestId: string; scope: BucketScope; requested: number; usableBefore: number; policy: ScopedDiscoveryPolicy; store: ScopedDiscoveryStore; provider?: ScopedDiscoveryProvider; allowProvider: boolean; now: () => Date }): Promise<CandidateRefreshResult> {
+export async function refreshScopedCandidateReserve(input: { requestId: string; scope: BucketScope; requested: number; usableBefore: number; policy: ScopedDiscoveryPolicy; store: ScopedDiscoveryStore; provider?: ScopedDiscoveryProvider; allowProvider: boolean; now: () => Date; requestFingerprint?: string }): Promise<CandidateRefreshResult> {
   assertFiveBucketEnabled();
   if (!/^[a-zA-Z0-9:_-]{8,128}$/.test(input.requestId)) throw new Error("scoped-refresh-request-id-invalid");
   if (!Number.isInteger(input.requested) || input.requested < 1 || input.requested > 20) throw new Error("scoped-refresh-count-invalid");
@@ -44,9 +45,9 @@ export async function refreshScopedCandidateReserve(input: { requestId: string; 
   // Provider readiness can involve local credential/configuration checks that
   // cross a daily budget boundary. Claim against a fresh clock reading; the
   // persisted authorization timestamp remains the source of truth afterward.
-  const claim = input.store.claim({ requestId: input.requestId, scope: input.scope, requested: input.requested, policy: input.policy, at: input.now() });
+  const claim = input.store.claim({ requestId: input.requestId, scope: input.scope, requested: input.requested, policy: input.policy, at: input.now(), requestFingerprint: input.requestFingerprint });
   if (claim.existing) return claim.existing;
-  let accounting: { attempts: number; observedCredits: number | null; at: Date } | undefined;
+  let accounting: Parameters<ScopedDiscoveryStore["fail"]>[2];
   try {
     const result = await input.provider.discover({ scope: input.scope, maximum: claim.maximum, operationId: claim.operationId, maximumSearchCalls: input.policy.maximumSearchCalls });
     accounting = { attempts: result.enrichmentAttempts, observedCredits: result.observedCredits, at: input.now() };
@@ -56,7 +57,7 @@ export async function refreshScopedCandidateReserve(input: { requestId: string; 
     return input.store.complete({ operationId: claim.operationId, scope: input.scope, requested: input.requested, maximum: claim.maximum, usableBefore: input.usableBefore, records: result.records, searchedCandidates: result.searchedCandidates, rejectedCandidates: result.rejectedCandidates, rejectionReasons: result.rejectionReasons, attempts: result.enrichmentAttempts, searchCalls: result.searchCalls, observedCredits: result.observedCredits, diagnostics: result.diagnostics, at: input.now() });
   } catch (error) {
     if (error instanceof ScopedDiscoveryProviderFailure)
-      accounting = { ...error.accounting, at: input.now() };
+      accounting = { ...error.accounting, at: input.now(), traffic: error.traffic };
     input.store.fail(claim.operationId, error instanceof Error ? error.message : "scoped-refresh-failed", accounting);
     throw error;
   }

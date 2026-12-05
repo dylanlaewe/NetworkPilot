@@ -1,5 +1,7 @@
+import {personalLiveEnabled} from "@/infrastructure/sqlite/personal-live-discovery";
 import Link from "next/link";
 import { NetworkCommandShell } from "@/app/network-command-shell";
+import { personalTestbenchEnabled } from "@/infrastructure/sqlite/personal-testbench";
 import {loadRecruiterDefaultResumeId,loadResumeLibrary} from "@/infrastructure/sqlite/resume-library-view";
 import {clearRecruiterDefaultResume,deactivateResume,setRecruiterDefaultResume,updateResume,uploadResume} from "./actions";
 import styles from "./resume-command.module.css";
@@ -39,6 +41,7 @@ async function renderResumesPage({
   return (
     <NetworkCommandShell
       current="resumes"
+      personalTestbench={personalTestbenchEnabled() || personalLiveEnabled()}
       status={`${active} active resume ${active === 1 ? "version" : "versions"}`}
     >
       <div className={styles.page}>

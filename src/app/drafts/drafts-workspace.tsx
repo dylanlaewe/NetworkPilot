@@ -12,8 +12,12 @@ import {
   type RefObject,
 } from "react";
 import { useFormStatus } from "react-dom";
+import { PersonalApolloLookup } from "@/app/personal-apollo-lookup";
+import { saveLivePersonalDraftEdit } from "@/app/personal-apollo-actions";
 import {
   confirmAlreadySent,
+  approveAndCreateGmailDraft,
+  createGmailDraft,
   generateMoreDraftsInline,
   permanentlyExcludeDraft,
   reconcileGmailSendStatus,
@@ -95,6 +99,7 @@ type DraftEdit = {
   continueWithoutAttachment: boolean;
 };
 const draftEditsKey = "networkpilot.draft-edits.v1";
+const savedDraftEditsKey = "networkpilot.saved-draft-edits.v1";
 const recipientBucketLabels = {
   recruiters: "Recruiters",
   peers: "Peers & practitioners",
@@ -180,7 +185,7 @@ function SafeDialog({
   );
 }
 
-function SendSubmitButton() {
+function SendSubmitButton({ simulated }: { simulated: boolean }) {
   const { pending } = useFormStatus();
   return (
     <button
@@ -191,7 +196,7 @@ function SendSubmitButton() {
       aria-disabled={pending}
       aria-busy={pending}
     >
-      {pending ? "Sending…" : "Send"}
+      {pending ? "Sending…" : simulated ? "Simulate send" : "Send"}
     </button>
   );
 }
@@ -211,6 +216,7 @@ export function DraftCreationForm({
   onBucketChange,
   onCountModeChange,
   onCustomCountChange,
+  maximumCount = 20,
 }: {
   action: (payload: FormData) => void;
   requestId: string;
@@ -226,6 +232,7 @@ export function DraftCreationForm({
   onBucketChange: (bucket: DraftCreationBucket) => void;
   onCountModeChange: (mode: "5" | "10" | "custom") => void;
   onCustomCountChange: (count: number) => void;
+  maximumCount?: number;
 }) {
   const requested = countMode === "custom" ? customCount : Number(countMode);
   return (
@@ -289,12 +296,12 @@ export function DraftCreationForm({
       </fieldset>
       {countMode === "custom" ? (
         <label className={styles.customQuantity}>
-          <span>Custom, 1–20</span>
+          <span>Custom, 1–{maximumCount}</span>
           <input
             className={transactionStyles.field}
             type="number"
             min="1"
-            max="20"
+            max={maximumCount}
             value={customCount}
             required
             disabled={pending}
@@ -338,6 +345,9 @@ export function DraftsWorkspace({
   addRequestId,
   initialAddOpen = false,
   sendAction = sendDraft,
+  simulated = false,
+  personalLive = false,
+  personalIncludedOnly = false,
 }: {
   drafts: WorkspaceDraft[];
   resumes: WorkspaceResume[];
@@ -353,6 +363,9 @@ export function DraftsWorkspace({
   addRequestId: string;
   initialAddOpen?: boolean;
   sendAction?: (formData: FormData) => void | Promise<void>;
+  simulated?: boolean;
+  personalLive?: boolean;
+  personalIncludedOnly?: boolean;
 }) {
   const [bucketSelection, setBucketSelection] = useState<BucketSelection>(bucketNavigation?.selected ?? "all");
   const [earlyCareerOnly, setEarlyCareerOnly] = useState(Boolean(bucketNavigation?.earlyCareerOnly));
@@ -369,6 +382,9 @@ export function DraftsWorkspace({
   const [sendOpen, setSendOpen] = useState(false);
   const [reconcileOpen, setReconcileOpen] = useState(false);
   const [draftEdits, setDraftEdits] = useState<Record<string, DraftEdit>>({});
+  const [savedEdits, setSavedEdits] = useState<Record<string, DraftEdit>>({});
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
   const [editsLoaded, setEditsLoaded] = useState(false);
   const [resumePrompt, setResumePrompt] = useState<string | null>(null);
   const [additionState, additionAction, additionPending] = useActionState(generateMoreDraftsInline, initialDraftAdditionActionState);
@@ -387,11 +403,12 @@ export function DraftsWorkspace({
   >("5");
   const [customCreationCount, setCustomCreationCount] = useState(5);
   const [creationOpen, setCreationOpen] = useState(
-    initialAddOpen || viewDrafts.length === 0,
+    initialAddOpen || (viewDrafts.length === 0 && hasReserve),
   );
   const visibleAdditionState = normalizedDraftAdditionState(additionState);
   const queueRef = useRef<HTMLDivElement>(null);
   const messageRef = useRef<HTMLElement>(null);
+  const recipientRef = useRef<HTMLHeadingElement>(null);
   const subjectRef = useRef<HTMLInputElement>(null);
   const skipRef = useRef<HTMLFormElement>(null);
   const replaceRef = useRef<HTMLFormElement>(null);
@@ -443,8 +460,9 @@ export function DraftsWorkspace({
         document.getElementById(`queue-${candidateId}`)?.focus();
     });
   }, [selected?.candidateId]);
-  const selectedEdit =
-    selected?.state === "ready" ? draftEdits[selected.snapshotId] : undefined;
+  const savedEdit = selected ? savedEdits[selected.snapshotId] ?? selected.personalSavedEdit : undefined;
+  const selectedEdit = selected?.state === "ready" ? draftEdits[selected.snapshotId] ?? savedEdit : undefined;
+  const draftSaved = Boolean(selectedEdit && JSON.stringify(selectedEdit) === JSON.stringify(savedEdit));
   const editedSubject = selectedEdit?.subject ?? selected?.subject ?? "";
   const editedBody = selectedEdit?.body ?? selected?.body ?? "";
   const requestedResumeId =
@@ -489,12 +507,14 @@ export function DraftsWorkspace({
       : "";
   const primaryReason = !editsLoaded
     ? "Restoring this draft’s local edits."
+    : selected?.blockedReason === "personal-professional-recipient-required" ? selected.blockedMessage
     : resumeDecisionRequired && !resumeDecisionResolved
       ? "Choose an active resume or explicitly continue without an attachment before approval."
       : workspacePrimaryBlockReason(selected, gmailAvailable, gmailReason);
   const primaryBlocked = Boolean(primaryReason);
 
   const select = useCallback((candidateId: string, openReview = false) => {
+    setSaveError(null);
     setSelectedId(candidateId);
     if (openReview) setMobileReview(true);
     const url = new URL(window.location.href);
@@ -502,6 +522,7 @@ export function DraftsWorkspace({
     window.history.replaceState(null, "", url);
   }, []);
   const selectBucket = useCallback((next: BucketSelection, nextEarlyCareer: boolean) => {
+    setSaveError(null);
     setBucketSelection(next);
     setEarlyCareerOnly(nextEarlyCareer);
     if (next !== "all" && next !== "legacy") setCreationBucket(next);
@@ -524,10 +545,49 @@ export function DraftsWorkspace({
       } catch {
         /* Keep editing available when session storage is unavailable. */
       }
+      try {
+        const saved = localStorage.getItem(savedDraftEditsKey);
+        if (saved) setSavedEdits(JSON.parse(saved) as Record<string, DraftEdit>);
+      } catch {
+        /* Local saving remains optional when browser storage is unavailable. */
+      }
       setEditsLoaded(true);
     });
     return () => cancelAnimationFrame(frame);
   }, []);
+  useEffect(() => {
+    if (!mobileReview || !window.matchMedia("(max-width: 760px)").matches) return;
+    const frame = requestAnimationFrame(() => {
+      window.scrollTo({ top: 0, behavior: "instant" });
+      recipientRef.current?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [mobileReview, selected?.candidateId]);
+
+  const saveDraftEdits = async () => {
+    if (!selected || !selectedEdit) return;
+    try {
+      if (selected.personalDraft) {
+        setSaving(true);
+        const payload = new FormData();
+        for (const [key, value] of Object.entries({ ...selectedEdit, candidateId:selected.candidateId, snapshotId:selected.snapshotId }))
+          if (value !== undefined) payload.set(key, String(value));
+        if (!await saveLivePersonalDraftEdit(payload)) throw new Error("local-save-failed");
+        setSavedEdits(current => ({ ...current, [selected.snapshotId]: selectedEdit }));
+        setSaveError(null);
+        return;
+      }
+      const existing = localStorage.getItem(savedDraftEditsKey);
+      const next = {
+        ...(existing ? JSON.parse(existing) as Record<string, DraftEdit> : {}),
+        [selected.snapshotId]: selectedEdit,
+      };
+      localStorage.setItem(savedDraftEditsKey, JSON.stringify(next));
+      setSavedEdits(next);
+      setSaveError(null);
+    } catch { setSaveError(selected.personalDraft ? "This draft couldn’t be saved. Your changes are still in the editor." : "This browser couldn’t save your changes. Keep this tab open to retain them."); }
+    finally { setSaving(false); }
+  };
   const updateSelectedEdit = useCallback(
     (patch: Partial<DraftEdit>) => {
       if (!selected) return;
@@ -535,14 +595,15 @@ export function DraftsWorkspace({
         const next = {
           ...current,
           [selected.snapshotId]: {
-            subject: current[selected.snapshotId]?.subject ?? selected.subject,
-            body: current[selected.snapshotId]?.body ?? selected.body,
+            subject: current[selected.snapshotId]?.subject ?? selectedEdit?.subject ?? selected.subject,
+            body: current[selected.snapshotId]?.body ?? selectedEdit?.body ?? selected.body,
             resumeId:
               current[selected.snapshotId]?.resumeId ??
+              selectedEdit?.resumeId ??
               selected.resumeSelection?.resumeId ??
               "",
             continueWithoutAttachment:
-              current[selected.snapshotId]?.continueWithoutAttachment ?? false,
+              current[selected.snapshotId]?.continueWithoutAttachment ?? selectedEdit?.continueWithoutAttachment ?? false,
             ...patch,
           },
         };
@@ -554,8 +615,9 @@ export function DraftsWorkspace({
         return next;
       });
       setResumePrompt(null);
+      setSaveError(null);
     },
-    [selected],
+    [selected, selectedEdit],
   );
   const move = useCallback(
     (step: 1 | -1) => {
@@ -605,7 +667,8 @@ export function DraftsWorkspace({
       if (key === "j" || key === "k") {
         event.preventDefault();
         move(key === "j" ? 1 : -1);
-      } else if (key === "enter") {
+      } else if (key === "enter" && selected &&
+        !(event.target instanceof Element && event.target.closest("a,button,summary,[role=button]"))) {
         event.preventDefault();
         setMobileReview(true);
         subjectRef.current?.focus();
@@ -618,13 +681,14 @@ export function DraftsWorkspace({
         else setSendOpen(true);
       } else if (
         key === "r" &&
-        selected?.state !== "needs-send-verification" &&
+        selected &&
+        selected.state !== "needs-send-verification" &&
         (!bucketNavigation ||
           (bucketSelection !== "all" && bucketSelection !== "legacy"))
       ) {
         event.preventDefault();
         replaceRef.current?.requestSubmit();
-      } else if (key === "x" && selected?.state !== "needs-send-verification") {
+      } else if (key === "x" && selected && selected.state !== "needs-send-verification") {
         event.preventDefault();
         skipRef.current?.requestSubmit();
       } else if (key === "n") {
@@ -690,19 +754,13 @@ export function DraftsWorkspace({
   return (
     <main
       className={styles.shell}
+      data-appearance={simulated || personalLive ? "angular" : undefined}
       data-mobile-review={mobileReview ? "true" : undefined}
       data-five-bucket={bucketNavigation ? "true" : undefined}
     >
-      <a className={styles.skipLink} href="#draft-message">
-        Skip to selected message
-      </a>
-      <NetworkNavigation current="drafts" status={gmailAvailable ? `${drafts.length} active drafts · Gmail ready` : `${drafts.length} active drafts · Gmail unavailable`} />
-      <section id="workspace-content" className={styles.workspace}>
-        {bucketNavigation ? (
-          <div className={styles.bucketNavigation}>
-            <RecipientBucketNavigation data={bucketNavigation} selected={bucketSelection} earlyCareerOnly={earlyCareerOnly} onSelect={selectBucket} />
-          </div>
-        ) : null}
+      <a className={styles.skipLink} href="#workspace-content">Skip to workspace</a>
+      <NetworkNavigation current="drafts" status={simulated ? "Simulation" : gmailAvailable ? `${drafts.length} active drafts · Gmail ready` : `${drafts.length} active drafts · Gmail unavailable`} />
+      <section id="workspace-content" className={styles.workspace} tabIndex={-1}>
         <header className={styles.contextBar}>
           <div>
             <h1>Drafts</h1>
@@ -714,6 +772,11 @@ export function DraftsWorkspace({
             </span>
           </div>
         </header>
+        {bucketNavigation ? (
+          <div className={styles.bucketNavigation}>
+            <RecipientBucketNavigation data={bucketNavigation} selected={bucketSelection} earlyCareerOnly={earlyCareerOnly} onSelect={selectBucket} />
+          </div>
+        ) : null}
         <details
           className={`${styles.creationRegion} ${transactionStyles.surface}`}
           aria-label="Create drafts"
@@ -735,7 +798,7 @@ export function DraftsWorkspace({
                   : "No ready candidates in this group"}
               </small>
             </span>
-            <span>{creationOpen ? "Hide" : "Choose group and quantity"}</span>
+            <span className={styles.creationToggle}><Icon name="chevron" /></span>
           </summary>
           <div className={styles.creationPanel}>
             <DraftCreationForm
@@ -752,6 +815,7 @@ export function DraftsWorkspace({
               capacity={creationCapacity}
               countMode={creationCountMode}
               customCount={customCreationCount}
+              maximumCount={personalLive ? Math.max(1, creationCapacity) : 20}
               pending={additionPending}
               submitRef={createDraftsRef}
               onBucketChange={setCreationBucket}
@@ -792,13 +856,10 @@ export function DraftsWorkspace({
         ) : null}
         {viewDrafts.length === 0 ? (
           <div className={styles.empty}>
-            <span>—</span>
             <h2>
               {bucketSelection === "legacy"
                 ? "No legacy drafts in this view"
-                : activeHasReserve
-                  ? "No drafts yet"
-                  : "No candidates yet. Find people first."}
+                : activeHasReserve ? "No drafts yet" : "No candidates yet. Find people first."}
             </h2>
             <p>
               {bucketSelection === "legacy"
@@ -824,7 +885,7 @@ export function DraftsWorkspace({
               tabIndex={-1}
             >
               <div className={styles.planeLabel}>
-                <span>Messages</span>
+                <span>Messages <small>{viewDrafts.length}</small></span>
                 <kbd>J / K</kbd>
               </div>
               {queueGroups.map((queueGroup) => {
@@ -833,10 +894,10 @@ export function DraftsWorkspace({
                 );
                 return group.length ? (
                   <section key={queueGroup.key}>
-                    <h2>
+                    {queueGroup.key !== "drafts" || group.length !== viewDrafts.length ? <h2>
                       <span>{queueGroup.label}</span>
                       <b>{group.length}</b>
-                    </h2>
+                    </h2> : null}
                     {group.map((draft) => (
                       <button
                         id={`queue-${draft.candidateId}`}
@@ -854,20 +915,18 @@ export function DraftsWorkspace({
                         onClick={() =>
                           select(
                             draft.candidateId,
-                            window.matchMedia("(max-width: 860px)").matches,
+                            window.matchMedia("(max-width: 760px)").matches,
                           )
                         }
                       >
                         <span>
                           <strong>{draft.recipient}</strong>
-                          <small>{draft.company}</small>
+                          <small>{draftEdits[draft.snapshotId]?.subject ?? savedEdits[draft.snapshotId]?.subject ?? draft.personalSavedEdit?.subject ?? draft.subject}</small>
                         </span>
-                        <em>{draft.title}</em>
-                        <i>
-                          {draft.bucketReviewState === "review-required"
-                            ? "Review needed"
-                            : stateLabels[draft.state]}
-                        </i>
+                        <span className={styles.queueMeta}>
+                          <em>{draft.company}</em>
+                          {draft.bucketReviewState === "review-required" ? <i>Review needed</i> : null}
+                        </span>
                         <span className={styles.queueOpen} aria-hidden="true"><Icon name="chevron" /></span>
                       </button>
                     ))}
@@ -891,7 +950,7 @@ export function DraftsWorkspace({
                     className={styles.mobileBack}
                     onClick={closeMobileReview}
                   >
-                    ← Drafts{" "}
+                    <span><Icon name="back" /> Drafts</span>
                     <span>
                       {selectedIndex + 1} of {viewDrafts.length}
                     </span>
@@ -930,8 +989,7 @@ export function DraftsWorkspace({
                     />
                     <header className={styles.messageHeader}>
                       <div>
-                        <small>To</small>
-                        <strong>{selected.recipient}</strong>
+                        <h2 ref={recipientRef} tabIndex={-1}>{selected.recipient}</h2>
                         <span>{selected.title}</span>
                         <b>{selected.company}</b>
                       </div>
@@ -939,34 +997,36 @@ export function DraftsWorkspace({
                         <span>Attachment</span>
                         {selected.state === "ready" ? (
                           <>
-                            <select
-                              name="resumeId"
-                              value={selectedResumeId}
-                              aria-label="Resume attachment"
-                              title={
-                                resumeOptions.find(
-                                  (resume) => resume.id === selectedResumeId,
-                                )?.label ?? "No attachment"
-                              }
-                              disabled={!editsLoaded}
-                              onChange={(event) =>
-                                updateSelectedEdit({
-                                  resumeId: event.currentTarget.value,
-                                  continueWithoutAttachment: false,
-                                })
-                              }
-                            >
-                              <option value="">None</option>
-                              {resumeOptions.map((resume) => (
-                                <option key={resume.id} value={resume.id}>
-                                  {resume.label} · {resume.lane}
-                                  {selected.resumeSelection?.resumeId ===
-                                  resume.id
-                                    ? " · configured default"
-                                    : ""}
-                                </option>
-                              ))}
-                            </select>
+                            <span className={styles.attachmentControl}>
+                              <select
+                                name="resumeId"
+                                value={selectedResumeId}
+                                aria-label="Resume attachment"
+                                title={
+                                  resumeOptions.find(
+                                    (resume) => resume.id === selectedResumeId,
+                                  )?.label ?? "No attachment"
+                                }
+                                disabled={!editsLoaded}
+                                onChange={(event) =>
+                                  updateSelectedEdit({
+                                    resumeId: event.currentTarget.value,
+                                    continueWithoutAttachment: false,
+                                  })
+                                }
+                              >
+                                <option value="">None</option>
+                                {resumeOptions.map((resume) => (
+                                  <option key={resume.id} value={resume.id}>
+                                    {resume.label} · {resume.lane}
+                                    {selected.resumeSelection?.resumeId === resume.id
+                                      ? " · configured default"
+                                      : ""}
+                                  </option>
+                                ))}
+                              </select>
+                              <Icon name="chevron" className={styles.attachmentChevron} />
+                            </span>
                             {selected.resumeSelection?.source ===
                               "configured-default" && selectedResumeId ? (
                               <small>
@@ -1081,7 +1141,7 @@ export function DraftsWorkspace({
                       </small>
                     </label>
                     <label className={styles.body}>
-                      <span className={styles.srOnly}>Message body</span>
+                      <span>Message body</span>
                       <textarea
                         name="body"
                         value={editedBody}
@@ -1209,9 +1269,34 @@ export function DraftsWorkspace({
                 </article>
                 <footer className={styles.dock} data-state={selected.state}>
                   <div className={styles.secondaryActions}>
+                    {selected.state === "ready" ? (
+                      <div className={styles.saveGroup}>
+                        <button type="button" onClick={saveDraftEdits} disabled={!selectedEdit || draftSaved || saving}>
+                          {saving ? "Saving…" : "Save draft"}
+                        </button>
+                        <small role="status">{saveError ?? (draftSaved ? selected.personalDraft ? "Draft saved" : "Saved in this browser" : selectedEdit ? "Unsaved changes" : "")}</small>
+                      </div>
+                    ) : null}
+                    {personalLive && selected.personalLookup && selected.state === "ready" ? <PersonalApolloLookup {...selected.personalLookup} includedOnly={personalIncludedOnly} fromDraft /> : null}
+                    {personalLive && !primaryReason && (selected.state === "ready" || selected.state === "approved") ? (
+                      <details>
+                        <summary>Create Gmail draft</summary>
+                        <form action={selected.state === "ready" ? approveAndCreateGmailDraft : createGmailDraft}>
+                          <p>Save this exact message and attachment in Gmail.</p>
+                          <input type="hidden" name="candidateId" value={selected.candidateId} />
+                          <input type="hidden" name="snapshotId" value={selected.snapshotId} />
+                          <input type="hidden" name="subject" value={editedSubject} />
+                          <input type="hidden" name="body" value={editedBody} />
+                          <input type="hidden" name="resumeId" value={selectedResumeId} />
+                          <input type="hidden" name="resumeDecision" value={confirmationResumeDecision} />
+                          <input type="hidden" name="recipientEmail" value={selected.recipientEmail} />
+                          <button name="confirmation" value="create-gmail-draft-now">Confirm Gmail draft</button>
+                        </form>
+                      </details>
+                    ) : null}
                     {selected.state !== "needs-send-verification" ? (
                       <>
-                        <form ref={skipRef} action={skipDraft}>
+                        <form ref={skipRef} action={skipDraft} hidden className={styles.actionForm}>
                           <input
                             type="hidden"
                             name="candidateId"
@@ -1222,12 +1307,8 @@ export function DraftsWorkspace({
                             name="nextCandidateId"
                             value={nextCandidateId}
                           />
-                          <button aria-keyshortcuts="X">
-                            <span>Skip</span>
-                            <kbd aria-hidden="true">X</kbd>
-                          </button>
                         </form>
-                        <form ref={replaceRef} action={replaceDraft}>
+                        <form ref={replaceRef} action={replaceDraft} hidden className={styles.actionForm}>
                           <input
                             type="hidden"
                             name="candidateId"
@@ -1252,55 +1333,25 @@ export function DraftsWorkspace({
                               value="true"
                             />
                           ) : null}
-                          <button
-                            disabled={replacementBlocked}
-                            aria-keyshortcuts="R"
-                          >
-                            <span>
-                              Replace{" "}
-                              {scopeBucket
-                                ? `from ${({ recruiters: "recruiters", peers: "peers", managers: "managers", executives: "executives", ceos: "CEOs / presidents" } as const)[scopeBucket]}`
-                                : chooseBucketFirst
-                                  ? " after choosing a bucket"
-                                  : ""}
-                            </span>
-                            <kbd aria-hidden="true">R</kbd>
-                          </button>
                         </form>
-                        <details onKeyDown={closeDetailsOnEscape}>
+                        <details key={selected.candidateId} className={styles.moreActions} onKeyDown={closeDetailsOnEscape}>
                           <summary>More</summary>
-                          <form
-                            action={permanentlyExcludeDraft}
-                            className={`${transactionStyles.surface} ${transactionStyles.menu}`}
-                          >
-                            <input
-                              type="hidden"
-                              name="candidateId"
-                              value={selected.candidateId}
-                            />
-                            <input
-                              type="hidden"
-                              name="nextCandidateId"
-                              value={nextCandidateId}
-                            />
-                            <p>Remove this person from all future outreach?</p>
-                            <button
-                              name="confirmation"
-                              value="do-not-show-again"
-                            >
-                              Don&apos;t show this person again
-                            </button>
-                          </form>
+                          <div className={styles.actionMenu}>
+                            <button type="button" aria-keyshortcuts="X" onClick={() => skipRef.current?.requestSubmit()}>Skip draft <kbd aria-hidden="true">X</kbd></button>
+                            <button type="button" aria-keyshortcuts="R" disabled={replacementBlocked} onClick={() => replaceRef.current?.requestSubmit()}>Replace draft <kbd aria-hidden="true">R</kbd></button>
+                            {replacementBlocked ? <small>{scopedLegacy ? "Switch to a current recipient group to replace a draft." : "Choose a recipient group to replace a draft."}</small> : null}
+                            <form action={permanentlyExcludeDraft}>
+                              <input type="hidden" name="candidateId" value={selected.candidateId} />
+                              <input type="hidden" name="nextCandidateId" value={nextCandidateId} />
+                              <p>Remove this person from all future outreach?</p>
+                              <button name="confirmation" value="do-not-show-again">Don&apos;t show this person again</button>
+                            </form>
+                          </div>
                         </details>
                       </>
                     ) : null}
                   </div>
                   <span className={styles.progress}>
-                    <b>
-                      {selected.bucketReviewState === "review-required"
-                        ? "Review needed"
-                        : stateLabels[selected.state]}
-                    </b>
                     <small>
                       {selectedIndex + 1} of {viewDrafts.length}
                     </small>
@@ -1316,7 +1367,7 @@ export function DraftsWorkspace({
                     >
                       {selected.bucketReviewState === "review-required"
                         ? "Review bucket evidence"
-                        : actionLabels[selected.state]}{" "}
+                        : simulated && selected.state !== "needs-send-verification" ? "Simulate send" : actionLabels[selected.state]}{" "}
                       <kbd>{selected.state === "needs-send-verification" ? "U" : "S"}</kbd>
                     </button>
                   </div>
@@ -1329,13 +1380,12 @@ export function DraftsWorkspace({
       <SafeDialog
         open={sendOpen}
         onClose={closeSend}
-        label="Confirm real email send"
+        label={simulated ? "Confirm simulated send" : "Confirm real email send"}
         className={styles.sendDialog}
         returnFocus={primaryRef}
       >
         <header className={`${styles.dialogHeader} ${transactionStyles.heading}`}>
-          <small>Final review · external consequence</small>
-          <h2>Send this message?</h2>
+          <h2>{simulated ? "Simulate sending this message?" : "Send this message?"}</h2>
           <p>Confirm the exact recipient, message, and attachment.</p>
         </header>
         <div
@@ -1371,9 +1421,9 @@ export function DraftsWorkspace({
             </div>
           </dl>
           <p className={transactionStyles.helper}>
-            Send is the only external action in this flow. NetworkPilot will
-            preserve this exact message and attachment, create the Gmail draft
-            if needed, and send it after this confirmation.
+            {simulated
+              ? "This records the exact message in fictional Sent history. No email is sent."
+              : "NetworkPilot will preserve this exact message and attachment, create the Gmail draft if needed, and send it after this confirmation."}
           </p>
         </div>
         <form
@@ -1393,6 +1443,7 @@ export function DraftsWorkspace({
           <input type="hidden" name="nextCandidateId" value={nextCandidateId} />
           <input type="hidden" name="subject" value={editedSubject} />
           <input type="hidden" name="body" value={editedBody} />
+          <input type="hidden" name="recipientEmail" value={selected?.recipientEmail ?? ""} />
           <input type="hidden" name="resumeId" value={selectedResumeId} />
           <input
             type="hidden"
@@ -1407,7 +1458,7 @@ export function DraftsWorkspace({
           >
             Cancel
           </button>
-          <SendSubmitButton />
+          <SendSubmitButton simulated={simulated} />
         </form>
       </SafeDialog>
       <SafeDialog

@@ -188,7 +188,7 @@ describe("Drafts preferred CRM workflow", () => {
     )?.[0];
     expect(creationDisclosure).toBeTruthy();
     expect(creationDisclosure).not.toContain("open");
-    expect(html).toContain("Choose group and quantity");
+    expect(html).toContain("4 ready in this group");
     expect(html).toContain("Alexandria Montgomery-Worthington");
     expect(html).toContain("General Resume — Data &amp; Product");
     expect(html).toContain("Subject");
@@ -196,7 +196,7 @@ describe("Drafts preferred CRM workflow", () => {
     expect(html).toContain("Send");
     expect(html).toContain('aria-keyshortcuts="X"');
     expect(html).toContain('aria-keyshortcuts="R"');
-    expect(html).toContain('<span>Skip</span><kbd aria-hidden="true">X</kbd>');
+    expect(html).toContain("Skip draft");
     expect(workspaceStyles()).toContain(
       ".dock .secondaryActions button>span{color:inherit;font:inherit}",
     );
@@ -229,8 +229,9 @@ describe("Drafts preferred CRM workflow", () => {
     expect(source).toContain("editedBody");
     expect(source).toContain("confirmationAttachment");
     expect(source).toContain("selected?.attachment?.resumeId");
-    expect(source).not.toContain("approveAndCreateGmailDraft");
-    expect(source).not.toContain("createGmailDraft");
+    expect(source).toContain('personalLive && !primaryReason && (selected.state === "ready" || selected.state === "approved")');
+    expect(source).toContain('name="confirmation" value="create-gmail-draft-now"');
+    expect(source).toContain('action={selected.state === "ready" ? approveAndCreateGmailDraft : createGmailDraft}');
     expect(source).not.toContain("sendGmailDraft");
   });
 

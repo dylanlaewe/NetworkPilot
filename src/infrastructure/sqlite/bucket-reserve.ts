@@ -205,10 +205,11 @@ export function addBucketDraftsFromRepository(
     includeSecondary?: boolean;
     replacementId?: string;
     requestId?: string;
+    verifiedReserveOnly?: boolean;
   } = {},
 ): DailyRefreshResult {
   assertFiveBucketEnabled();
-  if (!Number.isInteger(requested) || requested < 1 || requested > 20)
+  if (!Number.isSafeInteger(requested) || requested < 1 || (!options.verifiedReserveOnly && requested > 20))
     throw new Error("draft-batch-size-invalid");
   return repository.transaction(() => {
     const date = localCampaignDate(at),
@@ -247,7 +248,7 @@ export function addBucketDraftsFromRepository(
         available: true,
         recipientBucket: c.recipientBucket,
       })),
-      requested,
+      options.verifiedReserveOnly ? Math.max(1, Math.min(requested, reserve.actionableCapacity)) : requested,
       active.map((r) => ({
         id: r.candidateId,
         company: r.companyId,
@@ -257,6 +258,7 @@ export function addBucketDraftsFromRepository(
         recipientBucket: r.recipientBucket,
       })),
       scope,
+      { verifiedReserveOnly: options.verifiedReserveOnly },
     );
     const reviews = selected
       .map((selection, i) => {

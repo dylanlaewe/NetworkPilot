@@ -111,9 +111,9 @@ export class SqliteApolloSearchProgressStore
   }
 }
 
-function unavailableCompanyDomains(
+export function companiesWithExistingOutreach(
   repository: SqliteSimulationRepository,
-): ReadonlySet<string> {
+) {
   const candidateIds = new Set(
     (
       repository.native
@@ -137,16 +137,14 @@ function unavailableCompanyDomains(
       // speculative search exclusion here.
     }
   }
-  return new Set(
-    repository
-      .listImportedCandidates()
-      .filter((candidate) => candidateIds.has(candidate.id))
-      .flatMap((candidate) =>
-        candidate.source.currentOrganization.domain
-          ? [candidate.source.currentOrganization.domain.toLowerCase()]
-          : [],
-      ),
-  );
+  return repository.listImportedCandidates()
+    .filter((candidate) => candidateIds.has(candidate.id))
+    .map((candidate) => ({candidateId: candidate.id, employer: candidate.source.currentOrganization}));
+}
+
+export function unavailableCompanyDomains(repository: SqliteSimulationRepository): ReadonlySet<string> {
+  return new Set(companiesWithExistingOutreach(repository)
+    .flatMap(({ employer: { domain } }) => domain ? [domain.toLowerCase()] : []));
 }
 
 export function scopedApolloProviderConfigured(

@@ -75,3 +75,10 @@
 
 /* Cutout Architecture */
 .surface{--transaction-line:#d7d5d0;--transaction-ink:#191a1d;--transaction-muted:#666970;--transaction-accent:#3d5af1;--transaction-focus:#3d5af1}.surface :is(button,input,select,textarea,summary):focus-visible{outline-color:var(--transaction-focus)}.field{border-color:var(--transaction-line);border-radius:10px;background:#fcfcfa}.primary,.secondary{border-radius:10px;font-weight:650}.primary{border-color:var(--transaction-accent);background:var(--transaction-accent)}.menu{border-color:#b8b9bf;border-radius:14px 14px 5px 14px;background:#fcfcfa;box-shadow:12px 18px 46px #1d1e2126}
+.goalPicker { display: grid; gap: 8px; margin-bottom: 14px; }
+.goalPicker label, .goalPicker form { display: grid; gap: 5px; min-width: 0; }
+.goalPicker form { margin-top: 8px; }
+.goalPicker :is(select, input, button) { min-width: 0; min-height: 40px; padding: 7px 10px; }
+.goalPicker details > summary { cursor: pointer; width: fit-content; }
+.goalPicker .industryOption { display: flex; align-items: center; gap: 8px; min-height: 40px; }
+.industryOption input[type="checkbox"] { min-height: 0; }

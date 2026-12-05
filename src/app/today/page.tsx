@@ -1,3 +1,4 @@
+import {personalLiveEnabled} from "@/infrastructure/sqlite/personal-live-discovery";
 import Link from "next/link";
 import {activeDrafts} from "@/application/product-workflow";
 import {humanDraftError} from "@/application/command-center-drafts";
@@ -16,12 +17,14 @@ import {readApolloConfig} from "@/infrastructure/providers/apollo/config";
 import {loadSourcingUsage} from "@/infrastructure/sqlite/sourcing-limits";
 import {Icon} from "@/app/ui/glyph";
 import {BrandMark} from "@/app/brand-mark";
+import {personalTestbenchEnabled} from "@/infrastructure/sqlite/personal-testbench";
 
 export const dynamic="force-dynamic";
 export const metadata = { title: "Today" };
 
 async function renderTodayPage(){
   if(isDemoMode())return <DemoToday/>;
+  const personalLive=personalLiveEnabled();
   const workflowPromise=loadCommandCenterDraftReviews(),data=loadDailyCommandCenter(),workflow=await workflowPromise;
   const drafts=activeDrafts(workflow.items,data.drafts),uncertain=drafts.filter((item)=>item.state==="needs-send-verification").length;
   const reviewable=drafts.filter((item)=>item.state==="ready").length,o=data.outreach.outcomes,relationships=o.replied+o["no-response"];
@@ -30,7 +33,7 @@ async function renderTodayPage(){
   const gmailReady=workflow.gmail.readiness.available,apolloEnabled=data.safety.apolloEnabled,apolloReady=data.safety.apolloReady,apolloExhausted=sourcing.remainingAllowance===0,apolloStatus=!apolloEnabled?"Apollo disabled":!apolloReady?"Apollo unavailable":apolloExhausted?"Local sourcing allowance reached":`${sourcing.remainingAllowance} local sourcing credits available`,lowSupply=available<10;
   const gmailReason=workflow.gmail.readiness.reason?humanDraftError(workflow.gmail.readiness.reason):"Gmail is ready.";
   const date=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",weekday:"long",month:"long",day:"numeric"}).format(new Date());
-  const health=`${gmailReady?"Gmail ready":"Gmail needs attention"} · ${apolloStatus}`;
+  const health=personalLive?"Personal live · Apollo discovery":`${gmailReady?"Gmail ready":"Gmail needs attention"} · ${apolloStatus}`;
   const tasks:Array<{href:string;title:string;detail:string;count:string|number;attention?:boolean;actionLabel?:string}>=[];
   if(uncertain>0)tasks.push({href:"/drafts",title:`Resolve ${uncertain} uncertain ${uncertain===1?"send":"sends"}`,detail:"Confirm the existing result before any retry.",count:uncertain});
   if(reviewable>0)tasks.push({href:"/drafts",title:`Review ${reviewable} prepared ${reviewable===1?"draft":"drafts"}`,detail:"The next message is ready with intent, evidence, and safety checks.",count:reviewable});
@@ -44,7 +47,7 @@ async function renderTodayPage(){
   const later=tasks.slice(1);
   const lifecycle=["Candidate","Draft","Sent","Reply"] as const;
   const lifecycleIndex=!primary?3:primary.href==="/candidates"?0:primary.href==="/drafts"?1:primary.href==="/sent"?3:1;
-  return <NetworkCommandShell current="today" status={health}>
+  return <NetworkCommandShell current="today" status={health} personalTestbench={personalTestbenchEnabled() || personalLive}>
     <div className={styles.today}>
       <header className={styles.topbar}><strong>Today</strong><span>{date}</span></header>
       <section className={styles.conversation}>
@@ -61,15 +64,15 @@ async function renderTodayPage(){
       </section>
       {uncertain>0||!gmailReady?<details className={styles.live}>
         <summary>{uncertain>0||!gmailReady?"System attention required":"Systems healthy"}</summary>
-        <header><h2>Operational state</h2><span>Local production</span></header>
+        <header><h2>Operational state</h2><span>{personalLive?"Personal live":"Local production"}</span></header>
         <dl>
           <div className={uncertain>0?styles.alert:undefined}><dt>Queue</dt><dd>{drafts.length} active</dd></div>
           <div className={relationships>0?styles.attentionState:undefined}><dt>Relationships</dt><dd>{data.outreach.replyEligible} awaiting</dd></div>
           <div className={lowSupply?styles.attentionState:undefined}><dt>Supply</dt><dd>{available} actionable</dd></div>
-          <div className={!gmailReady?styles.alert:undefined}><dt>Gmail</dt><dd>{gmailReady?"Ready":"Action required"}</dd></div>
-          <div className={!apolloReady||apolloExhausted?styles.attentionState:undefined}><dt>Apollo</dt><dd>{!apolloEnabled?"Disabled":!apolloReady?"Unavailable":apolloExhausted?"Local allowance reached":`${sourcing.accountedOrHeldExposure} of ${sourcing.dailyAllowance} accounted or held`}</dd></div>
+          <div className={!gmailReady&&!personalLive?styles.alert:undefined}><dt>Gmail</dt><dd>{personalLive?"Disabled in this preview":gmailReady?"Ready":"Action required"}</dd></div>
+          <div className={!personalLive&&(!apolloReady||apolloExhausted)?styles.attentionState:undefined}><dt>Apollo</dt><dd>{personalLive?<Link href="/#apollo-usage">Connection and credit usage</Link>:!apolloEnabled?"Disabled":!apolloReady?"Unavailable":apolloExhausted?"Local allowance reached":`${sourcing.accountedOrHeldExposure} of ${sourcing.dailyAllowance} accounted or held`}</dd></div>
         </dl>
-        <p>{apolloExhausted?"The local sourcing allowance is fully accounted or held. Drafts, Gmail, and relationship work remain available.":!gmailReady?"Review remains available. Gmail actions stay safely blocked until the connection is ready.":"Healthy systems recede until they need attention."}</p>
+        <p>{personalLive?"Use Candidates for live discovery and Drafts for local review.":apolloExhausted?"The local sourcing allowance is fully accounted or held. Drafts, Gmail, and relationship work remain available.":!gmailReady?"Review remains available. Gmail actions stay safely blocked until the connection is ready.":"Healthy systems recede until they need attention."}</p>
       </details>:null}
     </div>
   </NetworkCommandShell>;

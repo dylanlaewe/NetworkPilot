@@ -7,6 +7,9 @@ import {
 import { activeDrafts } from "@/application/product-workflow";
 import { loadCommandCenterDraftReviews } from "@/infrastructure/sqlite/command-center-drafts";
 import { loadDailyCommandCenter } from "@/infrastructure/sqlite/daily-command-center";
+import { personalTestbenchEnabled } from "@/infrastructure/sqlite/personal-testbench";
+import { openPersonalLive, personalLiveEnabled, personalLiveUsage } from "@/infrastructure/sqlite/personal-live-discovery";
+import { personalApolloStatus } from "@/app/personal-apollo-status";
 import { DraftsWorkspace } from "./drafts-workspace";
 import { buildWorkspaceDrafts, buildWorkspaceResumes } from "./workspace-data";
 import {
@@ -37,10 +40,11 @@ export interface DraftsSearchParams {
   bucket?: string;
   earlyCareerOnly?: string;
   gmailStatus?: string;
+  apolloStatus?: string;
   add?: string;
 }
 
-function feedback(params: DraftsSearchParams) {
+function feedback(params: DraftsSearchParams, simulated: boolean) {
   if (params.error)
     return { tone: "error" as const, message: humanEditError(params.error) };
   if (params.gmailError)
@@ -56,7 +60,7 @@ function feedback(params: DraftsSearchParams) {
   if (params.sendStatus === "sent")
     return {
       tone: "success" as const,
-      message: "Sent. Continue with the next draft.",
+      message: simulated ? "Simulated send recorded in Sent." : "Sent. Continue with the next draft.",
     };
   if (params.gmailStatus === "created")
     return {
@@ -118,6 +122,13 @@ export async function DraftsScreen({
   params: DraftsSearchParams;
   reviewMode?: boolean;
 }) {
+  const simulated = personalTestbenchEnabled();
+  const personalLive = personalLiveEnabled();
+  let includedOnly = false;
+  if (personalLive) {
+    const repository = openPersonalLive(true);
+    try { includedOnly = personalLiveUsage(repository).allowed; } finally { repository.close(); }
+  }
   const workflowPromise = loadCommandCenterDraftReviews();
   const commandCenter = loadDailyCommandCenter();
   const workflow = await workflowPromise;
@@ -134,7 +145,7 @@ export async function DraftsScreen({
   const drafts = buildWorkspaceDrafts({
       rows,
       outreach: commandCenter.drafts,
-      readiness: workflow.gmail.readiness,
+      readiness: simulated ? {available:true, reason:null} : workflow.gmail.readiness,
     }),
     bucketEnabled = fiveBucketEnabled(),
     requested = params.bucket ?? "all",
@@ -175,6 +186,7 @@ export async function DraftsScreen({
         legacyCount: drafts.filter((draft) => !draft.recipientBucket?.bucket)
           .length,
         earlyCareerOnly,
+        square: simulated || personalLive,
         preservedQuery: {
           earlyCareerOnly: earlyCareerOnly ? "true" : undefined,
         },
@@ -184,7 +196,10 @@ export async function DraftsScreen({
     <DraftsWorkspace
       drafts={drafts}
       resumes={buildWorkspaceResumes(workflow.resumes)}
-      gmailAvailable={workflow.gmail.readiness.available}
+      gmailAvailable={simulated || workflow.gmail.readiness.available}
+      simulated={simulated}
+      personalLive={personalLive}
+      personalIncludedOnly={includedOnly}
       gmailReason={
         workflow.gmail.readiness.reason
           ? humanDraftError(workflow.gmail.readiness.reason)
@@ -194,8 +209,8 @@ export async function DraftsScreen({
       reserveCapacity={reserveCapacity}
       earlyCareerPeerCapacity={reserveMetrics?.byScope["peers:early-career"]?.actionableCapacity}
       initialCandidateId={candidateId}
-      initialMobileReview={reviewMode || drafts.length > 0}
-      feedback={feedback(params)}
+      initialMobileReview={reviewMode || Boolean(candidateId)}
+      feedback={(personalLive && params.apolloStatus ? {tone: params.apolloStatus === "details-updated" ? "success" : "error", message: personalApolloStatus(params.apolloStatus) ?? ""} : null) ?? feedback(params, simulated)}
       bucketNavigation={bucketNavigation}
       addRequestId={crypto.randomUUID()}
       initialAddOpen={params.add === "true"}

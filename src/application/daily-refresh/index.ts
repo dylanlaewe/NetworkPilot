@@ -33,8 +33,8 @@ export const NEXT_DRAFT_BATCH_TARGET=5;
 export const NEXT_DRAFT_PROFESSIONAL_TARGET=3;
 export const NEXT_DRAFT_RECRUITER_TARGET=2;
 export const NEXT_DRAFT_PREFERRED_MAXIMUM=2;
-export function planNextDraftBatch(candidates:readonly RefreshCandidate[],target=NEXT_DRAFT_BATCH_TARGET,active:readonly RefreshCandidate[]=[],scope?:BucketScope):RefreshCandidate[]{
-  if(!Number.isInteger(target)||target<1||target>20)throw new Error("draft-batch-size-invalid");
+export function planNextDraftBatch(candidates:readonly RefreshCandidate[],target=NEXT_DRAFT_BATCH_TARGET,active:readonly RefreshCandidate[]=[],scope?:BucketScope,options:{verifiedReserveOnly?:boolean}={}):RefreshCandidate[]{
+  if(!Number.isSafeInteger(target)||target<1||(!options.verifiedReserveOnly&&target>20))throw new Error("draft-batch-size-invalid");
   const eligible=candidates.filter(c=>c.available&&matchesBucketScope(c.recipientBucket,scope)).sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id)),selected:RefreshCandidate[]=[],companies=new Set(active.map(c=>c.company)),people=new Set(active.map(c=>c.id));
   const recruiterTarget=Math.max(0,Math.min(target,Math.round((active.length+target)*.4)-active.filter(c=>c.track==="recruiter").length)),professionalTarget=target-recruiterTarget,preferredMaximum=Math.max(0,Math.ceil((active.length+target)*.4)-active.filter(c=>c.companyKind==="preferred").length);
   const add=(predicate:(c:RefreshCandidate)=>boolean,maximum:number,cap=true)=>{for(const candidate of eligible){if(selected.length>=target||maximum<=0)break;if(!predicate(candidate)||people.has(candidate.id)||companies.has(candidate.company)||(cap&&candidate.companyKind==="preferred"&&selected.filter(c=>c.companyKind==="preferred").length>=preferredMaximum))continue;selected.push(candidate);companies.add(candidate.company);people.add(candidate.id);maximum--;}};

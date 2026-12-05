@@ -22,6 +22,7 @@ function assertExactApprovedContent(
   if (
     snapshot.snapshotId !== input.snapshotId ||
     snapshot.candidateId !== input.candidateId ||
+    (input.recipientEmail !== undefined && snapshot.recipientProfessionalEmail !== input.recipientEmail) ||
     snapshot.subject !== input.subject.trim() ||
     snapshot.body !== input.body.trim() ||
     selectedResumeId !== frozenResumeId

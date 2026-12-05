@@ -4,6 +4,11 @@ import { emptyRefreshDiagnostics } from "@/application/candidate-refresh/diagnos
 import type { CandidateSourceRecord } from "@/domain/candidates";
 import type { RecipientBucket } from "@/domain/recipient-buckets";
 import { createHash } from "node:crypto";
+import {
+  assessPersonalGoal, personalGoalTitles, personalWorkEmailFailure,
+  PERSONAL_SEARCH_CAP, PERSONAL_ENRICHMENT_CAP,
+  type PersonalSearchGoal, type PersonalSearchBucket, type PersonalIndustry,
+} from "@/domain/candidates/personal-discovery";
 import { ApolloAdapter, ApolloProviderError } from "./adapter";
 import { assertApolloEnabled } from "./config";
 import { planScopedApolloQueries } from "./scoped-query-plan";
@@ -334,7 +339,7 @@ export interface ApolloPersonReservationStore {
     personId: string;
     operationId: string;
     at: Date;
-    outcome: "usable" | "uncertain";
+    outcome: "usable" | "uncertain" | "discarded";
     record?: CandidateSourceRecord;
     observedConsumption: number | null;
     providerViolation?: "provider-credit-model-exceeded";
@@ -370,6 +375,9 @@ export interface ScopedApolloProviderDependencies {
   excludedCompanyDomains?: () => ReadonlySet<string>;
   searchProgress?: ApolloSearchProgressStore;
   strictProviderShape?: boolean;
+  personalGoal?: PersonalSearchGoal;
+  personalIndustries?: readonly PersonalIndustry[];
+  existingWorkEmails?: () => ReadonlySet<string>;
 }
 
 /**
@@ -417,11 +425,25 @@ export class ScopedApolloProvider implements ScopedDiscoveryProvider {
         localDate: this.dependencies.localDate,
       },
     );
-    const plans = planScopedApolloQueries({
+    const goal = this.dependencies.personalGoal;
+    const goalBucket = input.scope.bucket as PersonalSearchBucket;
+    if (goal && ((goalBucket !== "peers" && goalBucket !== "recruiters") ||
+        input.maximum > PERSONAL_ENRICHMENT_CAP || input.maximumSearchCalls > PERSONAL_SEARCH_CAP))
+      throw new Error("personal-discovery-cap-or-scope-invalid");
+    const basePlans = planScopedApolloQueries({
       scope: input.scope,
       maximum: input.maximum,
       maximumSearchCalls: input.maximumSearchCalls,
     });
+    const plans = goal ? basePlans.map(plan => ({
+      ...plan,
+      purpose: "personal-goal",
+      request: {
+        ...plan.request,
+        specificTitles: personalGoalTitles(goal, goalBucket),
+        ...(goal.companyDomain ? { companyDomains: [goal.companyDomain] } : {}),
+      },
+    })) : basePlans;
     const requestedTitles = plans.flatMap(
       (plan) => plan.request.specificTitles ?? [],
     );
@@ -429,11 +451,14 @@ export class ScopedApolloProvider implements ScopedDiscoveryProvider {
     const seen = new Set(existing);
     const excludedCompanyDomains = [...(this.dependencies.excludedCompanyDomains?.() ?? new Set())].sort();
     const candidates: CandidateSourceRecord[] = [];
+    const ranks = new Map<string, number>();
+    const selectedAddresses = new Set(this.dependencies.existingWorkEmails?.());
     const rawEmployers = new Set<string>();
     let rawUnknownEmployerRecords = 0;
     let searchedCandidates = 0;
     let rejectedCandidates = 0;
     let searchCalls = 0;
+    let searchAttempts = 0;
     const rejectionReasons: Record<string, number> = {};
     const diagnostics = emptyRefreshDiagnostics();
     const reject = (reason: string, count = 1) => {
@@ -475,6 +500,7 @@ export class ScopedApolloProvider implements ScopedDiscoveryProvider {
           continue;
         }
         const page = claimedPage ?? fallbackPage;
+        searchAttempts += 1;
         const result = await adapter.search({
           ...plan.request,
           batchId: `${input.operationId}:${plan.request.batchId}`,
@@ -503,7 +529,15 @@ export class ScopedApolloProvider implements ScopedDiscoveryProvider {
           else rawUnknownEmployerRecords += 1;
           if (seen.has(record.providerRecordId)) { reject("duplicate-or-already-known"); continue; }
           if (!plausibleEmployer(record)) { reject("employer-evidence-insufficient"); continue; }
-          if (!searchTitleEligible(record, requestedTitles, input.scope.bucket)) { reject("title-outside-requested-scope"); continue; }
+          if (goal) {
+            const evidence = assessPersonalGoal(goal, goalBucket, record, this.dependencies.personalIndustries);
+            if ("rejected" in evidence) { reject(evidence.rejected); continue; }
+            if (record.currentOrganization.domain && excludedCompanyDomains.includes(record.currentOrganization.domain.toLowerCase())) {
+              reject("employer-unavailable");
+              continue;
+            }
+            ranks.set(record.providerRecordId, evidence.rank);
+          } else if (!searchTitleEligible(record, requestedTitles, input.scope.bucket)) { reject("title-outside-requested-scope"); continue; }
           if (input.scope.bucket === "recruiters" && !recruiterSearchEligible(record)) { reject("recruiting-service-evidence"); continue; }
           seen.add(record.providerRecordId);
           candidates.push(record);
@@ -515,10 +549,15 @@ export class ScopedApolloProvider implements ScopedDiscoveryProvider {
       throw new ScopedDiscoveryProviderFailure(
         error instanceof Error ? error.message : "scoped-apollo-search-failed",
         { attempts: 0, observedCredits: 0 },
+        goal ? { searchCalls: searchAttempts, searchedCandidates } : undefined,
       );
     }
 
-    const orderedCandidates = diversifiedCandidates(
+    const orderedCandidates = goal
+      ? [...candidates].sort((left, right) =>
+        ranks.get(right.providerRecordId)! - ranks.get(left.providerRecordId)! ||
+        left.providerRecordId.localeCompare(right.providerRecordId))
+      : diversifiedCandidates(
       candidates,
       candidates.length,
       input.scope.bucket,
@@ -572,21 +611,34 @@ export class ScopedApolloProvider implements ScopedDiscoveryProvider {
             enriched[0]?.providerRecordId !== candidate.providerRecordId
           )
             throw new Error("scoped-apollo-enrichment-identity-invalid");
+          const record = enriched[0];
+          const evidence = goal ? assessPersonalGoal(goal, goalBucket, record, this.dependencies.personalIndustries) : null;
+          const address = record.email.address.trim().toLowerCase();
+          const emailFailure = goal ? personalWorkEmailFailure(record) : undefined;
+          const reason = goal && (
+            evidence && "rejected" in evidence ? evidence.rejected :
+            record.currentOrganization.domain !== candidate.currentOrganization.domain ? "employer-changed-after-search" :
+            record.consent.optedOut || record.consent.suppressed ? "suppressed" :
+            emailFailure ?? (selectedAddresses.has(address) ? "duplicate-work-email" : undefined)
+          );
+          const observedConsumption = budget.takeLastCompletionConsumption();
           this.dependencies.personReservations.retainAttempted({
             ...reservation,
             at: this.dependencies.now(),
-            outcome: "usable",
-            record: enriched[0],
-            observedConsumption: budget.takeLastCompletionConsumption(),
+            outcome: reason ? "discarded" : "usable",
+            ...(reason ? {} : { record }),
+            observedConsumption,
           });
-          records.push(enriched[0]);
+          if (reason) { reject(reason); continue; }
+          if (goal) selectedAddresses.add(address);
+          records.push(record);
         } catch (error) {
           if (attempted) {
             try {
               const modelViolation =
                 error instanceof ApolloProviderError &&
                 error.category === "provider-credit-model-exceeded";
-              const retainedRecord = modelViolation
+              const retainedRecord = modelViolation && !goal
                 ? error.details?.retainedRecord
                 : undefined;
               this.dependencies.personReservations.retainAttempted({
@@ -626,6 +678,7 @@ export class ScopedApolloProvider implements ScopedDiscoveryProvider {
           attempts: enrichmentAttempts,
           observedCredits: budget.observedCredits(enrichmentAttempts),
         },
+        goal ? { searchCalls, searchedCandidates } : undefined,
       );
     }
 

@@ -1,4 +1,6 @@
 "use client";
+
+import type { GoalEvidence } from "@/domain/candidates/personal-discovery";
 import Link from "next/link";
 import {
   useCallback,
@@ -31,6 +33,7 @@ import {
 import { Icon } from "@/app/ui/glyph";
 
 export type CandidateWorkspaceRow = ReserveCandidate & {
+  goalEvidence?: GoalEvidence;
   companyTrustReview?: { commandId: string; reviewedAt: string };
   draftRequestId?: string;
 };
@@ -50,6 +53,15 @@ const stageLabel: Record<ReserveStage, string> = {
   "already-contacted": "Contacted",
   "enriched-unqualified": "Not eligible",
   "search-only": "Needs more evidence",
+};
+const personalExclusionLabels: Record<string, string> = {
+  "unrelated-title": "Title outside this goal’s role, aliases, or adjacent roles",
+  "work-email-missing": "No work email returned",
+  "work-email-unverified": "Work email or identity could not be verified",
+  "work-email-employer-mismatch": "Work email domain differs from current employer",
+  "industry-outside-filter": "Employer industry outside selected filters",
+  "industry-evidence-missing": "Employer industry missing or ambiguous",
+  "run-credit-limit-reached": "Run limit reached before this candidate",
 };
 const roleLabel = (value: string) =>
   value === "product-management" || value === "product"
@@ -310,6 +322,9 @@ export function CandidatesWorkspace({
   findMoreOpen = false,
   apolloEnabled,
   apolloReady,
+  simulated = false,
+  live = false,
+  liveResults,
 }: {
   candidates: CandidateWorkspaceRow[];
   initialSelectedId?: string;
@@ -330,6 +345,9 @@ export function CandidatesWorkspace({
   findMoreOpen?: boolean;
   apolloEnabled: boolean;
   apolloReady: boolean;
+  simulated?: boolean;
+  live?: boolean;
+  liveResults?: ReactNode;
 }) {
   let rejectionReasons: Record<string, number> = {};
   try {
@@ -355,7 +373,7 @@ export function CandidatesWorkspace({
     [sourcingBucket, setSourcingBucket] = useState<RecipientBucket>(
       bucketNavigation && bucketNavigation.selected !== "all" && bucketNavigation.selected !== "legacy"
         ? bucketNavigation.selected
-        : "recruiters",
+        : simulated || live ? "peers" : "recruiters",
     ),
     [search, setSearch] = useState(""),
     [filters, setFilters] = useState<Filters>(initialFilters);
@@ -416,12 +434,6 @@ export function CandidatesWorkspace({
       ? ((rows[selectedIndex + 1] ?? rows[selectedIndex - 1])?.id ?? "")
       : "";
   const active = [
-    bucketNavigation && bucketSelection !== "all"
-      ? bucketSelection === "legacy"
-        ? "Legacy / unclassified"
-        : roleLabel(bucketSelection)
-      : null,
-    earlyCareerOnly ? "Early-career only" : null,
     filters.track !== "all" ? roleLabel(filters.track) : null,
     filters.role !== "all" ? roleLabel(filters.role) : null,
     filters.industry !== "all" ? filters.industry : null,
@@ -550,15 +562,22 @@ export function CandidatesWorkspace({
     enabled: apolloEnabled,
     ready: apolloReady,
   });
-  const sourcingHref = candidateSourcingHref(
+  const personalSearchParams = new URLSearchParams();
+  if (simulated || live) {
+    for (const key of ["goal", "industries"]) {
+      const value = bucketNavigation?.preservedQuery?.[key];
+      if (value) personalSearchParams.set(key, value);
+    }
+  }
+  const sourcingHref = live ? `/candidates?${new URLSearchParams({bucket: bucketSelection === "legacy" ? "all" : bucketSelection, findMore: "true"})}` : candidateSourcingHref(
     selectedScope ?? sourcingBucket,
     Boolean(selectedScope === "peers" && earlyCareerOnly),
-  );
+  ) + (personalSearchParams.size ? `&${personalSearchParams}` : "");
   const showScopedConfirmation = Boolean(
-    findMoreOpen &&
+    findMoreOpen && (live ? bucketSelection !== "legacy" : (
       selectedScope &&
       refreshScope === selectedScope &&
-      refreshEarlyCareerOnly === earlyCareerOnly,
+      refreshEarlyCareerOnly === earlyCareerOnly)),
   );
   const reviewCandidates = () => {
     const candidate =
@@ -576,11 +595,7 @@ export function CandidatesWorkspace({
       document.getElementById(`candidate-${candidate.id}`)?.focus(),
     );
   };
-  const sourcingAction = showScopedConfirmation ? (
-    <div className={`${styles.sourcingDisclosure} ${styles.sourcingDisclosureStandalone}`}>
-      {refreshControl}
-    </div>
-  ) : (
+  const sourcingAction = showScopedConfirmation ? null : (
     <div className={styles.sourcingAction}>
       {!selectedScope ? (
         <label>
@@ -593,9 +608,11 @@ export function CandidatesWorkspace({
           >
             <option value="recruiters">Recruiters</option>
             <option value="peers">Peers &amp; practitioners</option>
-            <option value="managers">Managers &amp; team leaders</option>
-            <option value="executives">Executives</option>
-            <option value="ceos">CEOs &amp; presidents</option>
+            {!simulated && !live ? <>
+              <option value="managers">Managers &amp; team leaders</option>
+              <option value="executives">Executives</option>
+              <option value="ceos">CEOs &amp; presidents</option>
+            </> : null}
           </select>
         </label>
       ) : null}
@@ -608,21 +625,17 @@ export function CandidatesWorkspace({
           Find people
         </button>
       )}
-      <small>
-        {sourcingStatus.available
-          ? "Search may use Apollo credits. You’ll review people before drafting."
-          : sourcingStatus.detail}
-      </small>
+      {(!sourcingStatus.available || !simulated && !live) && (
+        <small>{sourcingStatus.available
+          ? live ? "Apollo People Search uses no credits." : "Search may use Apollo credits. You’ll review people before drafting."
+          : sourcingStatus.detail}</small>
+      )}
     </div>
   );
-  const findPeopleControl = showScopedConfirmation ? (
-    isBlockedPool || rows.length === 0 ? null : (
-      <div className={styles.headerSourcing}>{refreshControl}</div>
-    )
-  ) : sourcingStatus.available ? (
+  const findPeopleControl = showScopedConfirmation ? null : sourcingStatus.available ? (
     <Link className={styles.findPeopleHeader} href={sourcingHref}>
       <span>Find people</span>
-      <small>May use Apollo credits</small>
+      {!simulated && !live && <small>May use Apollo credits</small>}
     </Link>
   ) : (
     <button className={styles.findPeopleHeader} disabled>
@@ -636,7 +649,7 @@ export function CandidatesWorkspace({
         <div>
           <h1>Candidates</h1>
           <p>
-            <strong>{rows.length}</strong> people in this view
+            <strong>{rows.length}</strong> {rows.length === 1 ? "person" : "people"}
             {!isFirstRun ? (
               <span>
                 {" "}· {visibleActionable} ready for drafts
@@ -647,6 +660,12 @@ export function CandidatesWorkspace({
         {!isFirstRun ? findPeopleControl : null}
       </header>
       {bucketNavigation ? <div className={styles.bucketNavigation}><RecipientBucketNavigation data={bucketNavigation} selected={bucketSelection} earlyCareerOnly={earlyCareerOnly} onSelect={selectBucket} /></div> : null}
+      {showScopedConfirmation ? (
+        <section className={`${styles.sourcingDisclosure} ${styles.fullWidthSourcing}`} aria-label="Find people">
+          {refreshControl}
+        </section>
+      ) : null}
+      {liveResults}
       {!isFirstRun ? (
         <div className={styles.controlBar}>
           <div className={styles.tools}>
@@ -668,18 +687,12 @@ export function CandidatesWorkspace({
               Filter{active.length ? ` (${active.length})` : ""}
             </button>
           </div>
-          <div className={styles.summary}>
-          <span>
-            {active.length
-              ? active.join(" · ")
-              : "Showing all available people in this recipient view"}
-          </span>
           {active.length || search ? (
-            <button type="button" onClick={clear}>
-              Clear
-            </button>
+            <div className={styles.summary}>
+              {active.length ? <span>{active.join(" · ")}</span> : null}
+              <button type="button" onClick={clear}>Clear</button>
+            </div>
           ) : null}
-          </div>
         {filterOpen ? (
           <div
             ref={filterLayerRef}
@@ -689,7 +702,6 @@ export function CandidatesWorkspace({
           >
             <header className={transactionStyles.heading}>
               <div>
-                <small>Candidate view</small>
                 <strong>Filter candidates</strong>
               </div>
               <button
@@ -790,7 +802,7 @@ export function CandidatesWorkspace({
                 {Object.entries(rejectionReasons).map(([reason, count]) => (
                   <li key={reason}>
                     <strong>{count}</strong>{" "}
-                    {reason.replace(/^eligibility:/, "eligibility: ").replaceAll("-", " ")}
+                    {(simulated && personalExclusionLabels[reason]) || reason.replace(/^eligibility:/, "eligibility: ").replaceAll("-", " ")}
                   </li>
                 ))}
               </ul>
@@ -893,7 +905,7 @@ export function CandidatesWorkspace({
             aria-hidden={mobileDetail ? "true" : undefined}
           >
             <div className={styles.columns}>
-              <span>Candidate</span>
+              <span>{selectedScope === "peers" ? "Peers & practitioners" : selectedScope === "recruiters" ? "Recruiters" : "Candidate"}</span>
               <span>Status</span>
             </div>
             {rows.map((candidate) => (
@@ -932,7 +944,7 @@ export function CandidatesWorkspace({
                   </span>
                 </span>
                 <span className={styles.meta}>
-                  <span>{candidate.bucketLabel ?? "Legacy / unclassified"}</span>
+                  {bucketSelection === "all" ? <span>{candidate.bucketLabel ?? "Legacy / unclassified"}</span> : null}
                   <em
                     data-suppressed={
                       candidate.stage === "suppressed" ? "true" : undefined
@@ -1038,7 +1050,11 @@ export function CandidatesWorkspace({
                 </section>
                 <section>
                   <h3>Why this person</h3>
-                  <p>{relevance(selected)}</p>
+                  <p>{selected.goalEvidence
+                    ? "reason" in selected.goalEvidence
+                      ? selected.goalEvidence.reason
+                      : `No match for the selected goal · ${selected.goalEvidence.rejected.replaceAll("-", " ")}.`
+                    : relevance(selected)}</p>
                 </section>
                 <section>
                   <h3>Role relevance</h3>

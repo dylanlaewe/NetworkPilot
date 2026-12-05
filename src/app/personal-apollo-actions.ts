@@ -1,0 +1,124 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
+import { parsePersonalLiveCriteria } from "@/domain/candidates/personal-live-search";
+import { RECIPIENT_BUCKETS } from "@/domain/recipient-buckets";
+import {
+  createPersonalLocalDraft, openPersonalLive, refreshPersonalApolloBalance, revealPersonalWorkEmail,
+  savePersonalDraftEdit, searchPersonalApollo, setIncludedEnrichment,
+} from "@/infrastructure/sqlite/personal-live-discovery";
+
+function safeStatus(error: unknown) {
+  const value = error instanceof Error ? error.message : "";
+  return /^(?:personal-apollo|provider)-[a-z-]+$/.test(value) ? value : "personal-apollo-request-uncertain";
+}
+
+export async function saveLivePersonalDraftEdit(form: FormData): Promise<boolean> {
+  const repository = await openLocalApolloAction();
+  try {
+    savePersonalDraftEdit(repository, {candidateId: String(form.get("candidateId") ?? ""), snapshotId: String(form.get("snapshotId") ?? ""), edit: {
+      subject: String(form.get("subject") ?? ""), body: String(form.get("body") ?? ""),
+      resumeId: String(form.get("resumeId") ?? "") || undefined,
+      continueWithoutAttachment: form.get("continueWithoutAttachment") === "true",
+    }});
+  } catch { return false; }
+  finally { repository.close(); }
+  revalidatePath("/drafts");
+  return true;
+}
+
+async function openLocalApolloAction() {
+  const port = process.env.NETWORKPILOT_PERSONAL_LIVE_PORT;
+  const request = await headers();
+  const host = request.get("host");
+  if (!port || (host !== `127.0.0.1:${port}` && host !== `localhost:${port}`) ||
+      request.get("origin") !== `http://${host}`)
+    throw new Error("personal-apollo-local-origin-required");
+  return openPersonalLive();
+}
+
+function viewBucket(value: unknown) {
+  return RECIPIENT_BUCKETS.find(bucket => bucket === value) ?? "all";
+}
+
+export async function searchLivePersonalCandidates(form: FormData) {
+  if (form.get("confirmation") !== "confirmed") throw new Error("personal-apollo-search-confirmation-required");
+  const previous = String(form.get("previous") ?? "") || undefined;
+  const query = new URLSearchParams({ bucket: viewBucket(form.get("bucket")), findMore: "true" });
+  const repository = await openLocalApolloAction();
+  try {
+    const result = await searchPersonalApollo(repository, {
+      id: String(form.get("requestId") ?? ""), previous,
+      criteria: previous ? undefined : parsePersonalLiveCriteria({
+        title: String(form.get("title") ?? ""), groups: form.getAll("groups").map(String),
+        company: String(form.get("company") ?? ""), industries: form.getAll("industry").map(String),
+      }),
+    });
+    if (result) query.set("liveSearch", result.id);
+    else query.set("apolloStatus", "personal-apollo-request-already-submitted");
+  } catch (error) {
+    if (previous) query.set("liveSearch", previous);
+    query.set("apolloStatus", safeStatus(error));
+  } finally { repository.close(); }
+  revalidatePath("/");
+  redirect(`/candidates?${query}`);
+}
+
+export async function createLivePersonalDraft(form: FormData) {
+  const searchId = String(form.get("searchId") ?? "");
+  const personId = String(form.get("personId") ?? "");
+  const bucket = viewBucket(form.get("bucket"));
+  const repository = await openLocalApolloAction();
+  let id: string | undefined, status: string | undefined;
+  try { id = createPersonalLocalDraft(repository, { searchId, personId }); }
+  catch (error) { status = safeStatus(error); }
+  finally { repository.close(); }
+  if (!id) redirect(`/candidates?${new URLSearchParams({ bucket: viewBucket(form.get("returnBucket")), liveSearch: searchId, findMore: "true", apolloStatus: status ?? "" })}`);
+  revalidatePath("/drafts");
+  revalidatePath("/candidates");
+  redirect(`/drafts?${new URLSearchParams({ candidate: id, bucket })}`);
+}
+
+export async function revealLivePersonalEmail(form: FormData) {
+  if (form.get("confirmation") !== "included-credit-confirmed") throw new Error("personal-apollo-credit-confirmation-required");
+  const searchId = String(form.get("searchId") ?? "");
+  const bucket = viewBucket(form.get("bucket"));
+  const query = new URLSearchParams({ bucket, liveSearch: searchId, findMore: "true" });
+  const fromDraft = form.get("fromDraft") === "true";
+  const repository = await openLocalApolloAction();
+  try {
+    await revealPersonalWorkEmail(repository, { searchId, personId: String(form.get("personId") ?? "") });
+    query.set("apolloStatus", "details-updated");
+  } catch (error) {
+    query.set("apolloStatus", safeStatus(error));
+  } finally { repository.close(); }
+  revalidatePath("/");
+  revalidatePath("/candidates");
+  revalidatePath("/drafts");
+  if (fromDraft) redirect(`/drafts?${new URLSearchParams({ candidate: `zz-import:apollo:${String(form.get("personId") ?? "")}`, bucket, apolloStatus: query.get("apolloStatus") ?? "" })}`);
+  redirect(`/candidates?${query}`);
+}
+
+export async function refreshLivePersonalBalance() {
+  const repository = await openLocalApolloAction();
+  let status: string;
+  try {
+    await refreshPersonalApolloBalance(repository);
+    status = "balance-updated";
+  } catch (error) {
+    status = safeStatus(error);
+  } finally { repository.close(); }
+  revalidatePath("/");
+  redirect(`/?apolloStatus=${status}#apollo-usage`);
+}
+
+export async function updateLivePersonalCreditSettings(form: FormData) {
+  const repository = await openLocalApolloAction();
+  try {
+    setIncludedEnrichment(repository, form.get("includedOnly") === "confirmed");
+  } finally { repository.close(); }
+  revalidatePath("/");
+  redirect("/#apollo-usage");
+}
