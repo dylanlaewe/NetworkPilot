@@ -1,10 +1,10 @@
 import { notFound, redirect } from "next/navigation";
 import { cookies } from "next/headers";
-import { BrandMark } from "../brand-mark";
 import { openPrivateWorkspace, ownerSessionIsValid, privateWorkspaceEnabled, runtimeWorkspace } from "@/infrastructure/personal/owner-store";
 import { profileModelStatus } from "@/infrastructure/personal/profile-model";
 import { demoAccountExists, demoLoginConfigured } from "@/infrastructure/personal/demo-login";
 import { DemoLoginForm } from "./demo-login-form";
+import { SignInLockup } from "./sign-in-lockup";
 import { UnlockForm } from "./unlock-form";
 import styles from "../personal-info/personal-info.module.css";
 
@@ -27,7 +27,7 @@ export default async function OwnerSignIn({ searchParams }: { searchParams: Prom
     }
   }
   return <main className={styles.signIn}>
-    <div className={styles.brand}><span><BrandMark size={27} /><strong>NetworkPilot</strong></span></div>
+    <div className={styles.brand}><SignInLockup /></div>
     <section className={styles.signInBody}>
       <h1>{demo ? accountExists ? "Sign in to the demo" : "Create demo login" : "Sign in to Personal"}</h1>
       <p>{profileModelStatus() === "rehearsal" ? "Fictional rehearsal on this Mac." : "Open your private workspace on this Mac."}</p>

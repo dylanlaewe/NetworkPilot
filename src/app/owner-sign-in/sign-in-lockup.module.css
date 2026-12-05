@@ -1,0 +1,104 @@
+.lockup {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 9px;
+  border: 3px solid #3d5af1;
+  background: #191a1d;
+  color: white;
+}
+
+.mark, .lettering, .middle { position: relative; }
+.mark { display: block; flex: none; }
+.mark .reversed {
+  --brand-face: #f3f0eb;
+  --brand-top: #afb0b6;
+  --brand-side: #81858e;
+}
+
+.lettering {
+  font: 680 19px/1 "Avenir Next", Avenir, "Segoe UI", sans-serif;
+  letter-spacing: -.024em;
+  white-space: nowrap;
+}
+.original { font: inherit; }
+.tiles, .build, .frame { display: none; }
+.frame {
+  position: absolute;
+  inset: -1.5px;
+  width: calc(100% + 3px);
+  height: calc(100% + 3px);
+  overflow: visible;
+  fill: none;
+  stroke: #3d5af1;
+  stroke-width: 3px;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .motion {
+    --spread: 375ms cubic-bezier(.38, 0, .16, 1) 810ms backwards;
+    animation: finishFrame 1640ms step-end;
+  }
+  .motion .tiles {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: #191a1d;
+    shape-rendering: crispEdges;
+  }
+  .tiles rect {
+    opacity: 0;
+    animation: uncover 95ms ease-out backwards;
+  }
+  .motion .build {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: baseline;
+    opacity: 0;
+    animation: jet 715ms linear 500ms backwards;
+  }
+  .motion .original { animation: resolve 40ms linear 1175ms backwards; }
+
+  /* The middle run measures the P's travel in the actual wordmark font. */
+  .pilot {
+    position: absolute;
+    inset: 0;
+    transform: translateX(100%);
+    animation: spread var(--spread);
+  }
+  .bridge, .tail {
+    display: inline-block;
+    mask-image: linear-gradient(black, black);
+    mask-repeat: no-repeat;
+    animation: write var(--spread);
+  }
+  .tail { animation-duration: 240ms; animation-delay: 945ms; }
+
+  .motion .frame {
+    display: block;
+    visibility: hidden;
+    stroke-dasharray: 1;
+    animation: draw 425ms cubic-bezier(.4, 0, .25, 1) 1215ms backwards;
+  }
+}
+
+@keyframes uncover { from { opacity: 1; } to { opacity: 0; } }
+@keyframes jet {
+  0% { opacity: 0; transform: translateX(-21px); }
+  10% { opacity: 1; animation-timing-function: cubic-bezier(.16, 1, .3, 1); }
+  30%, 94.4% { opacity: 1; transform: translateX(0); }
+  100% { opacity: 0; transform: translateX(0); }
+}
+@keyframes spread { from { transform: translateX(0); } to { transform: translateX(100%); } }
+@keyframes write { from { mask-size: 0% 100%; } to { mask-size: 100% 100%; } }
+@keyframes resolve { from { opacity: 0; } to { opacity: 1; } }
+@keyframes draw {
+  from { visibility: visible; stroke-dashoffset: 1; }
+  to { visibility: visible; stroke-dashoffset: 0; }
+}
+@keyframes finishFrame { from { border-color: transparent; } to { border-color: #3d5af1; } }
