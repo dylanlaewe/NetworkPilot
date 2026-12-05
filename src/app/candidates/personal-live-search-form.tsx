@@ -93,15 +93,17 @@ function SearchChips({label, name, choices, initial, initialLabels, maxLength = 
         }}>{labels[value] ?? value} <span aria-hidden="true">×</span></button>
       </span>)}
     </div>
-    {activeResult && open ? <small role="status">{activeResult.count.toLocaleString()} {normalized ? "matches in the directory" : "directory entries"}</small> : null}
-    <ul className={styles.personalTypeaheadOptions} id={`${uid}-options`} role="listbox" aria-label={label} hidden={!expanded}>
-      {options.map((option, index) => <li key={"value" in option ? option.value ?? option.label : option.label} role="option" id={`${uid}-${index}`} aria-selected={active === index}
-        ref={node => { if (active === index) node?.scrollIntoView({block:"nearest"}); }}
-        onPointerDown={event => event.preventDefault()} onClick={() => choose(option)}>
-        {"custom" in option ? `Add “${option.label}”` : option.label}
-        {option.detail ? <small>{option.detail}</small> : null}
-      </li>)}
-    </ul>
+    <div className={styles.personalTypeaheadPopup} hidden={!open || (!expanded && !activeResult)}>
+      {activeResult && open ? <small role="status">{activeResult.count.toLocaleString()} {normalized ? "matches in the directory" : "directory entries"}</small> : null}
+      <ul className={styles.personalTypeaheadOptions} id={`${uid}-options`} role="listbox" aria-label={label} hidden={!expanded}>
+        {options.map((option, index) => <li key={"value" in option ? option.value ?? option.label : option.label} role="option" id={`${uid}-${index}`} aria-selected={active === index}
+          ref={node => { if (active === index) node?.scrollIntoView({block:"nearest"}); }}
+          onPointerDown={event => event.preventDefault()} onClick={() => choose(option)}>
+          {"custom" in option ? `Add “${option.label}”` : option.label}
+          {option.detail ? <small>{option.detail}</small> : null}
+        </li>)}
+      </ul>
+    </div>
   </div>;
 }
 

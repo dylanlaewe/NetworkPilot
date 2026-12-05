@@ -322,8 +322,10 @@
 .personalSearchGroups label > input:checked + i::before { background:#3d5af1; }
 .personalSearchGroups label > input:checked + i::after { content:""; position:absolute; top:4px; left:6px; width:5px; height:9px; border:solid #fff; border-width:0 2px 2px 0; transform:rotate(42deg); }
 .personalSearchGroups label:has(input:focus-visible) { outline:3px solid #3d5af1; outline-offset:2px; }
-.personalTypeahead { min-width: 0; display: grid; gap: 6px; }
-.personalTypeaheadOptions { margin: 0; padding: 0; list-style: none; border: 1px solid var(--line); background: var(--paper); max-height: 224px; overflow: auto; }
+.personalTypeahead { position: relative; min-width: 0; display: grid; gap: 6px; }
+.personalTypeaheadPopup { position: absolute; z-index: 3; top: 100%; inset-inline: 0; border: 1px solid var(--line); background: var(--paper); }
+.personalTypeaheadPopup > small { display: block; padding: 4px 12px; }
+.personalTypeaheadOptions { margin: 0; padding: 0; list-style: none; max-height: 224px; overflow: auto; }
 .personalTypeaheadOptions li { cursor: pointer; padding: 10px 12px; min-height: 40px; overflow-wrap: anywhere; }
 .personalTypeaheadOptions li small { display:block; color:#5b5e67; }
 .personalTypeaheadOptions li:hover, .personalTypeaheadOptions li[aria-selected="true"] { background: #e8ebff; }
