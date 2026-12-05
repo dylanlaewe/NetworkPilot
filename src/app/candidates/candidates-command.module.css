@@ -278,11 +278,24 @@
 .personalSearchGroups legend { margin-bottom: 4px; font-weight: 600; }
 .personalSearchGroups label { display: flex; align-items: center; gap: 7px; min-height: 35px; }
 .personalSearchGroups input { accent-color: #3d5af1; margin: 0; }
-.personalSearchFilters { display: grid; grid-template-columns: 1.45fr 1fr 1fr; gap: 14px; }
+.personalSearchFilters { display: grid; grid-template-columns: minmax(0,1fr); gap: 14px; }
 .personalSearchFilters label { display: grid; gap: 6px; align-content: start; min-width: 0; font-weight: 600; }
 .personalSearchFilters small, .personalSearchFilters span { color: var(--muted, #5f5f62); font-weight: 400; }
 .personalSearchFilters input { min-width: 0; width: 100%; }
 .personalResultActions { display: flex; flex-wrap: wrap; justify-content: end; align-items: start; gap: 10px; }
+.personalTypeahead { min-width: 0; display: grid; gap: 6px; }
+.personalTypeaheadOptions { margin: 0; padding: 0; list-style: none; border: 1px solid var(--line); background: var(--paper); max-height: 224px; overflow: auto; }
+.personalTypeaheadOptions li { cursor: pointer; padding: 10px 12px; min-height: 40px; overflow-wrap: anywhere; }
+.personalTypeaheadOptions li:hover, .personalTypeaheadOptions li[aria-selected="true"] { background: #e8ebff; }
+.personalSearchChips { display: flex; flex-wrap: wrap; gap: 6px; }
+.personalSearchChips:empty { display: none; }
+.personalSearchChips button { min-height: 32px; padding: 5px 10px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); max-width: 100%; overflow-wrap: anywhere; }
+.personalSearchChips span { max-width: 100%; }
+.personalResultsGroup { display: grid; gap: 10px; border-top: 1px solid var(--line); padding-block: 14px; }
+.personalResultsGroup h3, .personalResultsGroup p { margin: 0; }
+.personalResultsGroup > header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+.personalResultsGroup > header small { color: var(--muted); }
+.personalResultsGroup > ul { list-style: none; padding: 0; margin: 0; }
 @media (max-width: 760px) {
   .personalSearch { padding: 14px; }
   .personalSearchFilters { grid-template-columns: 1fr; }

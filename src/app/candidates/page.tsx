@@ -6,6 +6,7 @@ import { candidateWorkspaceRouteKey } from "./workspace-route";
 import {
   fiveBucketEnabled,
   RECIPIENT_BUCKETS,
+  type RecipientBucket,
 } from "@/domain/recipient-buckets";
 import type {
   BucketSelection,
@@ -22,7 +23,9 @@ import {loadSourcingUsage} from "@/infrastructure/sqlite/sourcing-limits";
 import {personalTestbenchEnabled} from "@/infrastructure/sqlite/personal-testbench";
 import {listPersonalGoals} from "@/infrastructure/sqlite/personal-discovery-goals";
 import {assessPersonalGoal,PERSONAL_ENRICHMENT_CAP,PERSONAL_FIXTURE_INDUSTRIES} from "@/domain/candidates/personal-discovery";
-import {personalLiveEnabled, personalLiveApolloConfigured, personalLiveUsage, readPersonalSearch, readPersonalApolloDetails, readPersonalLocalDrafts, personalCandidateId} from "@/infrastructure/sqlite/personal-live-discovery";
+import {availablePersonalSearches, personalLiveEnabled, personalLiveApolloConfigured, personalLiveUsage, personalLookupAvailability, personalSearchGroups, readPersonalSearch, readPersonalApolloDetails, readPersonalLocalDrafts, personalCandidateId} from "@/infrastructure/sqlite/personal-live-discovery";
+import {TARGET_COMPANIES} from "@/domain/targeting";
+import type {ApolloLookupAvailability} from "@/app/personal-apollo-lookup";
 import {personalSearchName} from "@/domain/candidates/personal-live-search";
 import {PersonalLiveSearchForm} from "./personal-live-search-form";
 import {personalApolloStatus} from "@/app/personal-apollo-status";
@@ -60,7 +63,8 @@ async function renderCandidatesPage({
     goal?: string;
     goalError?: string;
     industries?: string;
-    liveSearch?: string;
+    liveSearch?: string | string[];
+    groupError?: string | string[];
     apolloStatus?: string;
   }>;
 }) {
@@ -125,7 +129,15 @@ async function renderCandidatesPage({
   let sourcingUsage:ReturnType<typeof loadSourcingUsage>;
   let goals: ReturnType<typeof listPersonalGoals> | undefined;
   let liveSearch: ReturnType<typeof readPersonalSearch>;
-  let includedOnly = false;
+  const searchesByGroup: Partial<Record<RecipientBucket, NonNullable<typeof liveSearch>>> = {};
+  const groupErrors: Partial<Record<RecipientBucket, string>> = {};
+  const requestedSearches = [params.liveSearch ?? []].flat().slice(0, 8);
+  for (const value of [params.groupError ?? []].flat()) {
+    const [group, code] = value.split(":", 2);
+    const bucket = RECIPIENT_BUCKETS.find(item => item === group);
+    if (bucket && code) groupErrors[bucket] = code;
+  }
+  let lookupAvailability: ApolloLookupAvailability = "configuration";
   const drafted = new Set<string>();
   const personDetails = new Map<string, {name: string; verified: boolean}>();
   const sources = new Map<string, ReturnType<typeof operationalRepository.listImportedCandidates>[number]["source"]>();
@@ -136,10 +148,14 @@ async function renderCandidatesPage({
       for (const candidate of operationalRepository.listImportedCandidates()) sources.set(candidate.id, candidate.source);
     }
     if (live) {
-      liveSearch = readPersonalSearch(operationalRepository, params.liveSearch);
-      includedOnly = personalLiveUsage(operationalRepository).allowed;
+      const searches = Object.keys(groupErrors).length && !requestedSearches.length ? [] : availablePersonalSearches(operationalRepository, requestedSearches);
+      for (const search of searches) for (const group of personalSearchGroups(search)) {
+        if (!groupErrors[group] && (requestedSearches.length || search.matches.some(match => (match.bucket ?? search.bucket) === group))) searchesByGroup[group] = search;
+      }
+      liveSearch = (scopedBucket ? searchesByGroup[scopedBucket] : undefined) ?? searches.at(-1);
+      lookupAvailability = personalLookupAvailability(personalLiveUsage(operationalRepository));
       for (const draft of readPersonalLocalDrafts(operationalRepository)) drafted.add(personalCandidateId(draft.record.providerRecordId));
-      for (const {record} of liveSearch?.matches ?? []) {
+      for (const {record} of searches.flatMap(search => search.matches)) {
         const person = readPersonalApolloDetails(operationalRepository, record.providerRecordId) ?? sources.get(personalCandidateId(record.providerRecordId));
         if (person) personDetails.set(record.providerRecordId, {name: personalSearchName(person), verified: person.email.verificationStatus === "verified"});
       }
@@ -173,7 +189,18 @@ async function renderCandidatesPage({
     exposure: data.safety.apolloExposure,
     maximumPerDay: sourcingUsage.dailyAllowance,
   });
-  const refresh = live ? <PersonalLiveSearchForm initial={liveSearch?.criteria} bucket={scopedBucket} available={personalLiveApolloConfigured()} /> : (
+  const liveSearchIds = [...new Set(Object.values(searchesByGroup).map(search => search.id))];
+  const retainedSearchIds = scopedBucket ? liveSearchIds : [];
+  const searchInitial = liveSearch?.criteria ?? (liveSearch?.goal ? {titles:[liveSearch.goal.role],groups:[liveSearch.bucket],company:liveSearch.goal.companyDomain,industries:liveSearch.industries} : undefined);
+  const companyChoices = TARGET_COMPANIES.filter(company => company.enabled).map(company => company.canonicalName);
+  const liveCounts = Object.fromEntries(RECIPIENT_BUCKETS.map(bucket => [bucket, new Set([
+    ...classifiedRows.filter(row => row.recipientBucket?.bucket === bucket).map(row => row.id),
+    ...(searchesByGroup[bucket]?.matches ?? []).filter(match => (match.bucket ?? searchesByGroup[bucket]?.bucket) === bucket)
+      .map(match => personalCandidateId(match.record.providerRecordId)),
+  ]).size])) as RecipientBucketCounts;
+  const refresh = live ? <PersonalLiveSearchForm key={
+    `${selectedBucket}:${liveSearch?.id ?? "fresh"}:${params.apolloStatus ?? ""}`
+  } initial={searchInitial} bucket={scopedBucket} available={personalLiveApolloConfigured()} retained={retainedSearchIds} requestId={refreshRequestId} companies={companyChoices} /> : (
     <CandidateRefreshControl
       available={metrics?.actionableCapacity??allMetrics?.actionableCapacity??scopedAvailable.length}
       totalReserve={metrics?.totalReserve??scopeRows.length}
@@ -224,11 +251,12 @@ async function renderCandidatesPage({
         enabled: true as const,
         current: "candidates" as const,
         selected: selectedBucket,
-        counts,
-      total: classifiedRows.length,
+        counts: live ? liveCounts : counts,
+      total: live ? Object.values(liveCounts).reduce((sum, count) => sum + count, 0) : classifiedRows.length,
         legacyCount,
         earlyCareerOnly,
         square: testbench || live,
+        hideEarlyCareer: live,
         preservedQuery: {
           goal: goal?.id,
           industries: industries.length ? industries.join(",") : undefined,
@@ -265,8 +293,10 @@ async function renderCandidatesPage({
         apolloReady={testbench || live || data.safety.apolloReady}
         simulated={testbench}
         live={live}
-        liveResults={liveSearch && selectedBucket !== "legacy" ? (
-          <LiveApolloResults search={liveSearch} includedOnly={includedOnly} drafted={drafted} details={personDetails} viewBucket={selectedBucket} />
+        liveSearchIds={liveSearchIds}
+        liveResults={(liveSearch || Object.keys(groupErrors).length || scopedBucket && params.findMore === "true") && selectedBucket !== "legacy" && live ? (
+          <LiveApolloResults byGroup={searchesByGroup} drafted={drafted} details={personDetails} viewBucket={selectedBucket}
+            availability={lookupAvailability} retained={liveSearchIds} errors={groupErrors} />
         ) : null}
       />
     </NetworkCommandShell>

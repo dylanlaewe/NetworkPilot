@@ -44,7 +44,7 @@ export function PersonalApolloUsage({ live, summary, status }: {
         </form>
         <form action={updateLivePersonalCreditSettings}>
           <label><input type="checkbox" name="includedOnly" value="confirmed" defaultChecked={summary?.allowed} /> I verified that this Apollo plan includes lead credits and that paid overages and automatic credit purchases are disabled.</label>
-          <p>Each work-email check requires a fresh positive lead-credit balance. Leave this unchecked when the billing terms are uncertain.</p>
+          <p>Review <a href="https://knowledge.apollo.io/hc/en-us/articles/4677130104333-Customize-and-Manage-Your-Apollo-Plan" target="_blank" rel="noreferrer">Apollo Plan &amp; billing</a> first. Each lookup requires a fresh positive lead-credit balance.</p>
           <button>Save enrichment permission</button>
         </form>
       </> : null}

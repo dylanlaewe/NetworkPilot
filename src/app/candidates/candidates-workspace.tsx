@@ -2,6 +2,7 @@
 
 import type { GoalEvidence } from "@/domain/candidates/personal-discovery";
 import Link from "next/link";
+import {useRouter} from "next/navigation";
 import {
   useCallback,
   useEffect,
@@ -302,7 +303,16 @@ function CandidateDraftAction({ candidate }: { candidate: CandidateWorkspaceRow 
   );
 }
 
-export function CandidatesWorkspace({
+export function CandidatesWorkspace(props: Parameters<typeof CandidatesWorkspaceView>[0]) {
+  return props.live ? <PersonalCandidatesWorkspace {...props} /> : <CandidatesWorkspaceView {...props} />;
+}
+
+function PersonalCandidatesWorkspace(props: Parameters<typeof CandidatesWorkspaceView>[0]) {
+  const {push} = useRouter();
+  return <CandidatesWorkspaceView {...props} navigateBucket={push} />;
+}
+
+function CandidatesWorkspaceView({
   candidates,
   initialSelectedId,
   initialFilterOpen = false,
@@ -324,7 +334,9 @@ export function CandidatesWorkspace({
   apolloReady,
   simulated = false,
   live = false,
+  liveSearchIds = [],
   liveResults,
+  navigateBucket,
 }: {
   candidates: CandidateWorkspaceRow[];
   initialSelectedId?: string;
@@ -347,7 +359,9 @@ export function CandidatesWorkspace({
   apolloReady: boolean;
   simulated?: boolean;
   live?: boolean;
+  liveSearchIds?: string[];
   liveResults?: ReactNode;
+  navigateBucket?: (href: string) => void;
 }) {
   let rejectionReasons: Record<string, number> = {};
   try {
@@ -456,6 +470,17 @@ export function CandidatesWorkspace({
     window.history.replaceState(null, "", url);
   };
   const selectBucket = (next: BucketSelection, nextEarlyCareer: boolean) => {
+    if (navigateBucket) {
+      const url = new URL(window.location.href);
+      url.searchParams.set("bucket", next);
+      url.searchParams.delete("selected");
+      url.searchParams.delete("earlyCareerOnly");
+      url.searchParams.delete("apolloStatus");
+      url.searchParams.delete("liveSearch");
+      liveSearchIds.forEach(id => url.searchParams.append("liveSearch", id));
+      navigateBucket(`${url.pathname}${url.search}`);
+      return;
+    }
     setBucketSelection(next);
     setEarlyCareerOnly(nextEarlyCareer);
     const nextRows = candidates.filter((row) => matchesCandidateBucket(row, bucketNavigation, next, nextEarlyCareer));
@@ -553,7 +578,7 @@ export function CandidatesWorkspace({
   const reviewableCount = projectedBlockers
     ? projectedBlockers.reviewRequired + projectedBlockers.unresolvedEvidence
     : blockers.employerReview + blockers.eligibilityReview;
-  const isFirstRun = scopeCandidates.length === 0 && !hasCandidateFilters;
+  const isFirstRun = scopeCandidates.length === 0 && !hasCandidateFilters && !liveResults;
   const isBlockedPool =
     bucketSelection !== "legacy" &&
     scopeCandidates.length > 0 &&
@@ -569,7 +594,7 @@ export function CandidatesWorkspace({
       if (value) personalSearchParams.set(key, value);
     }
   }
-  const sourcingHref = live ? `/candidates?${new URLSearchParams({bucket: bucketSelection === "legacy" ? "all" : bucketSelection, findMore: "true"})}` : candidateSourcingHref(
+  const sourcingHref = live ? `/candidates?${new URLSearchParams([["bucket", bucketSelection === "legacy" ? "all" : bucketSelection], ["findMore", "true"], ...liveSearchIds.map(id => ["liveSearch", id])])}` : candidateSourcingHref(
     selectedScope ?? sourcingBucket,
     Boolean(selectedScope === "peers" && earlyCareerOnly),
   ) + (personalSearchParams.size ? `&${personalSearchParams}` : "");
@@ -597,7 +622,7 @@ export function CandidatesWorkspace({
   };
   const sourcingAction = showScopedConfirmation ? null : (
     <div className={styles.sourcingAction}>
-      {!selectedScope ? (
+      {!selectedScope && !live ? (
         <label>
           <span>Who do you want to meet?</span>
           <select
@@ -649,7 +674,7 @@ export function CandidatesWorkspace({
         <div>
           <h1>Candidates</h1>
           <p>
-            <strong>{rows.length}</strong> {rows.length === 1 ? "person" : "people"}
+              <strong>{live && bucketNavigation && bucketSelection !== "legacy" ? (bucketSelection === "all" ? bucketNavigation.total : bucketNavigation.counts[bucketSelection] ?? 0) : rows.length}</strong> {live && liveResults ? "shown" : rows.length === 1 ? "person" : "people"}
             {!isFirstRun ? (
               <span>
                 {" "}· {visibleActionable} ready for drafts

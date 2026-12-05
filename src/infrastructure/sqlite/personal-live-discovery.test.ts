@@ -6,7 +6,7 @@ import { SqliteSimulationRepository } from "./database";
 import { migrateTestDatabase } from "./test-migrations";
 import { savePersonalGoal } from "./personal-discovery-goals";
 import {
-  createPersonalLocalDraft, personalLiveUsage, personalLocalDraftReviews, readPersonalApolloDetails, readPersonalLocalDrafts, refreshPersonalApolloBalance, revealPersonalWorkEmail, savePersonalDraftEdit,
+  availablePersonalSearches, createPersonalLocalDraft, personalLiveUsage, personalLocalDraftReviews, personalLookupAvailability, readPersonalApolloDetails, readPersonalLocalDrafts, refreshPersonalApolloBalance, revealPersonalWorkEmail, savePersonalDraftEdit,
   searchPersonalApollo, setIncludedEnrichment,
 } from "./personal-live-discovery";
 import type { ApolloHttpTransport } from "@/infrastructure/providers/apollo/types";
@@ -56,6 +56,35 @@ afterEach(() => {
 });
 
 describe("isolated Personal Apollo operations", () => {
+  it("queries peers and recruiters independently for multiple targets, with strict group and custom industry filters", async () => {
+    const org = {...person.organization, industry:"marine engineering"};
+    const fixtures = [
+      {...person, organization:org},
+      {...person, id:"custom-incident", title:"Maritime Risk Modeler", organization:org},
+      {...person, id:"product-recruiter", title:"Product Recruiter", organization:org},
+      {...person, id:"wrong-recruiter", title:"Sales Recruiter", organization:org},
+      {...person, id:"wrong-industry", organization:{...org, industry:"travel"}},
+    ];
+    const criteria = parsePersonalLiveCriteria({title:"Product Analyst\nMaritime Risk Modeler",groups:["peers","recruiters"],company:"",companies:["Fixture Labs"],industries:["marine engineering"],targetRoles:true});
+    const wire = transport(response({people:fixtures,total_entries:30}), response({people:fixtures}), response({people:[fixtures[0], {...fixtures[0],id:"next-peer"}],total_entries:30}));
+    const peers = await searchPersonalApollo(repository, {id:"scoped-peers",criteria,scopedGroup:"peers"}, wire);
+    const recruiters = await searchPersonalApollo(repository, {id:"scoped-recruiters",criteria,scopedGroup:"recruiters"}, wire);
+    const next = await searchPersonalApollo(repository, {id:"next-page",previous:peers!.id}, wire);
+    expect(peers?.matches.map(match=>match.record.currentTitle).sort()).toEqual(["Maritime Risk Modeler","Product Analyst"]);
+    expect(recruiters?.matches.map(match=>match.record.currentTitle)).toEqual(["Product Recruiter"]);
+    expect(next?.matches.map(match=>match.record.providerRecordId)).toEqual(["next-peer"]);
+    expect(next?.scopedGroup).toBe("peers");
+    expect(wire.request.mock.calls[1]?.[0].body).toMatchObject({organization_industries:["marine engineering"]});
+    expect(availablePersonalSearches(repository, []).map(search=>search.scopedGroup).sort()).toEqual(["peers","recruiters"]);
+  });
+
+  it("reports an explicit provider industry validation error separately from a successful zero match", async () => {
+    const criteria = parsePersonalLiveCriteria({title:"Product Analyst",groups:["peers"],company:"",industries:["marine engineering"],targetRoles:true});
+    const wire = transport(response({error_details:{code:"SEARCH.VALIDATION.INVALID_INDUSTRY"}},422),response({people:[]}));
+    await expect(searchPersonalApollo(repository,{id:"unsupported-industry",criteria,scopedGroup:"peers"},wire)).rejects.toThrow("personal-apollo-industry-unsupported");
+    await expect(searchPersonalApollo(repository,{id:"zero-industry",criteria,scopedGroup:"peers"},wire)).resolves.toMatchObject({matches:[]});
+    expect(wire.request).toHaveBeenCalledTimes(2);
+  });
   const five = ["Technical Recruiter", "Climate Risk Modeler", "Engineering Manager", "Research Director", "Chief Executive Officer"];
 
   it("uses literal titles, all five groups individually and together, and truthful name formatting", async () => {
@@ -213,7 +242,11 @@ describe("isolated Personal Apollo operations", () => {
   });
 
   it("keeps balance snapshots separate from operations", async () => {
+    expect(personalLookupAvailability(personalLiveUsage(repository))).toBe("billing");
+    setIncludedEnrichment(repository,true);
+    expect(personalLookupAvailability(personalLiveUsage(repository))).toBe("balance");
     await refreshPersonalApolloBalance(repository, transport(response(credit)));
+    expect(personalLookupAvailability(personalLiveUsage(repository))).toBe("ready");
     expect(personalLiveUsage(repository)).toMatchObject({
       searches: 0, requests: 1, enrichments: 0, confirmed: 0, balance: { leadCreditsRemaining: 1 },
     });

@@ -12,7 +12,7 @@ import {
   type RefObject,
 } from "react";
 import { useFormStatus } from "react-dom";
-import { PersonalApolloLookup } from "@/app/personal-apollo-lookup";
+import { PersonalApolloLookup, type ApolloLookupAvailability } from "@/app/personal-apollo-lookup";
 import { saveLivePersonalDraftEdit } from "@/app/personal-apollo-actions";
 import {
   confirmAlreadySent,
@@ -347,7 +347,7 @@ export function DraftsWorkspace({
   sendAction = sendDraft,
   simulated = false,
   personalLive = false,
-  personalIncludedOnly = false,
+  personalLookupAvailability = "configuration",
 }: {
   drafts: WorkspaceDraft[];
   resumes: WorkspaceResume[];
@@ -365,7 +365,7 @@ export function DraftsWorkspace({
   sendAction?: (formData: FormData) => void | Promise<void>;
   simulated?: boolean;
   personalLive?: boolean;
-  personalIncludedOnly?: boolean;
+  personalLookupAvailability?: ApolloLookupAvailability;
 }) {
   const [bucketSelection, setBucketSelection] = useState<BucketSelection>(bucketNavigation?.selected ?? "all");
   const [earlyCareerOnly, setEarlyCareerOnly] = useState(Boolean(bucketNavigation?.earlyCareerOnly));
@@ -992,6 +992,7 @@ export function DraftsWorkspace({
                         <h2 ref={recipientRef} tabIndex={-1}>{selected.recipient}</h2>
                         <span>{selected.title}</span>
                         <b>{selected.company}</b>
+                        {personalLive && selected.personalDraft && selected.recipientEmail ? <span>Verified work email · {selected.recipientEmail}</span> : null}
                       </div>
                       <label className={styles.resume}>
                         <span>Attachment</span>
@@ -1277,7 +1278,7 @@ export function DraftsWorkspace({
                         <small role="status">{saveError ?? (draftSaved ? selected.personalDraft ? "Draft saved" : "Saved in this browser" : selectedEdit ? "Unsaved changes" : "")}</small>
                       </div>
                     ) : null}
-                    {personalLive && selected.personalLookup && selected.state === "ready" ? <PersonalApolloLookup {...selected.personalLookup} includedOnly={personalIncludedOnly} fromDraft /> : null}
+                    {personalLive && selected.personalLookup && selected.state === "ready" ? <PersonalApolloLookup {...selected.personalLookup} availability={personalLookupAvailability} fromDraft /> : null}
                     {personalLive && !primaryReason && (selected.state === "ready" || selected.state === "approved") ? (
                       <details>
                         <summary>Create Gmail draft</summary>

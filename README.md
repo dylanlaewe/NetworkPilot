@@ -58,11 +58,13 @@ and stores live state in `data/personal-live/`. It reads suppression and
 contact history from the owner’s operational database in read-only mode.
 Keep the fixture and live URLs on separate ports.
 
-Live **Find people** accepts exact job titles, any combination of the five
-recipient groups, an optional company name or domain, and optional Apollo
-industry names. Zero-credit People Search loads 25 rows at a time with **Load
-next page**. A search result can open a local draft before it has a verified
-address. **Save draft** persists edits to the isolated Personal database.
+Open <http://127.0.0.1:3336/candidates?bucket=all&findMore=true> for the live
+workspace. **Target roles**, **Industries**, and **Companies** accept multiple
+values, including custom entries. Apollo accepts exact industry names. All
+can search any combination of the five groups; each individual tab searches
+only its own group. Each group has separate zero-credit pages and retained
+results. A result can open an editable draft before it has a verified address.
+**Save draft** persists edits to the isolated Personal database.
 
 **Settings → Apollo usage** shows the operation ledger and can refresh the
 balance. Looking up contact details requires included-only billing, a fresh

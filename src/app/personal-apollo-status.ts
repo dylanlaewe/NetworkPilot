@@ -4,6 +4,8 @@ export function personalApolloStatus(code?: string) {
     verified: "Verified work email added. Open the candidate to review draft eligibility.",
     "details-updated": "Apollo contact details updated.",
     "personal-apollo-filters-invalid": "Enter at least one job title and check the length of the search filters.",
+    "personal-apollo-industry-unsupported": "Apollo rejected one or more industry names. Use the exact Apollo industry names or remove the industry filters and try again.",
+    "personal-apollo-group-not-run": "Search paused before this group. Resolve the Apollo error above, then search this group again.",
     "personal-apollo-group-required": "Select at least one group in Who do you want to meet?",
     "balance-updated": "Apollo credit balance refreshed.",
     "provider-authentication-failed": "Apollo could not authenticate the existing key.",

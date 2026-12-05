@@ -11,7 +11,7 @@ import {
   type PersonalIndustry, type PersonalSearchBucket, type PersonalSearchGoal,
 } from "@/domain/candidates/personal-discovery";
 import type { CandidateSourceRecord } from "@/domain/candidates";
-import { assessPersonalLiveResult, exactCompanyDomain, personalSearchName, type PersonalLiveSearchCriteria } from "@/domain/candidates/personal-live-search";
+import { assessPersonalLiveResult, exactCompanyDomain, personalSearchName, personalTargetQuery, type PersonalLiveSearchCriteria } from "@/domain/candidates/personal-live-search";
 import type { RecipientBucket } from "@/domain/recipient-buckets";
 import { BUCKET_LABELS, RECIPIENT_BUCKET_VERSION } from "@/domain/recipient-buckets";
 import { commandCenterSnapshotId, type CommandCenterDraftReview } from "@/application/command-center-drafts";
@@ -115,6 +115,19 @@ export function personalLiveUsage(repository: SqliteSimulationRepository) {
   };
 }
 
+export function personalLookupAvailability(usage: ReturnType<typeof personalLiveUsage>) {
+  if (process.env.NETWORKPILOT_PERSONAL_MOCK === "true") return "fictional" as const;
+  if (!usage.hasKey) return "configuration" as const;
+  if (usage.requiresReconciliation) return "reconcile" as const;
+  if (!usage.allowed) return "billing" as const;
+  if (usage.balanceConnection?.reason === "provider-authorization-failed") return "scope" as const;
+  if (usage.balanceConnection?.reason === "provider-authentication-failed") return "configuration" as const;
+  if (usage.balanceConnection?.reason?.includes("rate-limited")) return "rate" as const;
+  if (!usage.balance || Date.now() - Date.parse(usage.balance.observedAt) > 15 * 60 * 1000) return "balance" as const;
+  if ((usage.balance.leadCreditsRemaining ?? 0) < 1) return "empty" as const;
+  return "ready" as const;
+}
+
 export function personalLiveApolloConfigured() {
   if (process.env.NETWORKPILOT_PERSONAL_MOCK === "true") return true;
   return process.env.NETWORKPILOT_PERSONAL_APOLLO_ENABLED === "true" &&
@@ -127,6 +140,11 @@ const fixtureSearchRows = [
   {id: "personal-mock-manager", first_name: "Jamie", last_name: "Example", title: "Engineering Manager"},
   {id: "personal-mock-executive", first_name: "Sam", last_name_obfuscated: "D***", title: "Research Director"},
   {id: "personal-mock-chief", first_name: "Robin", last_name_obfuscated: "Q***", title: "Chief Executive Officer"},
+  {id: "personal-mock-product", first_name: "Riley", last_name_obfuscated: "Q***", title: "Product Analyst"},
+  {id: "personal-mock-data", first_name: "Taylor", last_name_obfuscated: "Q***", title: "Data Analyst"},
+  {id: "personal-mock-focus", first_name: "Alex", last_name_obfuscated: "Q***", title: "Product Recruiter"},
+  {id: "personal-mock-product-manager", first_name: "Nico", last_name_obfuscated: "Q***", title: "Product Analytics Manager"},
+  {id: "personal-mock-product-executive", first_name: "Jordan", last_name_obfuscated: "Q***", title: "Director of Product Analytics"},
 ];
 
 function personalApolloTransport(): ApolloHttpTransport {
@@ -152,6 +170,7 @@ type SavedSearch = {
   goal?: PersonalSearchGoal;
   industries: PersonalIndustry[];
   criteria?: PersonalLiveSearchCriteria;
+  scopedGroup?: RecipientBucket;
   page: number;
   previous?: string;
   next: boolean;
@@ -179,6 +198,24 @@ function sameEmployer(before: CandidateSourceRecord["currentOrganization"], afte
 export function readPersonalSearch(repository: SqliteSimulationRepository, id: string | undefined) {
   if (!id || !PART.test(id)) return undefined;
   return read<SavedSearch>(repository, searchKey(id));
+}
+
+export function personalSearchGroups(search: SavedSearch): RecipientBucket[] {
+  return search.scopedGroup ? [search.scopedGroup] : search.criteria?.groups ?? [search.bucket];
+}
+
+export function availablePersonalSearches(repository: SqliteSimulationRepository, ids: string[]) {
+  const requested = ids.map(id => readPersonalSearch(repository, id)).filter(search => search !== undefined);
+  if (requested.length) return requested;
+  const values = repository.native.prepare(`SELECT value FROM campaign_settings WHERE key LIKE 'personal.apollo-search.%'
+    AND json_array_length(value,'$.matches') > 0 ORDER BY updated_at_utc DESC, key LIMIT 50`).pluck().all() as string[];
+  const available = new Set<RecipientBucket>();
+  return values.map(value => JSON.parse(value) as SavedSearch).filter(search => {
+    const represented = search.matches.map(match => match.bucket ?? search.bucket);
+    if (!represented.some(group => !available.has(group))) return false;
+    represented.forEach(group => available.add(group));
+    return true;
+  }).reverse();
 }
 
 const personDetailsKey = (personId: string) => `personal.apollo-details.${hash(personId)}`;
@@ -226,7 +263,7 @@ export function createPersonalLocalDraft(repository: SqliteSimulationRepository,
       throw new Error("personal-apollo-contact-blocked");
     const key = DRAFT + hash(candidateId);
     if (!repository.getSetting(key)) {
-      const draft: PersonalDraftSource = {record: match.record, bucket, searchId: search.criteria ? search.id : undefined, createdAt: new Date().toISOString()};
+      const draft: PersonalDraftSource = {record: match.record, bucket, searchId: search.id, createdAt: new Date().toISOString()};
       repository.setSetting(key, JSON.stringify(draft), new Date(draft.createdAt));
     }
     return candidateId;
@@ -400,12 +437,14 @@ function fail(repository: SqliteSimulationRepository, row: UsageRow, error: unkn
 }
 
 export async function searchPersonalApollo(repository: SqliteSimulationRepository, input: {
-  id: string; bucket?: PersonalSearchBucket; goalId?: string; industries?: PersonalIndustry[]; previous?: string; earlyCareerOnly?: boolean; criteria?: PersonalLiveSearchCriteria;
+  id: string; bucket?: PersonalSearchBucket; goalId?: string; industries?: PersonalIndustry[]; previous?: string; earlyCareerOnly?: boolean; criteria?: PersonalLiveSearchCriteria; scopedGroup?: RecipientBucket;
 }, transport: ApolloHttpTransport = personalApolloTransport()) {
   if (!PART.test(input.id)) throw new Error("personal-apollo-request-invalid");
   const previous = readPersonalSearch(repository, input.previous);
   if (input.previous && (!previous || !previous.next)) throw new Error("personal-apollo-page-unavailable");
   const criteria = previous ? previous.criteria : input.criteria;
+  const scopedGroup = previous?.scopedGroup ?? input.scopedGroup;
+  if (scopedGroup && !criteria?.groups.includes(scopedGroup)) throw new Error("personal-apollo-group-required");
   const goal = previous?.goal ?? listPersonalGoals(repository).find(goal => goal.id === input.goalId);
   const bucket = previous?.bucket ?? input.bucket ?? "peers";
   if (!criteria && !goal) throw new Error("personal-apollo-goal-required");
@@ -421,10 +460,13 @@ export async function searchPersonalApollo(repository: SqliteSimulationRepositor
   if (!row) return readPersonalSearch(repository, input.id);
   try {
     const contacts = priorContacts(repository);
-    const companyDomain = criteria ? exactCompanyDomain(criteria.company) : goal!.companyDomain;
+    const companies = criteria ? criteria.companies ?? (criteria.company ? [criteria.company] : []) : goal!.companyDomain ? [goal!.companyDomain] : [];
+    const domains = companies.map(exactCompanyDomain).filter(domain => domain !== undefined);
+    const target = criteria && scopedGroup ? personalTargetQuery(criteria, scopedGroup) : undefined;
     const result = await client(repository, row, transport).search({
-      batchId: input.id, specificTitles: criteria?.titles ?? personalGoalTitles(goal!, bucket),
-      ...(companyDomain ? { companyDomains: [companyDomain] } : {}),
+      batchId: input.id, specificTitles: target?.titles ?? criteria?.titles ?? personalGoalTitles(goal!, bucket),
+      ...(domains.length && domains.length === companies.length ? { companyDomains: domains } : {}),
+      ...(target?.seniorities.length ? {personalScopedSeniorities: target.seniorities} : {}),
       ...(criteria?.industries.length ? { organizationIndustries: criteria.industries.map(value => value.toLowerCase()) } : {}),
       allowSearchFirstNameOnly: true,
       seniorities: [], includeSimilarTitles: false, personLocations: ["United States"], page, perPage: PAGE_SIZE,
@@ -441,7 +483,7 @@ export async function searchPersonalApollo(repository: SqliteSimulationRepositor
         count("Employer already in outreach"); continue;
       }
       const group = criteria ? assessPersonalLiveResult(criteria, record, true) : bucket;
-      if (!group) { count("Outside selected title, group, or company"); continue; }
+      if (!group || (scopedGroup && group !== scopedGroup)) { count("Outside selected title, group, or company"); continue; }
       const evidence = !criteria ? assessPersonalGoal(goal!, bucket, record, industries, true) : { rank: 100 };
       if ("rejected" in evidence) { count(evidence.rejected.replaceAll("-", " ")); continue; }
       ids.add(id);
@@ -450,7 +492,7 @@ export async function searchPersonalApollo(repository: SqliteSimulationRepositor
     matches.sort((a, b) => b.rank - a.rank || a.record.providerRecordId.localeCompare(b.record.providerRecordId));
     const found: SavedSearch = {
       id: input.id, root: previous?.root ?? input.id, previous: previous?.id, bucket,
-      goal, criteria, industries, page, matches, exclusions,
+      goal, criteria, scopedGroup, industries, page, matches, exclusions,
       next: page < MAX_PAGE && (result.totalAvailable === null
         ? result.records.length + (result.recordRejections?.length ?? 0) >= PAGE_SIZE
         : page * PAGE_SIZE < result.totalAvailable),
@@ -492,6 +534,7 @@ export async function revealPersonalWorkEmail(repository: SqliteSimulationReposi
   const person = search?.matches.find(match => match.record.providerRecordId === input.personId);
   if (!search || !person) throw new Error("personal-apollo-person-not-in-search");
   if (repository.findImportedCandidate("apollo", input.personId)) return canonicalId(input.personId);
+  if (readPersonalApolloDetails(repository, input.personId)) return canonicalId(input.personId);
   const bucket = person.bucket ?? search.bucket;
   if (search.criteria ? assessPersonalLiveResult(search.criteria, person.record, true) !== bucket :
       !search.goal || "rejected" in assessPersonalGoal(search.goal, search.bucket, person.record, search.industries, true))
@@ -526,7 +569,7 @@ export async function revealPersonalWorkEmail(repository: SqliteSimulationReposi
     };
     const [record] = await client(repository, row, authorizedTransport).enrich({
       batchId: id, personIds: [input.personId], persistedSearchPersonIds: [input.personId], creditCostPolicy: "disabled-phone-v1",
-      allowFirstNameOnly: Boolean(search.criteria),
+      allowFirstNameOnly: true,
     });
     if (!record || !sameEmployer(person.record.currentOrganization, record.currentOrganization) ||
         record.providerMetadata?.matchConfidence === "low" ||
@@ -535,19 +578,17 @@ export async function revealPersonalWorkEmail(repository: SqliteSimulationReposi
       throw new Error("personal-apollo-employment-changed");
     const canEmail = !personalWorkEmailFailure(record);
     if (record.consent.suppressed || record.consent.optedOut) throw new Error("personal-apollo-contact-blocked");
-    if (!canEmail && !search.criteria) throw new Error("personal-apollo-work-email-unverified");
     const refreshedContacts = priorContacts(repository);
     if (refreshedContacts.ids.has(canonicalId(input.personId)) ||
         employerInOutreach(refreshedContacts, record.currentOrganization) ||
         refreshedContacts.emails.has(record.email.address.trim().toLowerCase()))
       throw new Error("personal-apollo-contact-blocked");
     repository.transaction(() => {
-      if (search.criteria) {
-        const lastName = personalSearchName(record) === record.person.firstName ? "" : record.person.lastName;
-        repository.setSetting(personDetailsKey(input.personId), JSON.stringify({ ...record,
-          person: { ...record.person, lastName }, email: canEmail ? record.email : { address: "", verificationStatus: "unknown" },
-        }), new Date());
-      } else completeScopedCandidateRecords({
+      const lastName = personalSearchName(record) === record.person.firstName ? "" : record.person.lastName;
+      repository.setSetting(personDetailsKey(input.personId), JSON.stringify({ ...record,
+        person: { ...record.person, lastName }, email: canEmail ? record.email : { address: "", verificationStatus: "unknown" },
+      }), new Date());
+      if (!search.criteria && canEmail) completeScopedCandidateRecords({
         repository, operationId: `personal-apollo:${id}`, scope: { bucket },
         records: [record], adapterVersion: "personal-live-v1", sourceFingerprint: id, at: new Date(),
       });

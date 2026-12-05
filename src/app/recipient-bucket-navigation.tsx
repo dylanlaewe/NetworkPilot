@@ -26,6 +26,7 @@ export interface BucketNavigationData {
   total: number;
   preservedQuery?: Record<string, string | undefined>;
   square?: boolean;
+  hideEarlyCareer?: boolean;
 }
 
 export function recipientBucketHref(path: BucketSection, bucket: BucketSelection, query: BucketNavigationData["preservedQuery"]) {
@@ -87,7 +88,7 @@ export function RecipientBucketNavigation({ data, selected, earlyCareerOnly, onS
           {(data.legacyCount ?? 0) > 0 ? <option value="legacy">Legacy / unclassified · {data.legacyCount}</option> : null}
         </select>
       </label>
-      {active === "peers" ? <label className={styles.earlyCareer}><input type="checkbox" checked={earlyCareer} onChange={(event) => navigate("peers", event.currentTarget.checked)} disabled={pending} /><span>Early-career only</span></label> : null}
+      {active === "peers" && !data.hideEarlyCareer ? <label className={styles.earlyCareer}><input type="checkbox" checked={earlyCareer} onChange={(event) => navigate("peers", event.currentTarget.checked)} disabled={pending} /><span>Early-career only</span></label> : null}
     </div>
   );
 }

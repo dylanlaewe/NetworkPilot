@@ -24,11 +24,13 @@ export function NetworkIcon({ name }: { name: NetworkDestination }) {
 }
 
 export function NetworkNavigation({ current, status }: { current: NetworkDestination; status: string }) {
+  const mode = process.env.NETWORKPILOT_PERSONAL_LIVE_DISCOVERY === "true" ?
+    process.env.NETWORKPILOT_PERSONAL_MOCK === "true" ? "Rehearsal" : "Live Personal" : "Personal";
   return <>
     <aside className={styles.sidebar} aria-label="NetworkPilot navigation">
       <div className={styles.sidebarHeader}>
         <Link className={styles.brand} href="/today"><BrandMark className={styles.brandMark} /><strong>NetworkPilot</strong></Link>
-        <span className={styles.personalBadge}>Personal</span>
+        <span className={styles.personalBadge} title={mode === "Personal" ? undefined : `Build ${process.env.NEXT_PUBLIC_NETWORKPILOT_BUILD_REVISION ?? "local"}`}>{mode}</span>
       </div>
       <Link className={styles.newOutreach} href="/candidates"><Icon name="candidates" /><span>New outreach</span><kbd>⌘ N</kbd></Link>
       <p className={styles.navLabel}>Workspace</p>
