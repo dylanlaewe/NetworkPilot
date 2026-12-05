@@ -335,6 +335,7 @@ function CandidatesWorkspaceView({
   simulated = false,
   live = false,
   liveSearchIds = [],
+  liveFindRunId,
   liveResults,
   navigateBucket,
 }: {
@@ -360,6 +361,7 @@ function CandidatesWorkspaceView({
   simulated?: boolean;
   live?: boolean;
   liveSearchIds?: string[];
+  liveFindRunId?: string;
   liveResults?: ReactNode;
   navigateBucket?: (href: string) => void;
 }) {
@@ -477,7 +479,8 @@ function CandidatesWorkspaceView({
       url.searchParams.delete("earlyCareerOnly");
       url.searchParams.delete("apolloStatus");
       url.searchParams.delete("liveSearch");
-      liveSearchIds.forEach(id => url.searchParams.append("liveSearch", id));
+      if (liveFindRunId) url.searchParams.set("findRun",liveFindRunId);
+      else liveSearchIds.forEach(id => url.searchParams.append("liveSearch", id));
       navigateBucket(`${url.pathname}${url.search}`);
       return;
     }

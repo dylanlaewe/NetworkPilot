@@ -299,7 +299,12 @@
 .personalSearchActions { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px 20px; }
 .personalSearchActions label { display:flex; align-items:center; flex-wrap:wrap; gap:10px; font-weight:600; }
 .personalSearchActions p { margin:6px 0 0; color:var(--muted); }
-.personalSearchActions input[type="number"] { width:6ch; min-width:64px; min-height:44px; padding:5px 9px; background:#fcfcfa; color:#191a1d; border:1px solid #777982; }
+.personalFindToast { position:fixed; z-index:70; top:max(14px,env(safe-area-inset-top)); left:50%; transform:translateX(-50%); width:max-content; max-width:calc(100vw - 32px); padding:12px 18px; border:1px solid #771f27; background:#941f2b; color:#fff; font-weight:650; box-shadow:0 8px 22px #38121633; pointer-events:none; transition:opacity 2s ease-out; }
+.personalFindToast[data-fading] { opacity:0; }
+@media (prefers-reduced-motion:reduce) { .personalFindToast { transition:none; } .personalFindToast[data-fading] { opacity:1; } }
+.personalSearchActions :is(select,input[type="number"]) { min-width:72px; min-height:44px; padding:5px 9px; background:#fcfcfa; color:#191a1d; border:1px solid #777982; }
+.personalSearchActions input[type="number"] { width:7ch; }
+.personalSearchActions label + label { margin-top:8px; }
 .personalReadyRow { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:10px; border-top:1px solid var(--line); padding:10px 4px; touch-action:pan-y; }
 .personalReadyContent { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:12px; overflow-wrap:anywhere; }
 .personalResultTrash { display:grid; place-items:center; width:44px; height:44px; background:#f4f3ef; color:#24252a; border:1px solid #777982; cursor:pointer; }

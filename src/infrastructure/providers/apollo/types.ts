@@ -4,7 +4,7 @@ export const APOLLO_MAPPING_VERSION="apollo-mapping-v2" as const;
 export const APOLLO_IMPORT_VERSION="provider-import-v1" as const;
 export type ApolloSeniority="manager"|"director"|"senior";
 export interface ApolloSearchOptions {batchId:string;companyDomains?:string[];organizationIndustries?:string[];organizationNaicsCodes?:string[];allowSearchFirstNameOnly?:boolean;excludedCompanyDomains?:string[];organizationIds?:string[];specificTitles?:string[];excludedTitles?:string[];seniorities?:ApolloSeniority[];personalScopedSeniorities?:readonly string[];personLocations?:string[];organizationLocations?:string[];emailStatuses?:string[];includeSimilarTitles?:boolean;controlledDiagnosticAuthorization?:"milestone-6.1b"|"milestone-6.3"|"milestone-12";page?:number;perPage?:number;}
-export interface ApolloEnrichmentOptions {batchId:string;personIds:string[];persistedSearchPersonIds?:string[];creditCostPolicy?:"disabled-phone-v1";allowFirstNameOnly?:boolean;}
+export interface ApolloEnrichmentOptions {batchId:string;personIds:string[];persistedSearchPersonIds?:string[];creditCostPolicy?:"disabled-phone-v1";allowFirstNameOnly?:boolean;allowNoMatch?:boolean;}
 export interface ApolloConfig {enabled:boolean;apiKey?:string;maxEnrichmentsPerBatch:number;maxEnrichmentsPerDay:number;hardStop:boolean;timeoutMs:number;maxResponseBytes:number;maxRetries:number;}
 export interface ApolloHttpResponse {status:number;headers:Readonly<Record<string,string|undefined>>;body:string;}
 export interface ApolloHttpTransport {request(input:{path:"/api/v1/mixed_people/api_search"|"/api/v1/people/match"|"/api/v1/usage_stats/credit_usage_stats";body:unknown;apiKey:string;timeoutMs:number;maxResponseBytes:number}):Promise<ApolloHttpResponse>;}

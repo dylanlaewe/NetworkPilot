@@ -23,12 +23,13 @@ import {loadSourcingUsage} from "@/infrastructure/sqlite/sourcing-limits";
 import {personalTestbenchEnabled} from "@/infrastructure/sqlite/personal-testbench";
 import {listPersonalGoals} from "@/infrastructure/sqlite/personal-discovery-goals";
 import {assessPersonalGoal,PERSONAL_ENRICHMENT_CAP,PERSONAL_FIXTURE_INDUSTRIES} from "@/domain/candidates/personal-discovery";
-import {availablePersonalSearches, personalLiveEnabled, personalLiveApolloConfigured, personalSearchGroups, readPersonalSearch, readPersonalLocalDrafts, personalCandidateId, personalDraftableSearchRecipient} from "@/infrastructure/sqlite/personal-live-discovery";
+import {availablePersonalSearches, latestPersonalFindId, personalLiveEnabled, personalLiveApolloConfigured, personalSearchGroups, readPersonalFindResult, readPersonalSearch, readPersonalLocalDrafts, personalCandidateId, personalDraftableSearchRecipient} from "@/infrastructure/sqlite/personal-live-discovery";
 import {TARGET_COMPANIES} from "@/domain/targeting";
 import {PersonalLiveSearchForm} from "./personal-live-search-form";
 import {personalApolloStatus} from "@/app/personal-apollo-status";
 import {LiveApolloResults} from "./live-apollo-results";
 import {personalIndustryLabel} from "@/domain/candidates/personal-industries";
+import {PersonalFindShortfall} from "./personal-find-shortfall";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Candidates" };
@@ -65,7 +66,7 @@ async function renderCandidatesPage({
     liveSearch?: string | string[];
     groupError?: string | string[];
     apolloStatus?: string;
-    limit?: string;
+    findRun?: string;
   }>;
 }) {
   const testbench = personalTestbenchEnabled(),
@@ -139,6 +140,9 @@ async function renderCandidatesPage({
   }
   const drafted = new Set<string>();
   const personDetails = new Map<string, {name:string;email:string;dismissed:boolean;title:string;company:string}>();
+  let findRun: ReturnType<typeof readPersonalFindResult>;
+  let findRunId: string | undefined;
+  let selectedContacts: Array<{search:NonNullable<typeof liveSearch>;personId:string;bucket:RecipientBucket}> | undefined;
   const sources = new Map<string, ReturnType<typeof operationalRepository.listImportedCandidates>[number]["source"]>();
   try {
     sourcingUsage=loadSourcingUsage(operationalRepository,apolloConfig);
@@ -147,13 +151,33 @@ async function renderCandidatesPage({
       for (const candidate of operationalRepository.listImportedCandidates()) sources.set(candidate.id, candidate.source);
     }
     if (live) {
-      const searches = Object.keys(groupErrors).length && !requestedSearches.length ? [] : availablePersonalSearches(operationalRepository, requestedSearches);
+      findRunId = params.findRun ?? (!requestedSearches.length ? latestPersonalFindId(operationalRepository) ?? undefined : undefined);
+      findRun = readPersonalFindResult(operationalRepository,findRunId);
+      const searches = findRun?.target ? findRun.searches.flatMap(id=>readPersonalSearch(operationalRepository,id) ?? []) :
+        Object.keys(groupErrors).length && !requestedSearches.length ? [] : availablePersonalSearches(operationalRepository, requestedSearches);
+      Object.assign(groupErrors,findRun?.errors);
       for (const search of searches) for (const group of personalSearchGroups(search)) {
-        if (!groupErrors[group] && (requestedSearches.length || search.matches.some(match => (match.bucket ?? search.bucket) === group))) searchesByGroup[group] = search;
+        if (!groupErrors[group] && (findRun?.target || requestedSearches.length || search.matches.some(match => (match.bucket ?? search.bucket) === group))) searchesByGroup[group] = search;
       }
       liveSearch = (scopedBucket ? searchesByGroup[scopedBucket] : undefined) ?? searches.at(-1);
       for (const draft of readPersonalLocalDrafts(operationalRepository)) drafted.add(personalCandidateId(draft.record.providerRecordId));
-      if (searches.some(search=>search.matches.length)) {
+      if (findRun?.selected) {
+        selectedContacts = [];
+      }
+      if (findRun?.selected?.length && selectedContacts) {
+        const projectRecipient = personalDraftableSearchRecipient(operationalRepository);
+        const verifiedEmails = new Set<string>();
+        for (const {searchId,personId,bucket} of findRun.selected) {
+          const search = readPersonalSearch(operationalRepository,searchId);
+          const match = search?.matches.find(entry=>entry.record.providerRecordId===personId);
+          if (!search || !match) continue;
+          const contact = projectRecipient(search,match);
+          if (!contact || verifiedEmails.has(contact.email.toLowerCase())) continue;
+          verifiedEmails.add(contact.email.toLowerCase());
+          personDetails.set(`${searchId}:${personId}`,contact);
+          selectedContacts.push({search,personId,bucket});
+        }
+      } else if (!selectedContacts && searches.some(search=>search.matches.length)) {
         const projectRecipient = personalDraftableSearchRecipient(operationalRepository);
         for (const search of searches) for (const match of search.matches) {
           const verified = projectRecipient(search,match);
@@ -192,19 +216,22 @@ async function renderCandidatesPage({
   });
   const liveSearchIds = [...new Set(Object.values(searchesByGroup).map(search => search.id))];
   const retainedSearchIds = scopedBucket ? liveSearchIds : [];
-  const searchInitial = liveSearch?.criteria ?? (liveSearch?.goal ? {titles:[liveSearch.goal.role],groups:[liveSearch.bucket],company:liveSearch.goal.companyDomain,industries:liveSearch.industries} : undefined);
+  const searchInitial = findRun?.criteria ?? liveSearch?.criteria ?? (liveSearch?.goal ? {titles:[liveSearch.goal.role],groups:[liveSearch.bucket],company:liveSearch.goal.companyDomain,industries:liveSearch.industries} : live && goal ? {
+    titles:[goal.role],groups:scopedBucket ? [scopedBucket] : [...RECIPIENT_BUCKETS],company:goal.companyDomain,industries,
+  } : undefined);
   const companyChoices = TARGET_COMPANIES.filter(company => company.enabled).map(company => company.canonicalName);
   const liveCounts = Object.fromEntries(RECIPIENT_BUCKETS.map(bucket => [bucket, new Set([
-    ...(searchesByGroup[bucket]?.matches ?? []).filter(match => {
+    ...(selectedContacts ? selectedContacts.filter(entry=>entry.bucket===bucket && !personDetails.get(`${entry.search.id}:${entry.personId}`)?.dismissed)
+      .map(entry=>personalCandidateId(entry.personId)) : (searchesByGroup[bucket]?.matches ?? []).filter(match => {
       const details = personDetails.get(`${searchesByGroup[bucket]?.id}:${match.record.providerRecordId}`);
       return (match.bucket ?? searchesByGroup[bucket]?.bucket) === bucket && details && !details.dismissed;
     })
-      .map(match => personalCandidateId(match.record.providerRecordId)),
+      .map(match => personalCandidateId(match.record.providerRecordId))),
   ]).size])) as RecipientBucketCounts;
   const refresh = live ? <PersonalLiveSearchForm key={
-    `${selectedBucket}:${liveSearch?.id ?? "fresh"}:${params.apolloStatus ?? ""}`
+    `${selectedBucket}:${findRunId ?? liveSearch?.id ?? "fresh"}:${params.apolloStatus ?? ""}`
   } initial={searchInitial} bucket={scopedBucket} available={personalLiveApolloConfigured()} retained={retainedSearchIds} requestId={refreshRequestId} companies={companyChoices}
-    lookupLimit={params.limit && /^\d+$/.test(params.limit) && Number.isSafeInteger(Number(params.limit)) ? Number(params.limit) : undefined}
+    target={findRun?.target}
     industryLabels={Object.fromEntries((searchInitial?.industries ?? []).map(value => [value,personalIndustryLabel(value)]))} /> : (
     <CandidateRefreshControl
       available={metrics?.actionableCapacity??allMetrics?.actionableCapacity??scopedAvailable.length}
@@ -227,7 +254,7 @@ async function renderCandidatesPage({
     />
   );
   const freePage = params.apolloStatus === "personal-apollo-free-page";
-  const result = (live && !freePage ? personalApolloStatus(params.apolloStatus) : null) ??
+  const result = (live && !freePage ? personalApolloStatus(params.apolloStatus ?? findRun?.status) : null) ??
     (
     params.disposition === "skipped"
       ? "Skipped. This person stays out of today’s candidate queue."
@@ -276,6 +303,8 @@ async function renderCandidatesPage({
       status={testbench || process.env.NETWORKPILOT_PERSONAL_MOCK === "true" ? "Simulation" : live ? "Live Apollo · local workspace" : health}
       personalTestbench={testbench || live}
     >
+      {selectedBucket !== "legacy" && findRun?.target && findRun.selected && params.findRun && findRun.selected.length < findRun.target
+        ? <PersonalFindShortfall key={params.findRun} requestId={params.findRun} count={findRun.selected.length} /> : null}
       <CandidatesWorkspace
         key={candidateWorkspaceRouteKey(selectedBucket, earlyCareerOnly, params.findMore === "true")}
         candidates={live && selectedBucket !== "legacy" ? [] : workspaceCandidates}
@@ -300,9 +329,11 @@ async function renderCandidatesPage({
         simulated={testbench}
         live={live}
         liveSearchIds={liveSearchIds}
-        liveResults={(liveSearch || Object.keys(groupErrors).length) && selectedBucket !== "legacy" && live ? (
+        liveFindRunId={findRun?.target ? findRunId : undefined}
+        liveResults={(findRun?.target || liveSearch || Object.keys(groupErrors).length) && selectedBucket !== "legacy" && live ? (
           <LiveApolloResults byGroup={searchesByGroup} drafted={drafted} details={personDetails} viewBucket={selectedBucket}
-            retained={liveSearchIds} errors={groupErrors} freePage={freePage} />
+            retained={liveSearchIds} errors={groupErrors} freePage={freePage} selected={selectedContacts}
+            findRunId={findRun?.target ? findRunId : undefined} groupsSearched={findRun?.criteria?.groups} />
         ) : null}
       />
     </NetworkCommandShell>

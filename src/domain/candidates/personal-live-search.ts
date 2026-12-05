@@ -6,7 +6,10 @@ import { AUTHORITATIVE_OPERATING_COMPANY_DOMAINS } from "@/domain/targeting/auth
 import { TARGET_COMPANIES } from "@/domain/targeting";
 import { personalIndustryFilters, personalIndustryMatches, type PersonalIndustryFilter } from "./personal-industries";
 
-export const DEFAULT_PERSONAL_LOOKUPS = 3;
+export const DEFAULT_PERSONAL_TARGET = 5;
+export const MAX_PERSONAL_TARGET = 25;
+export const PERSONAL_SEARCH_PAGES_PER_GROUP = 3;
+export const personalLookupAllowance = (target: number) => target * 2;
 
 export interface PersonalLiveSearchCriteria {
   titles: string[];

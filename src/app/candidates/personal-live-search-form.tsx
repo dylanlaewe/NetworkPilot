@@ -4,7 +4,7 @@ import {useEffect, useId, useState, type KeyboardEvent} from "react";
 import {useFormStatus} from "react-dom";
 import { BUCKET_LABELS, RECIPIENT_BUCKETS, type RecipientBucket } from "@/domain/recipient-buckets";
 import { PERSONAL_TARGET_ROLES } from "@/domain/candidates/personal-discovery";
-import { DEFAULT_PERSONAL_LOOKUPS, normalizeSearchText, type PersonalLiveSearchCriteria } from "@/domain/candidates/personal-live-search";
+import { DEFAULT_PERSONAL_TARGET, MAX_PERSONAL_TARGET, PERSONAL_SEARCH_PAGES_PER_GROUP, personalLookupAllowance, normalizeSearchText, type PersonalLiveSearchCriteria } from "@/domain/candidates/personal-live-search";
 import type {PersonalReferenceChoice} from "@/domain/candidates/reference-catalog";
 import { searchLivePersonalCandidates } from "@/app/personal-apollo-actions";
 import styles from "./candidates-command.module.css";
@@ -106,11 +106,15 @@ function SearchSubmit() {
   return <button className={`${transaction.primary} ${styles.livePrimary}`} disabled={pending}>{pending ? "Finding people…" : "Find people"}</button>;
 }
 
-export function PersonalLiveSearchForm({ initial, bucket, available, requestId, retained, companies, industryLabels, lookupLimit }: {
+export function PersonalLiveSearchForm({ initial, bucket, available, requestId, retained, companies, industryLabels, target }: {
   initial?: PersonalLiveSearchCriteria; bucket?: RecipientBucket; available: boolean; requestId: string; retained: string[]; companies: string[];
   industryLabels: Readonly<Record<string,string>>;
-  lookupLimit?: number;
+  target?: number;
 }) {
+  const initialTarget = target ?? DEFAULT_PERSONAL_TARGET;
+  const presets = [1,3,5,10];
+  const [custom,setCustom] = useState(!presets.includes(initialTarget));
+  const [desired,setDesired] = useState(String(initialTarget));
   if (!available) return <p role="status">Apollo is unavailable. Check the connection in Settings.</p>;
   const selected = initial?.groups ?? RECIPIENT_BUCKETS;
   const initialCompanies = initial?.companies ?? (initial?.company ? [initial.company] : []);
@@ -133,8 +137,21 @@ export function PersonalLiveSearchForm({ initial, bucket, available, requestId, 
     </div>
     <div className={styles.personalSearchActions}>
       <div>
-        <label>Maximum new work-email lookups <input name="limit" type="number" min={0} step={1} required defaultValue={lookupLimit ?? DEFAULT_PERSONAL_LOOKUPS} aria-describedby="personal-apollo-credit-help" /></label>
-        <p id="personal-apollo-credit-help">Up to one included Apollo lead credit per lookup, shared across the selected groups. Choose 0 to use only previously verified contacts.</p>
+        <label>People to find <select name={custom ? undefined : "target"} value={custom ? "custom" : desired}
+          onChange={event=>{
+            const value = event.target.value;
+            setCustom(value === "custom");
+            if (value !== "custom") setDesired(value);
+          }} aria-describedby="personal-apollo-credit-help">
+          {presets.map(count=><option key={count} value={count}>{count}</option>)}
+          <option value="custom">Custom</option>
+        </select></label>
+        {custom ? <label>Custom target <input name="target" type="number" min={1} max={MAX_PERSONAL_TARGET} step={1} required value={desired}
+          onChange={event=>setDesired(event.target.value)} aria-describedby="personal-apollo-credit-help" /></label> : null}
+        <p id="personal-apollo-credit-help">Across all selected groups. Reuses verified contacts first, then checks up to {PERSONAL_SEARCH_PAGES_PER_GROUP} result pages per group.
+          {/^\d+$/.test(desired) && Number(desired)>=1 && Number(desired)<=MAX_PERSONAL_TARGET
+            ? ` Up to ${personalLookupAllowance(Number(desired))} new lookups and included Apollo credits total. A lookup can use a credit even if no usable email is returned.`
+            : ` Choose 1–${MAX_PERSONAL_TARGET} people to see the maximum credit use.`}</p>
       </div>
       <SearchSubmit />
     </div>

@@ -359,7 +359,7 @@ describe("isolated Personal Apollo operations", () => {
     const wire = transport(...Array.from({length:5},()=>response({people:[...people,extra],total_entries:30})), balance(0),
       ...matches.flatMap((p,i)=>[response({person:{...p,last_name:"Example",email:`verified-${i}@fixture-labs.example`,email_status:"verified"}}),balance(i+1)]),
       response({people:[],total_entries:30}));
-    const request = {requestId:"one-click-all-groups",criteria,max:3};
+    const request = {requestId:"one-click-all-groups",criteria,target:3};
     const inFlight = findPersonalPeople(repository,request,wire);
     await expect(findPersonalPeople(repository,request,wire)).resolves.toMatchObject({status:"personal-apollo-search-in-progress"});
     const run = await inFlight;
@@ -374,43 +374,91 @@ describe("isolated Personal Apollo operations", () => {
     expect(wire.request.mock.calls.filter(([r])=>r.path.endsWith("/match")).map(([r])=>r.body)).toEqual(matches.map(p=>expect.objectContaining({id:p.id})));
     expect(wire.request.mock.calls.slice(0,5).every(([r])=>JSON.stringify(r.body).includes('"contact_email_status":["verified"]'))).toBe(true);
     await expect(findPersonalPeople(repository,request,wire)).resolves.toEqual(run);
-    await expect(findPersonalPeople(repository,{...request,max:4},wire)).rejects.toThrow("request-conflict");
+    await expect(findPersonalPeople(repository,{...request,target:4},wire)).rejects.toThrow("request-conflict");
     expect(wire.request).toHaveBeenCalledTimes(12);
     await searchPersonalApollo(repository,{id:"one-click-next-free",previous:pages[1].id},wire);
     expect(wire.request).toHaveBeenCalledTimes(13);
     expect(personalLiveUsage(repository).enrichments).toBe(3);
   });
 
-  it("handles no matches, a zero-credit selection, and cached identities without a balance or enrichment call", async () => {
+  it("handles no matches and fills a target from cached identities without provider requests", async () => {
     const criteria = parsePersonalLiveCriteria({title:"Product Analyst",groups:["peers"],company:"",industries:[],targetRoles:true});
-    const wire = transport(response({people:[]}),response({people:[person]}));
-    const empty = await findPersonalPeople(repository,{requestId:"one-click-empty",criteria,max:3},wire);
+    const wire = transport(response({people:[]}));
+    const empty = await findPersonalPeople(repository,{requestId:"one-click-empty",criteria,target:3},wire);
     expect(readPersonalSearch(repository,empty.searches[0])?.matches).toEqual([]);
-    await findPersonalPeople(repository,{requestId:"one-click-cached-only",criteria,max:0},wire);
-    expect(wire.request).toHaveBeenCalledTimes(2);
+    expect(empty).toMatchObject({selected:[],status:"personal-apollo-no-people-matched"});
+    expect(wire.request).toHaveBeenCalledTimes(1);
 
     vi.stubEnv("NETWORKPILOT_PERSONAL_MOCK","true");
-    const rehearsed = await findPersonalPeople(repository,{requestId:"one-click-rehearsal",criteria,max:3});
+    const rehearsed = await findPersonalPeople(repository,{requestId:"one-click-rehearsal",criteria,target:3});
     const page = readPersonalSearch(repository,rehearsed.searches[0])!;
     expect(personalDraftableSearchRecipient(repository)(page,page.matches[0])).toMatchObject({email:"riley@research.example"});
-    const cacheWire = transport(response({people:[{...person,id:"personal-mock-product",organization:{name:"Fictional Research Lab"}}]}));
-    const cached = await findPersonalPeople(repository,{requestId:"one-click-reuse",criteria:{...criteria,companies:["research.example"]},max:3},cacheWire);
+    const cacheWire = transport();
+    const cached = await findPersonalPeople(repository,{requestId:"one-click-reuse",criteria:{...criteria,companies:["research.example"]},target:1},cacheWire);
     expect(cached.status).toBeUndefined();
-    const cachedPage = readPersonalSearch(repository,cached.searches[0])!;
+    expect(cached.selected).toHaveLength(1);
+    const cachedPage = readPersonalSearch(repository,cached.selected![0].searchId)!;
     expect(personalDraftableSearchRecipient(repository)(cachedPage,cachedPage.matches[0])?.email).toBe("riley@research.example");
     expect(createPersonalLocalDraft(repository,{searchId:cachedPage.id,personId:"personal-mock-product",requireVerified:true})).toBe("zz-import:apollo:personal-mock-product");
-    expect(cacheWire.request).toHaveBeenCalledTimes(1);
+    expect(cacheWire.request).not.toHaveBeenCalled();
   });
 
   it("stops a Find People request on a provider 429 and never retries it on replay", async () => {
     const criteria = parsePersonalLiveCriteria({title:"Product Analyst",groups:["peers","managers"],company:"",industries:[],targetRoles:true});
     const wire = transport(response({people:[person]}),response({people:[{...person,id:"one-click-manager",title:"Product Analytics Manager"}]}),
       response(credit),response({},429,{"retry-after":"120"}),response(credit));
-    const request = {requestId:"one-click-limited",criteria,max:3};
+    const request = {requestId:"one-click-limited",criteria,target:3};
     const result = await findPersonalPeople(repository,request,wire);
     expect(result.status).toBe("provider-rate-limited");
     await expect(findPersonalPeople(repository,request,wire)).resolves.toEqual(result);
     expect(wire.request).toHaveBeenCalledTimes(5);
     expect(personalLiveUsage(repository).enrichments).toBe(1);
+  });
+
+  it("fills five after unusable lookups on the first page, a confirmed no-match, and a second page", async () => {
+    const candidates = Array.from({length:8},(_,i)=>({...person,id:`target-candidate-${i}`,first_name:`Candidate${i}`}));
+    const criteria = parsePersonalLiveCriteria({title:"Product Analyst",groups:["peers"],company:"",industries:[],targetRoles:true});
+    const balance = (used:number) => response({...credit,credit_usage_stats:{lead_credit:{limit:10,consumed:used,left_over:10-used}}});
+    const enriched = (i:number, verified=true) => response({person:{...candidates[i],last_name:"Example",email:verified?`candidate${i}@fixture-labs.example`:undefined,email_status:verified?"verified":"unavailable"},credits_consumed:1});
+    const wire = transport(response({people:candidates.slice(0,4),total_entries:28}),balance(0),
+      enriched(0,false),balance(1),response({person:null}),balance(1),enriched(2),balance(2),enriched(3),balance(3),
+      response({people:[candidates[2],...candidates.slice(4)],total_entries:28}),balance(3),
+      enriched(4),balance(4),enriched(5),balance(5),enriched(6),balance(6));
+    const run = await findPersonalPeople(repository,{requestId:"fill-five-candidates",criteria,target:5},wire);
+    expect(run.status).toBeUndefined();
+    expect(run.selected?.map(candidate=>candidate.personId)).toEqual([2,3,4,5,6].map(i=>candidates[i].id));
+    expect(run.searches.map(id=>readPersonalSearch(repository,id)?.page)).toEqual([1,2]);
+    expect(wire.request.mock.calls.filter(([r])=>r.path.endsWith("/match"))).toHaveLength(7);
+    expect(personalLiveUsage(repository)).toMatchObject({enrichments:7,confirmed:6,requiresReconciliation:false});
+  });
+
+  it("returns a partial target and gives up at the shared lookup allowance", async () => {
+    const candidates = Array.from({length:5},(_,i)=>({...person,id:`shortfall-candidate-${i}`}));
+    const criteria = parsePersonalLiveCriteria({title:"Product Analyst",groups:["peers"],company:"",industries:[],targetRoles:true});
+    const balance = (used:number) => response({...credit,credit_usage_stats:{lead_credit:{limit:10,consumed:used,left_over:10-used}}});
+    const wire = transport(response({people:candidates,total_entries:40}),balance(0),
+      ...candidates.slice(0,4).flatMap((candidate,i)=>[response({person:{...candidate,last_name:"Example",email:i===0?"one@fixture-labs.example":undefined,email_status:i===0?"verified":"unavailable"},credits_consumed:1}),balance(i+1)]));
+    const run = await findPersonalPeople(repository,{requestId:"target-shortfall",criteria,target:2},wire);
+    expect(run.selected).toHaveLength(1);
+    expect(run.status).toBe("personal-apollo-lookup-allowance-reached");
+    expect(run.searches).toHaveLength(1);
+    expect(personalLiveUsage(repository).enrichments).toBe(4);
+  });
+
+  it("keeps previously verified recipients when Apollo stops and never explores a fourth page", async () => {
+    const criteria = parsePersonalLiveCriteria({title:"Product Analyst",groups:["peers"],company:"",industries:[],targetRoles:true});
+    const sparse = transport(...Array.from({length:3},()=>response({people:[],total_entries:1000})));
+    const limited = await findPersonalPeople(repository,{requestId:"target-page-bound",criteria,target:5},sparse);
+    expect(limited).toMatchObject({selected:[],status:"personal-apollo-page-allowance-reached"});
+    expect(sparse.request).toHaveBeenCalledTimes(3);
+
+    vi.stubEnv("NETWORKPILOT_PERSONAL_MOCK","true");
+    await findPersonalPeople(repository,{requestId:"target-seed-verified",criteria,target:1});
+    vi.stubEnv("NETWORKPILOT_PERSONAL_MOCK","false");
+    const denied = transport(response({},403));
+    const result = await findPersonalPeople(repository,{requestId:"target-provider-denied",criteria,target:5},denied);
+    expect(result.selected).toHaveLength(1);
+    expect(result.errors).toEqual({peers:"provider-authorization-failed"});
+    expect(denied.request).toHaveBeenCalledTimes(1);
   });
 });

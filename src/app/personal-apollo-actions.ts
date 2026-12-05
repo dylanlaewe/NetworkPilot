@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
-import { DEFAULT_PERSONAL_LOOKUPS, parsePersonalLiveCriteria } from "@/domain/candidates/personal-live-search";
+import { DEFAULT_PERSONAL_TARGET, parsePersonalLiveCriteria } from "@/domain/candidates/personal-live-search";
 import { RECIPIENT_BUCKETS } from "@/domain/recipient-buckets";
 import {
   createPersonalLocalDraft, findPersonalPeople, openPersonalLive, personalApolloErrorCode, refreshPersonalApolloBalance,
@@ -66,16 +66,12 @@ export async function searchLivePersonalCandidates(form: FormData) {
         title: form.getAll("title").map(String).join("\n"), groups: view === "all" ? form.getAll("groups").map(String) : [view],
         company: "", companies: form.getAll("company").map(String), industries: form.getAll("industry").map(String), targetRoles: true,
       });
-      const count = form.get("limit");
-      const max = count === null ? DEFAULT_PERSONAL_LOOKUPS : String(count).trim() ? Number(count) : NaN;
-      const result = await findPersonalPeople(repository, {requestId,criteria,max});
-      const selectedSearches = [...retained, ...result.searches];
+      const count = form.get("target");
+      const target = count === null ? DEFAULT_PERSONAL_TARGET : /^\d+$/.test(String(count)) ? Number(count) : NaN;
+      const result = await findPersonalPeople(repository, {requestId,criteria,target});
       query.delete("liveSearch");
-      [...new Set(selectedSearches)].slice(-8).forEach(id => query.append("liveSearch", id));
-      for (const [group,code] of Object.entries(result.errors)) query.append("groupError", `${group}:${code}`);
-      if (result.status) query.set("apolloStatus",result.status);
-      else if (max === 0) query.set("apolloStatus","personal-apollo-free-page");
-      if (Number.isSafeInteger(max) && max >= 0) query.set("limit",String(max));
+      if (result.target) query.set("findRun",requestId);
+      else if (result.status) query.set("apolloStatus",result.status);
     }
   } catch (error) {
     if (previous) query.append("liveSearch", previous);
@@ -96,7 +92,9 @@ export async function createLivePersonalDraft(form: FormData) {
   finally { repository.close(); }
   if (!id) {
     const query = new URLSearchParams({ bucket: viewBucket(form.get("returnBucket")), findMore: "true", apolloStatus: status ?? "" });
-    appendRetainedSearches(query, form, searchId);
+    const run = String(form.get("findRun") ?? "");
+    if (/^[a-f0-9-]{36}$/i.test(run)) query.set("findRun",run);
+    else appendRetainedSearches(query, form, searchId);
     redirect(`/candidates?${query}`);
   }
   revalidatePath("/drafts");
