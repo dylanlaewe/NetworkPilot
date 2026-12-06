@@ -187,10 +187,15 @@ async function manualProfile(page, origin, demo) {
   await heading(page,"What would you like to do?").waitFor();
   assert.equal(await heading(page,"What would you like to do?").evaluate(element => getComputedStyle(element.closest("section")).animationName),"none");
   const job = page.getByRole("checkbox", {name:"Find a job",exact:true});
+  await job.waitFor();
+  await page.waitForFunction(() => {
+    const field = Array.from(document.querySelectorAll('input[type="checkbox"]')).find(input => input.labels[0]?.textContent?.trim() === "Find a job");
+    return field && !field.matches(":disabled");
+  });
   await job.focus();
   assert.equal(await job.evaluate(element => getComputedStyle(element).outlineWidth),"3px");
-  await page.keyboard.press("Space");
-  assert(await job.isChecked());
+  await job.press("Space");
+  assert(await job.isChecked(), "Find a job toggles from the keyboard");
   await auditCheckbox(job,{reduced:true});
   await page.getByRole("checkbox", {name:"Grow my network",exact:true}).check();
   await field(page,"Another goal (optional)").fill("Understand logistics planning");
