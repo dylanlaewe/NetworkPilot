@@ -1,0 +1,32 @@
+.accent {
+  position: relative;
+  isolation: isolate;
+}
+.accent::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(circle, #c5d1ff 1px, transparent 1.6px) 0 0 / 26px 23px,
+    radial-gradient(circle, #7996ff 1px, transparent 1.6px) 8px 10px / 38px 31px,
+    linear-gradient(111deg, transparent 26%, #8eacff 50%, transparent 73%) 0 0 / 210% 100%;
+  mask-image: linear-gradient(transparent 72%, #000 96%);
+  transition: opacity 120ms ease;
+}
+.accent:is(:hover, :focus-visible):not(:disabled)::after {
+  opacity: .65;
+  animation: trace 2.1s linear infinite;
+}
+@keyframes trace {
+  to { background-position: 26px 23px, 46px 41px, 210% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .accent::after { transition: none; }
+  .accent:is(:hover, :focus-visible):not(:disabled)::after { animation: none; }
+}
+@media (forced-colors: active) {
+  .accent::after { display: none; }
+}

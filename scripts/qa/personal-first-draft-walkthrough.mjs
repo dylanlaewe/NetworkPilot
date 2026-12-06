@@ -201,14 +201,19 @@ async function walkthrough(browser, job, index, runId) {
     await next("Which industries interest you?");
     await next("What are you doing now?");
     await field(page,"Name").fill(name);
-    if (job.intake === "manual") await field(page,"Current role or degree (optional)").fill("Fictional career learner");
-    await next("What work are you proud of?");
+    if (job.intake === "manual") await field(page,"Profile headline (optional)").fill("Fictional career learner");
+    await next("School and degree");
+    await next("Work experience");
     if (job.group === "manager" && job.intake === "manual") {
       await field(page, "Project or strength (optional)").fill(project);
       await check(page, "Allow new drafts to use this fact when relevant.").check();
       actions.push("Approve one fact");
     }
-    await next("Review your profile");
+    await next("Add a résumé");
+    await tap(button(page,"Skip for now"), "Skip résumé upload");
+    await heading(page,"Get information from ChatGPT or Claude").waitFor();
+    await tap(button(page,"Skip for now"), "Skip external import");
+    await heading(page,"Review your profile").waitFor();
     if (job.intake !== "manual") {
       await check(page, "I built a reporting dashboard with SQL.").check();
       actions.push("Approve one fact");

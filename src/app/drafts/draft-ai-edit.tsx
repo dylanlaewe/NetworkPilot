@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import type { PersonalDraftCopy } from "@/application/personal-profile/draft-copy";
 import { parseDraftEditInstruction } from "@/application/personal-profile/draft-edit-plan";
+import motion from "../ui/ai-accent.module.css";
 import { LoadingTiles } from "../ui/loading-tiles";
 import styles from "./drafts-workspace.module.css";
 
@@ -52,7 +53,7 @@ export function DraftAIEditControl({ model, candidateId, snapshotId, revision, e
   }
 
   return <details ref={details} className={styles.draftIntent}>
-    <summary>Edit with AI</summary>
+    <summary className={motion.accent}>Edit with AI</summary>
     <div className={styles.draftIntentPanel}>
       {model.mode === "unavailable" ? <p>Set up a model in <Link href="/personal-info">Personal Info</Link> to preview AI wording edits.</p> : <>
         <p>{model.mode === "openai"

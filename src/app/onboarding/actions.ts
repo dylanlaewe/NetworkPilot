@@ -36,18 +36,23 @@ export async function suggestOnboardingProfile(text: string, consent: boolean, i
   const result = await suggestCareerProfile(text, consent);
   if (!("suggestions" in result) || !result.suggestions) return { error: result.error ?? "No suggestions were available." } as const;
   const { headline, preferences } = result.suggestions;
-  const progress: OnboardingProgress = { step: "goal", usedAI: true, projectApproved: current.projectApproved, fields: {
+  const hasGoal = current.fields.findJob || current.fields.growNetwork || current.fields.customGoal;
+  const progress: OnboardingProgress = { ...current, step: "goal", usedAI: true, fields: {
     ...current.fields,
-    headline: headline || current.fields.headline,
-    targetRoles: preferences.roles.length ? preferences.roles.join(", ") : current.fields.targetRoles,
-    findJob: current.fields.findJob || preferences.findJob,
-    growNetwork: current.fields.growNetwork || preferences.growNetwork,
-    voice: preferences.voice ?? current.fields.voice,
-    approvedFacts: [],
+    headline: current.fields.headline || headline,
+    targetRoles: current.fields.targetRoles || preferences.roles.join(", "),
+    findJob: hasGoal ? current.fields.findJob : preferences.findJob,
+    growNetwork: hasGoal ? current.fields.growNetwork : preferences.growNetwork,
+    voice: current.fields.voice ?? preferences.voice,
   } };
-  const facts = result.suggestions.facts.map(({ evidence, sentence, topics }) => ({ evidence, sentence, topics }));
-  await withIncompleteWorkspace(db => writeOnboarding(db, { progress, facts }));
-  return { progress, facts } as const;
+  const proposed = result.suggestions.facts.map(({ evidence, sentence, topics }) => ({ evidence, sentence, topics }));
+  return withIncompleteWorkspace(db => {
+    const approved = new Set((progress.fields.approvedFacts ?? []).map(fact => fact.evidence));
+    const kept = (readOnboarding(db)?.facts ?? []).filter(fact => approved.has(fact.evidence));
+    const facts = [...new Map([...kept, ...proposed].map(fact => [fact.evidence, fact])).values()].slice(0, 8);
+    writeOnboarding(db, { progress, facts });
+    return { progress, facts } as const;
+  });
 }
 
 export async function finishOnboarding(input: OnboardingProgress) {

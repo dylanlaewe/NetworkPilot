@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { educationDetails, workDetails } from "./career-history";
 import { approvedProfileFact, factFromCareerLine, profileVoices } from "./approved-facts";
 
 export const sourceLimit = 24_000;
@@ -15,6 +16,8 @@ export const profileFields = z.object({
   name: z.string().trim().max(100),
   headline: z.string().trim().max(160),
   background: z.string().trim().max(4000),
+  education: educationDetails.optional(),
+  work: workDetails.optional(),
   targetRoles: z.string().trim().max(500),
   industries: z.array(z.object({ value: z.string().trim().min(1).max(160), label: z.string().trim().min(1).max(160) })).max(6).optional(),
   findJob: z.boolean(),

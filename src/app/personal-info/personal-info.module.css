@@ -193,3 +193,25 @@
 
 .fact { display: grid; gap: 4px; border-top: 1px solid var(--line); padding-block: 9px; }
 .fact p { overflow-wrap: anywhere; }
+
+.careerDetails { border-block: 1px solid var(--line); padding-block: 10px; }
+.careerDetails summary { cursor: pointer; font-weight: 620; padding-block: 8px; }
+.careerDetails fieldset {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: 12px;
+  border: 0;
+  margin: 10px 0 0;
+  padding: 0;
+}
+.careerDetails label { display: grid; align-content: start; gap: 6px; font-size: 14px; }
+.careerDetails :is(input, select) {
+  min-height: 42px;
+  min-width: 0;
+  padding: 8px;
+  font: inherit;
+  border: 1px solid #81838b;
+  background: #fff;
+}
+
+.careerDetails label + select { width: 100%; margin-top: 6px; }

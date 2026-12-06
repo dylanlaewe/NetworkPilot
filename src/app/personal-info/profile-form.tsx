@@ -2,6 +2,8 @@
 
 import { useId, useRef, useState, useTransition } from "react";
 import { PersonalSearchChips } from "../candidates/personal-search-chips";
+import { EducationFields, ExperienceFields } from "./career-history-fields";
+import { educationSummary, workSummary } from "@/application/personal-profile/career-history";
 import { careerStages, emptyProfile, sourceLimit, type ProfileFields } from "@/application/personal-profile/profile";
 import type { ProposedProfileFact } from "@/application/personal-profile/approved-facts";
 import { prepareResume, removeCareerSource, saveCareerProfile, saveCareerSource, suggestCareerProfile } from "./actions";
@@ -184,6 +186,14 @@ export function CareerProfileForm({ profile, model, modelName, retainedText, ret
         <label className={styles.field}>Professional headline<input value={fields.headline} maxLength={160} onChange={(event) => update("headline", event.target.value)} /></label>
         <label className={styles.field}>Background<textarea rows={5} value={fields.background} maxLength={4000} onChange={(event) => update("background", event.target.value)} /></label>
       </fieldset>
+      <details className={styles.careerDetails}>
+        <summary>Education and work experience</summary>
+        <p>{[educationSummary(fields.education), workSummary(fields.work)].filter(Boolean).join(" · ") || "Add your current or most recent details."}</p>
+        <fieldset disabled={busy}>
+          <EducationFields value={fields.education} onChange={value => update("education", value)} />
+          <ExperienceFields value={fields.work} onChange={value => update("work", value)} />
+        </fieldset>
+      </details>
       <fieldset className={styles.goals} disabled={busy}>
         <legend>Facts approved for drafts</legend>
         <p>Confirm each source line you’d like NetworkPilot to use in a relevant message. Saving your profile applies these choices.</p>

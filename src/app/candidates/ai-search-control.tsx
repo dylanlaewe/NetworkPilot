@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useId, useState } from "react";
 import { BrandMark } from "../brand-mark";
+import motion from "../ui/ai-accent.module.css";
 import { LoadingTiles } from "../ui/loading-tiles";
 import { aiSearchGroupNames, type AISearchProposal, type AISearchSetup } from "@/application/personal-profile/search-proposal";
 import styles from "./candidates-command.module.css";
@@ -51,7 +52,7 @@ export function AISearchControl({ setup, onRequest, onComplete, onPrepare }: Pro
   }
 
   return <div className={styles.aiSearch}>
-    <button type="button" data-ai-search-trigger className={styles.aiSearchTrigger}
+    <button type="button" data-ai-search-trigger className={`${styles.aiSearchTrigger} ${motion.accent}`}
       aria-expanded={open} aria-controls={panel} onClick={() => setOpen((value) => !value)}>
       <BrandMark size={19} />
       Search with AI
