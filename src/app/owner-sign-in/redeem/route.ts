@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { demoLoginConfigured } from "@/infrastructure/personal/demo-login";
 import { privateWorkspaceEnabled, openPrivateWorkspace, redeemOwnerUnlock, sessionSeconds } from "@/infrastructure/personal/owner-store";
+import { readProfile } from "@/infrastructure/personal/profile-storage";
 import { requirePrivateOrigin } from "@/infrastructure/personal/owner-request";
 
 export async function POST(request: Request) {
@@ -26,7 +27,7 @@ export async function POST(request: Request) {
     try {
       const session = redeemOwnerUnlock(db, token);
       if (!session) return NextResponse.redirect(new URL("/owner-sign-in?error=expired", workspace.origin), 303);
-      const response = NextResponse.redirect(new URL("/personal-info", workspace.origin), 303);
+      const response = NextResponse.redirect(new URL(readProfile(db) ? "/personal-info" : "/onboarding", workspace.origin), 303);
       response.cookies.set(workspace.cookie, session, { httpOnly: true, sameSite: "strict", path: "/", maxAge: sessionSeconds });
       return response;
     } finally {

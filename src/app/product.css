@@ -87,9 +87,71 @@ html body[data-personal-square="true"] :where(*:not(svg, svg *), *::before, *::a
 
 html body[data-personal-square="true"] [data-ai-search-trigger] { border-radius: 999px !important; }
 
-html body[data-personal-square="true"] [data-cutout-checkbox],
-html body[data-personal-square="true"] [data-cutout-checkbox]::before {
-  clip-path: polygon(4% 10%, 11% 0%, 69% 0%, 100% 29%, 100% 90%, 90% 100%, 29% 100%, 0% 71%) !important;
+html body[data-personal-square="true"] input[type="checkbox"] {
+  appearance: none;
+  display: inline-grid;
+  position: relative;
+  place-items: center;
+  inline-size: 18px;
+  block-size: 18px;
+  flex: 0 0 18px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  vertical-align: text-bottom;
+  cursor: pointer;
+  --checkbox-outline: #191a1d;
+  --checkbox-fill: #fcfcfa;
+  --checkbox-cutout: polygon(4% 10%, 11% 0%, 69% 0%, 100% 29%, 100% 90%, 90% 100%, 29% 100%, 0% 71%);
+  transition: transform 130ms ease, opacity 130ms ease;
+}
+html body[data-personal-square="true"] input[type="checkbox"]::before,
+html body[data-personal-square="true"] input[type="checkbox"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--checkbox-outline);
+  clip-path: var(--checkbox-cutout) !important;
+  pointer-events: none;
+}
+html body[data-personal-square="true"] input[type="checkbox"]::after {
+  inset: 2px;
+  background: var(--checkbox-fill);
+}
+html body[data-personal-square="true"] input[type="checkbox"]:is(:checked, :indeterminate) {
+  --checkbox-outline: #3d5af1;
+  --checkbox-fill: #fff;
+}
+html body[data-personal-square="true"] input[type="checkbox"]:checked::after {
+  inset: 3px;
+  clip-path: polygon(12% 51%, 29% 67%, 80% 15%, 94% 29%, 29% 94%, 0% 64%) !important;
+}
+html body[data-personal-square="true"] input[type="checkbox"]:indeterminate::after {
+  inset: 8px 4px;
+  clip-path: none !important;
+}
+html body[data-personal-square="true"] input[type="checkbox"]:focus-visible {
+  outline: 3px solid #3d5af1;
+  outline-offset: 3px;
+}
+html body[data-personal-square="true"] input[type="checkbox"]:disabled {
+  opacity: .55;
+  cursor: default;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html body[data-personal-square="true"] :is(label:hover input[type="checkbox"], input[type="checkbox"]:hover):not(:disabled) {
+    transform: translateY(-1px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body[data-personal-square="true"] input[type="checkbox"] { transition: none; }
+}
+@media (forced-colors: active) {
+  html body[data-personal-square="true"] input[type="checkbox"] { appearance: auto; }
+  html body[data-personal-square="true"] input[type="checkbox"]::before,
+  html body[data-personal-square="true"] input[type="checkbox"]::after { content: none; }
+  html body[data-personal-square="true"] input[type="checkbox"]:focus-visible { outline-color: Highlight; }
 }
 
 html body[data-personal-square="true"] input[type="radio"] {

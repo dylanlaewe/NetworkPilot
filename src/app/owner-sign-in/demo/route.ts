@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { demoLoginConfigured, submitDemoCredentials } from "@/infrastructure/personal/demo-login";
 import { openPrivateWorkspace, sessionSeconds } from "@/infrastructure/personal/owner-store";
+import { readProfile } from "@/infrastructure/personal/profile-storage";
 import { requirePrivateOrigin } from "@/infrastructure/personal/owner-request";
 
 export async function POST(request: Request) {
@@ -30,7 +31,7 @@ export async function POST(request: Request) {
         intent, username: form.get("username") ?? "", password: form.get("password") ?? "", repeated: form.get("repeat") ?? "",
       });
       if ("error" in result) return redirect(`/owner-sign-in?error=${result.error}`);
-      const response = redirect(intent === "create" ? "/personal-info" : "/drafts");
+      const response = redirect(readProfile(db) ? "/drafts" : "/onboarding");
       response.cookies.set(workspace.cookie, result.session, {
         httpOnly: true, sameSite: "strict", path: "/", maxAge: sessionSeconds,
       });

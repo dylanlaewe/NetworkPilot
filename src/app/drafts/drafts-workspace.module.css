@@ -270,6 +270,12 @@
   font-weight: 650;
   cursor: pointer;
 }
+.draftIntent[data-personal-wording]:not([open]) {
+  border: 0;
+  border-top: 1px solid var(--line, #d2d2d6);
+  margin-bottom: 0;
+}
+.draftIntent[data-personal-wording]:not([open]) summary { padding-inline: 0; }
 .draftIntent summary small, .draftIntentFields small { margin-inline-start: 6px; color: #53565e; font-weight: 400; }
 .draftIntentPanel { display: grid; gap: 10px; padding: 0 13px 13px; }
 .draftIntentPanel p { margin: 0; max-width: 70ch; }

@@ -16,6 +16,7 @@ export const profileFields = z.object({
   headline: z.string().trim().max(160),
   background: z.string().trim().max(4000),
   targetRoles: z.string().trim().max(500),
+  industries: z.array(z.object({ value: z.string().trim().min(1).max(160), label: z.string().trim().min(1).max(160) })).max(6).optional(),
   findJob: z.boolean(),
   stage: z.union([z.literal(""), z.enum(stageIds)]),
   growNetwork: z.boolean(),

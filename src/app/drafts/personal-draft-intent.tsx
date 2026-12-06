@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import type { RecipientBucket } from "@/domain/recipient-buckets";
 import {
-  allowedPersonalDraftIntents, type PersonalDraftChoice, type PersonalDraftCopy,
+  allowedPersonalDraftIntents, personalAskAvailable, type PersonalDraftChoice, type PersonalDraftCopy,
 } from "@/application/personal-profile/draft-copy";
 import { previewLivePersonalDraft } from "@/app/personal-apollo-actions";
 import styles from "./drafts-workspace.module.css";
@@ -57,8 +57,8 @@ export function PersonalDraftIntentControl({ candidateId, snapshotId, bucket, in
     }
   }
 
-  return <details ref={disclosure} className={styles.draftIntent}>
-    <summary>Draft intent <small>{currentIntent?.label}</small></summary>
+  return <details ref={disclosure} data-personal-wording className={styles.draftIntent}>
+    <summary>More wording options <small>{currentIntent?.label}</small></summary>
     <div className={styles.draftIntentPanel}>
       <p>Preview a new subject and message. Use the preview to replace the editor text, then save it when you’re ready.</p>
       <div className={styles.draftIntentFields}>
@@ -75,7 +75,7 @@ export function PersonalDraftIntentControl({ candidateId, snapshotId, bucket, in
             const next = selection.asks.find(({ id }) => id === event.currentTarget.value);
             if (next) change({ ...choice, ask: next.id });
           }}>
-            {selection.asks.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+            {selection.asks.filter(({ id }) => personalAskAvailable(bucket, id)).map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
           </select>
         </label>
         <label>Target role <small>Optional</small>

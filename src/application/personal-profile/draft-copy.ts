@@ -5,14 +5,18 @@ import type { ProfileFields } from "./profile";
 
 export const personalDraftIntents = [
   { id: "recruiter", label: "Recruiter outreach", asks: [
+    { id: "candidate-criteria", label: "10-minute conversation about candidate criteria" },
     { id: "hiring-updates", label: "Which job title to watch" },
     { id: "recruiting-chat", label: "15-minute chat about recruiting" },
   ] },
   { id: "peer", label: "Peer networking", asks: [
+    { id: "first-role", label: "First role and one skill to learn" },
     { id: "getting-started", label: "One tip for getting started" },
     { id: "peer-chat", label: "15-minute chat about the work" },
   ] },
   { id: "leadership", label: "Leadership guidance", asks: [
+    { id: "first-contribution", label: "What helps a new hire contribute early" },
+    { id: "management-transition", label: "Moving from individual contributor to manager" },
     { id: "leadership-advice", label: "One piece of career advice" },
     { id: "leadership-chat", label: "15-minute chat about their career path" },
   ] },
@@ -81,10 +85,12 @@ function leadershipBucket(bucket: RecipientBucket) {
   return bucket === "managers" || bucket === "executives" || bucket === "ceos";
 }
 
-export function defaultPersonalDraftChoice(bucket: RecipientBucket): PersonalDraftChoice {
-  if (bucket === "recruiters") return { intent: "recruiter", ask: "hiring-updates" };
+export function defaultPersonalDraftChoice(bucket: RecipientBucket, profile?: ProfileFields): PersonalDraftChoice {
+  if (bucket === "recruiters") return { intent: "recruiter", ask: "candidate-criteria" };
+  if (bucket === "managers" && profile?.findJob && ["early-career", "career-change", "returning"].includes(profile.stage))
+    return { intent: "leadership", ask: "first-contribution" };
   if (leadershipBucket(bucket)) return { intent: "leadership", ask: "leadership-advice" };
-  return { intent: "peer", ask: "getting-started" };
+  return { intent: "peer", ask: "first-role" };
 }
 
 export function allowedPersonalDraftIntents(bucket: RecipientBucket) {
@@ -97,15 +103,19 @@ export function allowedPersonalDraftIntents(bucket: RecipientBucket) {
 
 export function isPersonalDraftChoiceAvailable(bucket: RecipientBucket, choice: PersonalDraftChoice) {
   return allowedPersonalDraftIntents(bucket).some(({ id, asks }) =>
-    id === choice.intent && (asks.some(({ id: ask }) => ask === choice.ask) ||
+    id === choice.intent && (asks.some(({ id: ask }) => ask === choice.ask && personalAskAvailable(bucket, ask)) ||
       (id === "referral" && choice.ask === "future-referral")));
+}
+
+export function personalAskAvailable(bucket: RecipientBucket, ask: PersonalDraftAsk) {
+  return (ask !== "management-transition" && ask !== "first-contribution") || bucket === "managers";
 }
 
 const leadershipCopy = {
   managers: {
-    subject: "A question about moving into management",
-    reason: "I’m interested in how people make the move from individual contributor to manager.",
-    ask: "Could you share one skill you’d focus on before taking a first management role?",
+    subject: "A question about your work",
+    reason: "",
+    ask: "Could you share one skill that helps someone do this work well?",
   },
   executives: {
     subject: "A question about growing into leadership",
@@ -121,6 +131,8 @@ const leadershipCopy = {
 
 function askFor(choice: PersonalDraftChoice, recipient: PersonalCopyContext, role: string, company: string, earlyCareer: boolean) {
   switch (choice.ask) {
+    case "candidate-criteria":
+      return "Would you have 10 minutes sometime to talk about what you look for in candidates?";
     case "hiring-updates":
       return role && earlyCareer ? "Could you suggest one title an early-career applicant should watch for?"
         : role ? "Could you suggest a job title to look for on your careers page?"
@@ -131,6 +143,13 @@ function askFor(choice: PersonalDraftChoice, recipient: PersonalCopyContext, rol
       return earlyCareer
         ? "Would you have 15 minutes to talk about how you got started?"
         : "Would you have 15 minutes to talk about what the work is like day to day?";
+    case "first-role":
+      return "Could you share how you landed your first role and which skill from your day-to-day work you’d learn first?";
+    case "first-contribution":
+      return role ? `Could you share what helps someone new to a ${role} role contribute early?` :
+        "Could you share what helps someone new to this work contribute early?";
+    case "management-transition":
+      return "Could you share one skill you’d focus on before taking a first management role?";
     case "getting-started":
       return "Could you suggest one skill from your day-to-day work that’s worth learning first?";
     case "leadership-advice": {
@@ -168,7 +187,7 @@ export function renderPersonalDraftCopy(input: {
   const sender = clean(profile?.name ?? "");
   const closing = profile?.voice === "warm" ? "Thank you" : "Thanks";
   const signOff = namePattern.test(sender) && safeCopyText(sender) ? `${closing},\n${sender}` : "Thanks for your time.";
-  const earlyCareer = profile?.findJob === true && profile.stage === "early-career";
+  const earlyCareer = profile?.stage === "early-career";
   const relevantContext = choice.intent === "recruiter" || choice.intent === "referral" ? role : `${role} ${title}`;
   const fact = relevantApprovedFact(profile?.approvedFacts ?? [], relevantContext)?.sentence;
   const approvedFact = fact && safeCopyText(fact) ? fact : "";
@@ -193,8 +212,18 @@ export function renderPersonalDraftCopy(input: {
       break;
     case "leadership": {
       const lane = leadershipCopy[recipient.bucket as keyof typeof leadershipCopy];
-      subject = lane.subject;
-      opening = [observedRole, includeCareerStage ? "I’m early in my career." : "", lane.reason].filter(Boolean).join(" ");
+      if (choice.ask === "first-contribution") {
+        subject = role ? shortSubject(`Getting started as ${article(role)} ${role}`, "Getting started in your field") : "Getting started in your field";
+        opening = [observedRole, role
+          ? `I’m looking for ${earlyCareer ? "my first" : "a"} ${role} role.`
+          : earlyCareer ? "I’m looking for my first role in this field." : "I’m looking to do similar work."].filter(Boolean).join(" ");
+      } else if (choice.ask === "management-transition") {
+        subject = "A question about moving into management";
+        opening = [observedRole, "I’m interested in moving from individual contributor to manager."].filter(Boolean).join(" ");
+      } else {
+        subject = lane.subject;
+        opening = [observedRole, includeCareerStage ? "I’m early in my career." : "", lane.reason].filter(Boolean).join(" ");
+      }
       break;
     }
     case "referral":

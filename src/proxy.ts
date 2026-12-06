@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { demoLoginConfigured } from "./infrastructure/personal/demo-login";
+import { readProfile } from "./infrastructure/personal/profile-storage";
 import { openPrivateWorkspace, ownerSessionIsValid, privateWorkspaceEnabled, runtimeWorkspace } from "./infrastructure/personal/owner-store";
 
 export function proxy(request: NextRequest) {
@@ -27,7 +28,15 @@ export function proxy(request: NextRequest) {
       const db = openPrivateWorkspace(workspace.name, "read");
       try {
         if (ownerSessionIsValid(db, token)) {
-          const response = NextResponse.next();
+          const inOnboarding = path === "/onboarding";
+          const eligibleDuringOnboarding = inOnboarding || path === "/owner-sign-in/logout" ||
+            (read && path === "/api/personal/reference");
+          const complete = Boolean(readProfile(db));
+          if (!complete && !eligibleDuringOnboarding && (!read || path.startsWith("/api/")))
+            return new NextResponse("Finish setting up your profile to use the workspace.", { status: 403 });
+          const destination = !complete && !eligibleDuringOnboarding ? "/onboarding" :
+            complete && inOnboarding && read ? "/today" : null;
+          const response = destination ? NextResponse.redirect(new URL(destination, workspace.origin)) : NextResponse.next();
           response.headers.set("Cache-Control", "private, no-store");
           return response;
         }

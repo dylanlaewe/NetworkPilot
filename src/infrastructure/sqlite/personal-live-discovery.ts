@@ -17,7 +17,7 @@ import { personalReferenceCompanyWebsite } from "@/domain/candidates/reference-c
 import type { RecipientBucket } from "@/domain/recipient-buckets";
 import { BUCKET_LABELS, RECIPIENT_BUCKET_VERSION } from "@/domain/recipient-buckets";
 import { commandCenterSnapshotId, type CommandCenterDraftReview } from "@/application/command-center-drafts";
-import { initialResumeSelection } from "@/application/resumes/recruiter-default";
+import { initialResumeSelection, type ResumeSelection } from "@/application/resumes/recruiter-default";
 import { SqliteSimulationRepository } from "./database";
 import { resolveDatastoreTopology } from "./datastore-topology";
 import { openPrivateWorkspace, privateWorkspaceEnabled, runtimeWorkspace } from "../personal/owner-store";
@@ -518,6 +518,7 @@ export interface PersonalDraftSource {
   searchId?: string;
   initialCopy?: PersonalDraftCopy;
   initialChoice?: PersonalDraftChoice;
+  initialAttachment?: ResumeSelection;
   copyVersion?: string;
 }
 const draftEditKey = (candidateId: string) => `personal.apollo-draft-edit.${hash(candidateId)}`;
@@ -614,6 +615,15 @@ export function personalDraftableSearchRecipient(repository: SqliteSimulationRep
   };
 }
 
+function personalRecruiterAttachment(repository: SqliteSimulationRepository): ResumeSelection {
+  const selection = initialResumeSelection("recruiter", repository);
+  if (selection.resumeId || repository.getRecruiterDefaultResumeId()) return selection;
+  const active = repository.listResumes().filter(resume => resume.active);
+  const general = active.filter(resume => resume.roleLane === "general");
+  const fallback = general.length === 1 ? general[0] : active.length === 1 ? active[0] : undefined;
+  return fallback ? { resumeId: fallback.id, decisionRequired: false, source: "explicit" } : selection;
+}
+
 export function createPersonalLocalDraft(repository: SqliteSimulationRepository, input: {searchId: string; personId: string; findRunId?: string; requireVerified?: boolean}) {
   return repository.transaction(() => {
     const {search, match, bucket} = getResult(repository, input.searchId, input.personId);
@@ -638,7 +648,7 @@ export function createPersonalLocalDraft(repository: SqliteSimulationRepository,
       const record = verified ? { ...match.record, person: verified.person,
         currentTitle: verified.currentTitle, currentOrganization: verified.currentOrganization } : match.record;
       const profile = personalSenderProfile(repository);
-      const defaultChoice = defaultPersonalDraftChoice(bucket);
+      const defaultChoice = defaultPersonalDraftChoice(bucket, profile);
       const targetRole = draftTargetRole({
         searchRoles: run?.criteria?.titles ?? search.criteria?.titles,
         searchGoal: search.goal?.role,
@@ -651,7 +661,8 @@ export function createPersonalLocalDraft(repository: SqliteSimulationRepository,
       }) : undefined;
       const draft: PersonalDraftSource = {
         record, bucket, searchId: search.id, createdAt: new Date().toISOString(),
-        ...(initialCopy ? { initialChoice, initialCopy, copyVersion: "personal-outreach-intents-v2" } : {}),
+        ...(initialCopy ? { initialChoice, initialCopy, copyVersion: "personal-outreach-intents-v3" } : {}),
+        ...(bucket === "recruiters" ? { initialAttachment: personalRecruiterAttachment(repository) } : {}),
       };
       repository.setSetting(key, JSON.stringify(draft), new Date(draft.createdAt));
     }
@@ -690,7 +701,7 @@ export function personalLocalDraftReviews(repository: SqliteSimulationRepository
   const drafts = readPersonalLocalDrafts(repository);
   if (!drafts.length) return [];
   const contacts = priorContacts(repository, { includeImported: false });
-  return drafts.map(({record, bucket, createdAt, searchId, initialCopy, initialChoice, copyVersion}) => {
+  return drafts.map(({record, bucket, createdAt, searchId, initialCopy, initialChoice, initialAttachment, copyVersion}) => {
     const recipient = savedPersonalRecipient(repository, record.providerRecordId) ?? record;
     const candidateId = personalCandidateId(record.providerRecordId);
     const company = record.currentOrganization.name;
@@ -706,6 +717,9 @@ export function personalLocalDraftReviews(repository: SqliteSimulationRepository
       ? "previous-contact" : employerInOutreach(contacts, recipient.currentOrganization, candidateId) ? "company-cooldown"
       : !approvedEmail ? "personal-professional-recipient-required" : null;
     const edit = read<PersonalDraftEdit>(repository, draftEditKey(candidateId));
+    const resumeSelection = initialAttachment?.resumeId && !repository.findResume(initialAttachment.resumeId)?.active
+      ? { resumeId: null, decisionRequired: true, source: "unavailable" as const }
+      : initialAttachment ?? initialResumeSelection(track, repository);
     const review: CommandCenterDraftReview = {
       candidateId, recipient: personalSearchName(recipient), recipientEmail: approvedEmail, company,
       companyId: `personal-employer:${hash(employerName(company))}`, title, outreachTrack: track,
@@ -719,7 +733,7 @@ export function personalLocalDraftReviews(repository: SqliteSimulationRepository
       personalDraftChoice: edit?.choice ?? initialChoice ?? defaultPersonalDraftChoice(bucket),
       recipientBucket: {bucket, classifierVersion: RECIPIENT_BUCKET_VERSION, confidence: "low",
         reviewState: "accepted", explanationCodes: ["title-supported-personal-networking"], evidence: [], evidenceReferences: [], earlyCareer: false},
-      bucketLabel: BUCKET_LABELS[bucket], resumeSelection: initialResumeSelection(track, repository),
+      bucketLabel: BUCKET_LABELS[bucket], resumeSelection,
     };
     return {review, date: createdAt.slice(0, 10)};
   });

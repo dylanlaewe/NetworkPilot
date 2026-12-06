@@ -88,12 +88,14 @@ export async function saveCareerProfile(version: number, fields: unknown, factTo
   if (!parsed.success || !Number.isSafeInteger(version) || version < 0)
     return { error: "Check the field lengths and choose a listed career stage." } as const;
   if (!(parsed.data.approvedFacts?.length ||
-        Object.entries(parsed.data).some(([key, value]) => key !== "approvedFacts" && key !== "voice" && Boolean(value))))
+        Object.entries(parsed.data).some(([key, value]) => key !== "approvedFacts" && key !== "voice" && (Array.isArray(value) ? value.length > 0 : Boolean(value)))))
     return { error: "Add at least one detail or goal to save your profile." } as const;
   const db = openPrivateWorkspace(name, "write");
   try {
+    const previous = readProfile(db);
+    if (!previous) return { error: "Finish the first-run setup to save your profile." } as const;
     const approved = confirmProfileFacts({ session: token, requested: parsed.data.approvedFacts ?? [],
-      tokens: factTokens, previous: readProfile(db)?.fields.approvedFacts ?? [] });
+      tokens: factTokens, previous: previous.fields.approvedFacts ?? [] });
     if (!approved) return { error: "Review the source and confirm each new fact before saving it." } as const;
     if (!ownerSessionIsValid(db, token)) return { error: "Sign in again to save this profile." } as const;
     const outcome = writeProfile(db, version, parsed.data);

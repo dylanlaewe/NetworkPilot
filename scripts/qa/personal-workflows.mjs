@@ -8,7 +8,8 @@ const { firefox } = await import(process.env.NETWORKPILOT_QA_PLAYWRIGHT
 
 const original = process.env.NETWORKPILOT_QA_ORIGIN ?? "http://np-workflow-qa.localhost:3381";
 const manual = process.env.NETWORKPILOT_QA_MANUAL_ORIGIN ?? "http://np-workflow-manual-qa.localhost:3383";
-for (const origin of [original, manual]) {
+const copyOrigin = process.env.NETWORKPILOT_QA_COPY_ORIGIN;
+for (const origin of [original, manual, ...(copyOrigin ? [copyOrigin] : [])]) {
   assert.match(origin, /^http:\/\/np-[a-z0-9-]+\.localhost:\d+$/);
 }
 const matrix = [
@@ -84,27 +85,59 @@ async function newDemo(browser, origin) {
   await page.locator('input[name="password"]').fill(password);
   await page.getByLabel("Confirm demo password", { exact: true }).fill(password);
   await button(page, "Create demo login").click();
-  await heading(page, "Personal Info").waitFor();
+  await heading(page, "Set up your profile").waitFor();
+  await page.goto(origin + "/drafts");
+  await heading(page, "Set up your profile").waitFor();
+  assert.equal(new URL(page.url()).pathname, "/onboarding");
   assert(!(await page.content()).includes(password));
   return { page, context, errors, external, user, password };
 }
 
-async function fileProfile(page) {
+async function advance(page, next) {
+  await button(page, "Continue").click();
+  await heading(page, next).waitFor();
+}
+async function saveOnboarding(page, origin) {
+  await button(page, "Save profile").click();
+  await page.waitForURL(origin+"/today");
+  await page.goto(origin + "/onboarding");
+  await page.waitForURL(origin+"/today");
+  await page.goto(origin + "/personal-info");
+  await heading(page, "Personal Info").waitFor();
+}
+async function auditCheckbox(box, { reduced = false } = {}) {
+  assert.deepEqual(await box.evaluate(element => {
+    const style = getComputedStyle(element);
+    return {
+      tag: element.tagName, type: element.type, radius: style.borderRadius, size: element.getBoundingClientRect().width,
+      cutout: getComputedStyle(element, "::before").clipPath.startsWith("polygon("), duration: style.transitionDuration
+    };
+  }), {tag:"INPUT",type:"checkbox",radius:"0px",size:18,cutout:true,duration:reduced ? "0s" : "0.13s, 0.13s"});
+}
+
+async function fileProfile(page, origin) {
+  await button(page, "Get context with AI").click();
+  await heading(page, "Add career context").waitFor();
   const file = page.locator('input[name="resume"][type="file"]');
-  const source = page.locator('textarea[placeholder="Paste experience, education, skills, or projects"]');
+  const source = field(page, "Career text to review");
   const pdf = { name: "fictional-workflow.pdf", mimeType: "application/pdf", buffer: fictionalPdf() };
+  const invalid = { name: "bad.pdf", mimeType: "application/pdf", buffer: Buffer.from("invalid synthetic PDF") };
+  await file.setInputFiles(invalid);
+  await button(page, "Read file locally").click();
+  await page.getByRole("alert").filter({hasText:/Choose a PDF/}).waitFor();
+
   const dialog = page.waitForEvent("filechooser");
   await file.click();
   await (await dialog).setFiles(pdf);
-  await text(page, pdf.name).waitFor();
   await button(page, "Read file locally").click();
   await text(page, "Text is ready to review.").waitFor();
   assert.match(await source.inputValue(), /Built SQL dashboards for a fictional archive/);
+  await page.reload();
+  await heading(page, "Add career context").waitFor();
+  assert.match(await source.inputValue(), /fictional archive/);
 
   await page.setViewportSize({width:390,height:844});
-  await source.focus();
-  await page.keyboard.press("Tab");
-  assert(await file.evaluate(element => element === document.activeElement));
+  await file.focus();
   const keyboardDialog = page.waitForEvent("filechooser");
   await page.keyboard.press("Space");
   await (await keyboardDialog).setFiles({ name: "fictional-workflow.txt", mimeType: "text/plain",
@@ -112,48 +145,96 @@ async function fileProfile(page) {
   await button(page, "Read file locally").click();
   await text(page, "Text is ready to review.").waitFor();
   assert.match(await source.inputValue(), /public library/);
-  const consent = page.getByRole("checkbox", { name: /Use the displayed fictional career text/ });
+  const consent = page.getByRole("checkbox", { name: "Use the displayed fictional career text." });
+  await auditCheckbox(consent);
   assert.equal(await button(page, "Generate suggestions").isEnabled(), false);
-  const generate = async () => {
-    await consent.check();
-    await button(page, "Generate suggestions").click();
-    await text(page, "Suggestions are ready. Review and edit them before saving.").waitFor();
-  };
-  await generate();
+  await consent.check();
+  await source.fill((await source.inputValue())+"\n");
+  assert(!(await consent.isChecked()));
+  await consent.check();
+  await button(page,"Generate suggestions").click();
+  await heading(page, "What would you like to do?").waitFor();
+  assert(await page.getByRole("checkbox", {name:"Find a job",exact:true}).isChecked());
+  await advance(page,"Where are you in your career?");
+  await page.getByRole("radio",{name:"Early career / New grad",exact:true}).check();
+  await advance(page,"What roles interest you?");
+  await button(page,"Remove Product Analyst").waitFor();
+  await advance(page,"Which industries interest you?");
+  await advance(page,"What are you doing now?");
+  await field(page,"Name").fill("Casey Fictional");
+  assert.equal(await field(page,"Current role or degree (optional)").inputValue(),"Product Analyst");
+  await advance(page,"What work are you proud of?");
+  await advance(page,"Review your profile");
   const fact = page.getByRole("checkbox", { name: "I built SQL dashboards for a public library.", exact: true });
   await fact.waitFor();
-  const originalSource = await source.inputValue();
-  await source.fill("Unrelated fictional source.");
-  assert.equal(await fact.count(), 0);
-  await page.getByText(/Career text changed/).waitFor();
-  await source.fill(originalSource);
+  assert(!(await fact.isChecked()));
   await fact.check();
-  await button(page, "Use these preferences").click();
-  await field(page, "Name").fill("Casey Fictional");
-  await page.getByRole("combobox",{name:/Career stage/}).selectOption("early-career");
-  await button(page, "Save profile").click();
-  await text(page, "Profile saved on this Mac.").waitFor();
   await page.reload();
+  await heading(page,"Review your profile").waitFor();
+  assert(await fact.isChecked());
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390);
+  await saveOnboarding(page,origin);
   assert(await fact.isChecked());
   assert.equal(await page.getByLabel(/^Target roles/).inputValue(),"Product Analyst");
+  await auditCheckbox(page.getByRole("checkbox",{ name:"Find a job",exact:true }));
   return pdf;
 }
 
-async function manualProfile(page) {
-  await field(page, "Name").fill("Taylor Fictional");
-  await field(page, "Professional headline").fill("Operations Analyst");
-  await field(page, "Background").fill("I practiced scheduling and inventory reporting in a fictional classroom.");
-  await page.getByRole("checkbox", {name:"Find a job",exact:true}).check();
+async function manualProfile(page, origin, demo) {
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.setViewportSize({width:360,height:800});
+  await button(page, "Fill it out manually").click();
+  await heading(page,"What would you like to do?").waitFor();
+  assert.equal(await heading(page,"What would you like to do?").evaluate(element => getComputedStyle(element.closest("section")).animationName),"none");
+  const job = page.getByRole("checkbox", {name:"Find a job",exact:true});
+  await job.focus();
+  assert.equal(await job.evaluate(element => getComputedStyle(element).outlineWidth),"3px");
+  await page.keyboard.press("Space");
+  assert(await job.isChecked());
+  await auditCheckbox(job,{reduced:true});
   await page.getByRole("checkbox", {name:"Grow my network",exact:true}).check();
-  await page.getByRole("combobox", {name:/Career stage/}).selectOption("career-change");
-  await page.getByLabel(/^Target roles/).fill("Supply Chain Analyst, Financial Analyst");
-  await page.getByLabel(/^Another goal/).fill("Understand logistics planning");
-  await button(page,"Save profile").click();
-  await text(page,"Profile saved on this Mac.").waitFor();
-  await page.reload();
+  await field(page,"Another goal (optional)").fill("Understand logistics planning");
+  await advance(page,"Where are you in your career?");
+  await page.getByRole("radio",{name:"Career change",exact:true}).check();
+  await advance(page,"What roles interest you?");
+  await addFilter(page,"Target roles","Supply Chain Analyst");
+  await addFilter(page,"Target roles","Financial Analyst");
+  await advance(page,"Which industries interest you?");
+  await addFilter(page,"Industries","Manufacturing");
+  await advance(page,"What are you doing now?");
+  await field(page,"Name").fill("Taylor Fictional");
+  await field(page,"Current role or degree (optional)").fill("Operations Analyst");
+  await page.goto(origin + "/candidates");
+  await heading(page,"What are you doing now?").waitFor();
+  assert.equal(await field(page,"Name").inputValue(),"Taylor Fictional");
+  await advance(page,"What work are you proud of?");
+  await button(page,"Sign out").click();
+  await heading(page,"Sign in to the demo").waitFor();
+  // A fresh tab can resume from the workspace checkpoint without the first tab's session storage.
+  const resumed = await demo.context.newPage();
+  await resumed.goto(origin+"/owner-sign-in");
+  await resumed.getByLabel("Demo username",{exact:true}).fill(demo.user);
+  await resumed.locator('input[name="password"]').fill(demo.password);
+  await button(resumed,"Sign in").click();
+  await heading(resumed,"What work are you proud of?").waitFor();
+  await resumed.close();
+  await page.goto(origin+"/onboarding");
+  await heading(page,"What work are you proud of?").waitFor();
+  await field(page,"Project or strength (optional)").fill("Built a workflow for inventory reporting.");
+  await page.getByRole("checkbox",{name:"Allow new drafts to use this fact when relevant."}).check();
+  await advance(page,"Review your profile");
+  await text(page,"Manufacturing").waitFor();
+  await button(page,"Edit name and current role").click();
+  await heading(page,"What are you doing now?").waitFor();
+  await field(page,"Current role or degree (optional)").fill("Operations Analyst at a fictional studio");
+  await button(page,"Back to review").click();
+  await text(page,"Taylor Fictional · Operations Analyst at a fictional studio").waitFor();
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),360);
+  await saveOnboarding(page,origin);
   assert.equal(await field(page,"Name").inputValue(),"Taylor Fictional");
   assert.equal(await page.getByLabel(/^Target roles/).inputValue(),"Supply Chain Analyst, Financial Analyst");
   assert(await page.getByRole("checkbox",{name:"Grow my network",exact:true}).isChecked());
+  await button(page,"Remove Manufacturing").waitFor();
 }
 
 async function logoutAndBack(page, origin, demo) {
@@ -244,6 +325,98 @@ async function runRoleMatrix(page, origin) {
   return results;
 }
 
+async function assertOneEditor(page) {
+  assert.equal(await page.locator('#draft-message').count(),1);
+  assert.equal(await page.locator('[data-personal-wording]').count(),1);
+  assert.equal(await page.getByText("Edit with AI",{exact:true}).count(),1);
+  assert.equal(await page.locator("[data-personal-wording] select:visible").count(),0);
+  assert.equal(await page.locator('[data-personal-wording]').getAttribute("open"),null);
+}
+async function starterDrafts(page, origin) {
+  await page.goto(origin + "/");
+  await heading(page,"Settings").waitFor();
+  assert.equal(await page.getByRole("checkbox").count(),0);
+  await page.goto(origin + "/resumes?add=true");
+  await page.locator('input[name="resume"]').setInputFiles({
+    name:"fictional-profile.pdf", mimeType:"application/pdf", buffer:fictionalPdf(),
+  });
+  await field(page,"Display label").fill("Fictional Profile Resume");
+  await button(page,"Upload resume").click();
+  await text(page,"Resume uploaded and ready for explicit review-time selection.").waitFor();
+  await page.setViewportSize({width:1440,height:900});
+  const form = await formFor(page,origin,"all");
+  await addFilter(form,"Target roles","Product Analyst");
+  await addFilter(form,"Companies (optional)","Fictional Research Lab");
+  const groupBoxes = form.locator('input[name="groups"]');
+  for (const box of await groupBoxes.all()) {
+    await auditCheckbox(box);
+    await box.setChecked(["peers","recruiters","managers"].includes(await box.getAttribute("value")));
+  }
+  const sampleCheckbox = groupBoxes.first();
+  await sampleCheckbox.hover();
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('input[name="groups"]')).transform !== "none");
+  await page.emulateMedia({forcedColors:"active"});
+  assert.equal(await sampleCheckbox.evaluate(element => getComputedStyle(element).appearance),"auto");
+  await page.emulateMedia({forcedColors:"none"});
+  await find(page,form,3);
+  const surface = resultRegion(page);
+  const picks = surface.getByRole("checkbox",{name:/Select .* for review/});
+  assert.equal(await picks.count(),3);
+  await auditCheckbox(picks.first());
+  const resultUrl = page.url();
+  const examples = [];
+  for (const [group, person, expectation] of [
+    ["Recruiter","Alex Example",/10 minutes.*what you look for in candidates/],
+    ["Peer","Riley Example",/landed your first role.*day-to-day work/],
+    ["Manager","Nico Example",/first Product Analyst role[\s\S]*contribute early/],
+  ]) {
+    if (group === "Peer") await page.setViewportSize({width:1280,height:800});
+    if (group === "Manager") await page.setViewportSize({width:390,height:844});
+    await page.goto(resultUrl);
+    const row = resultRegion(page).getByRole("listitem").filter({hasText:person});
+    await button(row,"Create draft").click();
+    await page.waitForURL(url => url.pathname === "/drafts" && url.searchParams.has("candidate"));
+    const url = page.url();
+    const body = page.locator('textarea[name="body"]');
+    await body.waitFor();
+    await assertOneEditor(page);
+    const copy = {group,subject:await page.locator('input[name="subject"]').inputValue(), body:await body.inputValue()};
+    assert.match(copy.body,expectation);
+    assert.match(copy.body,/I built SQL dashboards for a public library/);
+    assert.doesNotMatch(copy.body,/attach|first management role|—/i);
+    const attachment = page.getByRole("combobox",{name:"Resume attachment"});
+    if (group === "Recruiter") {
+      assert.notEqual(await attachment.inputValue(),"");
+      await attachment.selectOption("");
+      const without = page.getByRole("checkbox",{name:"Continue without an attachment for this draft"});
+      await auditCheckbox(without);
+      await without.check();
+      await button(page,"Save draft").click();
+      await text(page,"Draft saved").waitFor();
+      await page.reload();
+      assert.equal(await attachment.inputValue(),"");
+      assert(await without.isChecked());
+    }
+    const wording = page.locator('[data-personal-wording] summary');
+    await wording.click();
+    await page.locator("[data-personal-wording] select").nth(1).selectOption(group === "Recruiter" ? "recruiting-chat" :
+      group === "Peer" ? "peer-chat" : "management-transition");
+    await button(page,"Preview wording").click();
+    await button(page,"Use this wording").waitFor();
+    assert.equal(await body.inputValue(),copy.body);
+    await page.goto(url);
+    await body.waitFor();
+    await assertOneEditor(page);
+    assert.equal(await body.inputValue(),copy.body);
+    if (group === "Manager") {
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390);
+      assert.equal(await body.evaluate(element=>getComputedStyle(element).borderRadius),"0px");
+    }
+    examples.push(copy);
+  }
+  return examples;
+}
+
 async function assistedAndDrafts(page, origin, pdf) {
   const form = await formFor(page,origin,"all");
   await button(page,"Search with AI").click();
@@ -279,6 +452,7 @@ async function assistedAndDrafts(page, origin, pdf) {
   await text(page,"Reviewing 2 selected drafts").waitFor();
   const body = page.locator('textarea[name="body"]');
   await body.waitFor();
+  await assertOneEditor(page);
   const initial = await body.inputValue();
   assert.match(initial,/Product Analyst|Product Analytics/);
   const recipient = () => page.getByText(/Verified work email/).innerText();
@@ -286,6 +460,7 @@ async function assistedAndDrafts(page, origin, pdf) {
   assert.match(before,/@research\.example/);
   await body.fill(initial + "\n\nFictional unsaved review note.");
   await button(page,"Next draft").click();
+  await assertOneEditor(page);
   assert.notEqual(await recipient(), before);
   await button(page,"Next draft").click();
   assert.equal(await recipient(),before);
@@ -363,12 +538,19 @@ async function assistedAndDrafts(page, origin, pdf) {
     const demo = await newDemo(browser,original);
     const page=demo.page;
     step="PDF/TXT profile";
-    const pdf = await fileProfile(page);
+    const pdf = await fileProfile(page, original);
     workflows.fileProfile="PASS";
     step="manual profile";
     const manualDemo=await newDemo(browser,manual);
-    await manualProfile(manualDemo.page);
+    await manualProfile(manualDemo.page, manual, manualDemo);
     workflows.manualProfile="PASS";
+    if (copyOrigin) {
+      step="starter draft exact copy and layout";
+      const copyDemo = await newDemo(browser,copyOrigin);
+      await fileProfile(copyDemo.page,copyOrigin);
+      workflows.starterDrafts = await starterDrafts(copyDemo.page,copyOrigin);
+      assert.deepEqual([...copyDemo.external,...copyDemo.errors],[]);
+    }
     step="sign out and sign back in";
     await logoutAndBack(page,original,demo);
     workflows.account="PASS";

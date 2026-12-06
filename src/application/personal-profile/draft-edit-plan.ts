@@ -33,6 +33,8 @@ export function applyDraftEditPlan(copy: PersonalDraftCopy, subjectHint: string,
   if (steps.has("warm-closing") && steps.has("direct-closing")) throw new Error("draft-edit-conflicting-plan");
   if (steps.has("tighten")) {
     body = body.replace("Could you point me to the best place to track new openings?", "Could you point me to where new roles are posted?")
+      .replace("Would you have 10 minutes sometime to talk about what you look for in candidates?", "Would you have 10 minutes to talk about what you look for in candidates?")
+      .replace("Could you share how you landed your first role and which skill from your day-to-day work you’d learn first?", "Could you share how you got started and one skill you’d learn first?")
       .replace("Could you suggest one title an early-career applicant should watch for?", "Could you suggest one entry-level title to watch for?")
       .replace("Could you suggest one skill from your day-to-day work that’s worth learning first?", "Could you suggest one skill to learn first?")
       .replace("Would you have 15 minutes to talk about what the work is like day to day?", "Would you have 15 minutes to talk about your work?")

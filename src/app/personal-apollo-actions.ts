@@ -23,7 +23,7 @@ export async function saveLivePersonalDraftEdit(form: FormData) {
       expectedRevision: String(form.get("expectedRevision") ?? ""),
       edit: {
         subject: String(form.get("subject") ?? ""), body: String(form.get("body") ?? "").replace(/\r\n?/g, "\n"),
-        resumeId: String(form.get("resumeId") ?? "") || undefined,
+        resumeId: form.has("resumeId") ? String(form.get("resumeId") ?? "") : undefined,
         continueWithoutAttachment: form.get("continueWithoutAttachment") === "true",
         ...(form.has("intent") ? {choice: parsePersonalDraftChoice(form)} : {}),
       },

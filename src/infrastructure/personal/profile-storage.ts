@@ -12,7 +12,6 @@ export function readProfile(db: Database.Database) {
 
 export function writeProfile(db: Database.Database, version: number, input: ProfileFields) {
   const fields = profileFields.parse(input);
-  if (!fields.findJob) fields.stage = "";
   return db.transaction(() => {
     const current = readProfile(db)?.version ?? 0;
     if (current !== version) return { conflict: true } as const;

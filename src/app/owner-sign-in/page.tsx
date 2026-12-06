@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { openPrivateWorkspace, ownerSessionIsValid, privateWorkspaceEnabled, runtimeWorkspace } from "@/infrastructure/personal/owner-store";
+import { readProfile } from "@/infrastructure/personal/profile-storage";
 import { profileModelStatus } from "@/infrastructure/personal/profile-model";
 import { demoAccountExists, demoLoginConfigured } from "@/infrastructure/personal/demo-login";
 import { DemoLoginForm } from "./demo-login-form";
@@ -20,7 +21,7 @@ export default async function OwnerSignIn({ searchParams }: { searchParams: Prom
   if (token || demo) {
     const db = openPrivateWorkspace(workspace.name, "read");
     try {
-      if (token && ownerSessionIsValid(db, token)) redirect(demo ? "/drafts" : "/personal-info");
+      if (token && ownerSessionIsValid(db, token)) redirect(readProfile(db) ? demo ? "/drafts" : "/personal-info" : "/onboarding");
       if (demo) accountExists = demoAccountExists(db);
     } finally {
       db.close();

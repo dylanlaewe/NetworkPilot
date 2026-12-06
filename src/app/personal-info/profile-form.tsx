@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef, useState, useTransition } from "react";
+import { PersonalSearchChips } from "../candidates/personal-search-chips";
 import { careerStages, emptyProfile, sourceLimit, type ProfileFields } from "@/application/personal-profile/profile";
 import type { ProposedProfileFact } from "@/application/personal-profile/approved-facts";
 import { prepareResume, removeCareerSource, saveCareerProfile, saveCareerSource, suggestCareerProfile } from "./actions";
@@ -232,9 +233,8 @@ export function CareerProfileForm({ profile, model, modelName, retainedText, ret
         </div>}
       <fieldset className={styles.goals} disabled={busy}>
         <legend>What would you like to do?</legend>
-        <label className={styles.check}><input type="checkbox" checked={fields.findJob} onChange={(event) =>
-          setFields((current) => ({ ...current, findJob: event.target.checked, stage: event.target.checked ? current.stage : "" }))} />Find a job</label>
-        {fields.findJob && <div className={styles.jobDetails}>
+        <label className={styles.check}><input type="checkbox" checked={fields.findJob} onChange={(event) => update("findJob", event.target.checked)} />Find a job</label>
+        <div className={styles.jobDetails}>
           <label className={styles.field}>Career stage
             <select value={fields.stage} onChange={(event) => update("stage", event.target.value as ProfileFields["stage"])}>
               <option value="">Select a stage (optional)</option>
@@ -244,7 +244,11 @@ export function CareerProfileForm({ profile, model, modelName, retainedText, ret
           <label className={styles.field}>Target roles <span>Optional</span>
             <input value={fields.targetRoles} maxLength={500} onChange={(event) => update("targetRoles", event.target.value)} />
           </label>
-        </div>}
+        </div>
+        <PersonalSearchChips label="Industries (optional)" name="industry" choices={[]} maxSelections={6}
+          initial={fields.industries?.map(item => item.value) ?? []}
+          initialLabels={Object.fromEntries((fields.industries ?? []).map(item => [item.value, item.label]))}
+          onSelection={(values, labels) => update("industries", values.map(value => ({ value, label: labels[value] ?? value })))} />
         <label className={styles.check}><input type="checkbox" checked={fields.growNetwork} onChange={(event) => update("growNetwork", event.target.checked)} />Grow my network</label>
         <label className={styles.field}>Another goal <span>Optional</span>
           <input value={fields.customGoal} maxLength={240} onChange={(event) => update("customGoal", event.target.value)} />

@@ -35,7 +35,7 @@ const examples = [
     use: "An Analytics Manager title is verified. Their hiring responsibilities are unknown.",
     copy: renderPersonalDraftCopy({
       recipient: { firstName: "Jamie", title: "Analytics Manager", company: "Cedar Systems", bucket: "managers" },
-      profile, choice: defaultPersonalDraftChoice("managers"),
+      profile, choice: { ...defaultPersonalDraftChoice("managers", profile), targetRole: "Product Analyst" },
     }),
   },
   {

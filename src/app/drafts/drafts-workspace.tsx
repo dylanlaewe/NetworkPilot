@@ -1098,9 +1098,8 @@ export function DraftsWorkspace({
                                 {resumeOptions.map((resume) => (
                                   <option key={resume.id} value={resume.id}>
                                     {resume.label} · {resume.lane}
-                                    {selected.resumeSelection?.resumeId === resume.id
-                                      ? " · configured default"
-                                      : ""}
+                                    {selected.resumeSelection?.resumeId === resume.id &&
+                                      (selected.resumeSelection.source === "configured-default" ? " · configured default" : " · preselected")}
                                   </option>
                                 ))}
                               </select>
@@ -1114,7 +1113,6 @@ export function DraftsWorkspace({
                             ) : selected.resumeSelection?.source ===
                               "unavailable" ? (
                               <small role="status">
-                                Configured default is missing or inactive.
                                 Choose an active resume or continue without one.
                               </small>
                             ) : null}
@@ -1195,18 +1193,8 @@ export function DraftsWorkspace({
                         {resumePrompt}
                       </p>
                     ) : null}
-                    {selected.state === "ready" && selected.personalDraft && selected.recipientEmail &&
-                      selected.recipientBucket?.bucket && selected.personalDraftChoice ? (
-                        <PersonalDraftIntentControl key={selected.snapshotId} candidateId={selected.candidateId}
-                          snapshotId={selected.snapshotId} bucket={selected.recipientBucket.bucket}
-                          initial={selectedEdit?.choice ?? selected.personalDraftChoice} enabled={editsLoaded && !saving}
-                          onApply={({ copy, choice }) => {
-                            updateSelectedEdit({ ...copy, choice });
-                            requestAnimationFrame(() => subjectRef.current?.focus());
-                          }} />
-                      ) : null}
                     {editModel && selected.state === "ready" && selected.personalDraft && selected.recipientEmail && !selected.blockedReason &&
-                      <DraftAIEditControl key={selected.snapshotId} model={editModel} candidateId={selected.candidateId}
+                      <DraftAIEditControl key={`ai:${selected.snapshotId}`} model={editModel} candidateId={selected.candidateId}
                         snapshotId={selected.snapshotId} revision={currentRevision}
                         enabled={editsLoaded && !saving && aiEditCurrent}
                         subject={editedSubject} body={editedBody} onApply={(copy) => {
@@ -1252,6 +1240,16 @@ export function DraftsWorkspace({
                         rows={14}
                       />
                     </label>
+                    {selected.state === "ready" && selected.personalDraft && selected.recipientEmail &&
+                      selected.recipientBucket?.bucket && selected.personalDraftChoice ? (
+                        <PersonalDraftIntentControl key={`wording:${selected.snapshotId}`} candidateId={selected.candidateId}
+                          snapshotId={selected.snapshotId} bucket={selected.recipientBucket.bucket}
+                          initial={selectedEdit?.choice ?? selected.personalDraftChoice} enabled={editsLoaded && !saving}
+                          onApply={({ copy, choice }) => {
+                            updateSelectedEdit({ ...copy, choice });
+                            requestAnimationFrame(() => subjectRef.current?.focus());
+                          }} />
+                      ) : null}
                     <details className={styles.mobileEvidence}>
                       <summary>Details</summary>
                       <Inspector

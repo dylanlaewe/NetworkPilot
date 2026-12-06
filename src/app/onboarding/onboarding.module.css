@@ -1,0 +1,115 @@
+.page {
+  min-height: 100dvh;
+  color: #191a1d;
+  background: #f4f3ef;
+  --ink: #191a1d;
+  --line: #9b9da5;
+  --paper: #fff;
+  --accent: #3d5af1;
+}
+.header {
+  min-height: 72px;
+  padding: 12px clamp(16px, 5vw, 72px);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background: #191a1d;
+  color: #fff;
+}
+.header button {
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid #9b9da5;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.header button:hover { background: #33343a; }
+.center {
+  display: grid;
+  grid-template-columns: minmax(0, 640px);
+  justify-content: center;
+  padding: clamp(28px, 10vh, 112px) clamp(14px, 5vw, 44px) 32px;
+}
+.prompt {
+  padding: clamp(18px, 4vw, 36px);
+  border: 1px solid #9b9da5;
+  border-top: 3px solid var(--accent);
+  background: #fff;
+  box-shadow: 7px 7px 0 #e4e3df;
+  animation: arrive 150ms ease-out both;
+}
+@keyframes arrive {
+  from { opacity: .6; transform: translateY(4px); }
+}
+.prompt h1 {
+  margin: 10px 0 16px;
+  font-size: clamp(1.55rem, 3vw, 2.15rem);
+  line-height: 1.17;
+  letter-spacing: -.03em;
+}
+.prompt h1:focus { outline: none; }
+.context {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  color: #52545c;
+  font: 500 .75rem/1.5 var(--font-mono, monospace);
+}
+.answers { display: grid; gap: 13px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.prompt p { margin: 0; max-width: 60ch; color: #52545c; line-height: 1.5; }
+.prompt > p { margin-top: 12px; }
+.prompt p.error { color: #a32127; }
+.answers label:not(.check) { display: grid; gap: 5px; font-weight: 600; }
+.answers :is(input:not([type=checkbox], [type=radio], [type=hidden]), textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid #81838b;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 400;
+  background: #fff;
+  color: #191a1d;
+}
+.answers textarea { resize: vertical; }
+.check { display: flex; align-items: center; gap: 10px; min-height: 36px; }
+.check input { flex: none; }
+.modeChoices, .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.actions { justify-content: space-between; margin-top: 22px; }
+.file { display: flex; align-items: end; flex-wrap: wrap; gap: 8px; }
+.file label { min-width: 0; }
+.prompt button:not([aria-label^="Remove "]) {
+  justify-self: start;
+  min-height: 42px;
+  padding: 8px 13px;
+  border: 1px solid #81838b;
+  background: #fff;
+  color: #191a1d;
+  font: inherit;
+  font-weight: 630;
+  cursor: pointer;
+}
+.prompt button:not([aria-label^="Remove "], :disabled):hover { background: #e8ebff; border-color: var(--accent); }
+.prompt button.primary { color: #fff; background: var(--accent); border-color: var(--accent); }
+.prompt button.primary:not(:disabled):hover { color: #fff; background: #2942c7; }
+.prompt button:disabled { opacity: .54; cursor: default; }
+.page :is(button, input, textarea):focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.review { display: grid; margin: 0; }
+.review > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 3px 8px;
+  padding-block: 9px;
+  border-bottom: 1px solid #dfdfe3;
+}
+.review dt { font-weight: 640; }
+.review dd { grid-column: 1; margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.review button { grid-area: 1 / 2 / 3; align-self: center; }
+@media (prefers-reduced-motion: reduce) {
+  .prompt { animation: none; }
+}
