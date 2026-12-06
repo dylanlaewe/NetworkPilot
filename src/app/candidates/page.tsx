@@ -34,6 +34,7 @@ import {personalApolloStatus} from "@/app/personal-apollo-status";
 import {LiveApolloResults} from "./live-apollo-results";
 import {personalIndustryLabel} from "@/domain/candidates/personal-industries";
 import {PersonalFindShortfall} from "./personal-find-shortfall";
+import type { CandidateSourceRecord } from "@/domain/candidates/types";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Candidates" };
@@ -71,6 +72,7 @@ async function renderCandidatesPage({
     groupError?: string | string[];
     apolloStatus?: string;
     findRun?: string;
+    prepareStatus?: string;
   }>;
 }) {
   const testbench = personalTestbenchEnabled(),
@@ -144,7 +146,7 @@ async function renderCandidatesPage({
     if (bucket && code) groupErrors[bucket] = code;
   }
   const drafted = new Set<string>();
-  const personDetails = new Map<string, {name:string;email:string;dismissed:boolean;title:string;company:string}>();
+  const personDetails = new Map<string, {name:string;email:string;dismissed:boolean;title:string;company:string;source:CandidateSourceRecord}>();
   let findRun: ReturnType<typeof readPersonalFindResult>;
   let findRunId: string | undefined;
   let selectedContacts: Array<{search:NonNullable<typeof liveSearch>;personId:string;bucket:RecipientBucket}> | undefined;
@@ -240,7 +242,7 @@ async function renderCandidatesPage({
   const refresh = live ? <PersonalLiveSearchForm key={
     `${selectedBucket}:${findRunId ?? liveSearch?.id ?? "fresh"}:${params.apolloStatus ?? ""}`
   } initial={searchInitial} bucket={scopedBucket} available={personalLiveApolloConfigured()} retained={retainedSearchIds} requestId={refreshRequestId} companies={companyChoices}
-    target={findRun?.target} aiSetup={aiSetup} rehearsal={process.env.NETWORKPILOT_PERSONAL_MOCK === "true"}
+    target={findRun?.target} aiSetup={aiSetup} rehearsal={process.env.NETWORKPILOT_PERSONAL_MOCK === "true"} postingEnabled={privateWorkspaceEnabled()}
     industryLabels={Object.fromEntries((searchInitial?.industries ?? []).map(value => [value,personalIndustryLabel(value)]))} /> : (
     <CandidateRefreshControl
       available={metrics?.actionableCapacity??allMetrics?.actionableCapacity??scopedAvailable.length}
@@ -342,7 +344,8 @@ async function renderCandidatesPage({
         liveResults={(findRun?.target || liveSearch || Object.keys(groupErrors).length) && selectedBucket !== "legacy" && live ? (
           <LiveApolloResults byGroup={searchesByGroup} drafted={drafted} details={personDetails} viewBucket={selectedBucket}
             retained={liveSearchIds} errors={groupErrors} freePage={freePage} selected={selectedContacts}
-            findRunId={findRun?.target ? findRunId : undefined} groupsSearched={findRun?.criteria?.groups} />
+            findRunId={findRun?.target ? findRunId : undefined} groupsSearched={findRun?.criteria?.groups}
+            batchEnabled={privateWorkspaceEnabled()} prepareStatus={params.prepareStatus} />
         ) : null}
       />
     </NetworkCommandShell>

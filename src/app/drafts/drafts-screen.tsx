@@ -10,7 +10,8 @@ import { activeDrafts } from "@/application/product-workflow";
 import { loadCommandCenterDraftReviews } from "@/infrastructure/sqlite/command-center-drafts";
 import { loadDailyCommandCenter } from "@/infrastructure/sqlite/daily-command-center";
 import { personalTestbenchEnabled } from "@/infrastructure/sqlite/personal-testbench";
-import { personalLiveEnabled } from "@/infrastructure/sqlite/personal-live-discovery";
+import { openPersonalLive, personalCandidateId, personalLiveEnabled, readPersonalFindResult } from "@/infrastructure/sqlite/personal-live-discovery";
+import { MAX_PERSONAL_TARGET } from "@/domain/candidates/personal-live-search";
 import { personalApolloStatus } from "@/app/personal-apollo-status";
 import { DraftsWorkspace } from "./drafts-workspace";
 import { buildWorkspaceDrafts, buildWorkspaceResumes } from "./workspace-data";
@@ -44,6 +45,10 @@ export interface DraftsSearchParams {
   gmailStatus?: string;
   apolloStatus?: string;
   add?: string;
+  reviewRun?: string;
+  reviewCandidate?: string | string[];
+  prepared?: string;
+  unavailable?: string;
 }
 
 function feedback(params: DraftsSearchParams, simulated: boolean) {
@@ -130,9 +135,7 @@ export async function DraftsScreen({
   const commandCenter = loadDailyCommandCenter();
   const workflow = await workflowPromise;
   const rows = activeDrafts(workflow.items, commandCenter.drafts);
-  const candidateId = params.candidate
-    ? decodeURIComponent(params.candidate)
-    : undefined;
+  const candidateId = params.candidate;
   if (
     reviewMode &&
     (!candidateId ||
@@ -189,6 +192,23 @@ export async function DraftsScreen({
         },
       }
     : undefined;
+  let selectedReview: string[] | undefined;
+  if (personalLive && privateWorkspaceEnabled() && params.reviewRun) {
+    const requested = new Set([params.reviewCandidate ?? []].flat().slice(0, MAX_PERSONAL_TARGET));
+    const ready = new Set(drafts.filter(draft => draft.personalDraft && draft.state === "ready").map(draft => draft.candidateId));
+    const repository = openPersonalLive(true);
+    try {
+      const run = readPersonalFindResult(repository, params.reviewRun);
+      selectedReview = run?.selected?.map(contact => personalCandidateId(contact.personId))
+        .filter(id => requested.has(id) && ready.has(id));
+    } finally { repository.close(); }
+  }
+  const prepared = Number(params.prepared);
+  const unavailable = Number(params.unavailable);
+  const reviewFeedback = selectedReview?.length && Number.isInteger(prepared) && prepared >= 0 && prepared <= MAX_PERSONAL_TARGET &&
+    Number.isInteger(unavailable) && unavailable >= 0 && unavailable <= MAX_PERSONAL_TARGET
+    ? { tone: "success" as const, message: `${prepared} new ${prepared === 1 ? "draft" : "drafts"} prepared.${unavailable ? ` ${unavailable} selected ${unavailable === 1 ? "contact was" : "contacts were"} unavailable.` : ""}` }
+    : null;
   return (
     <DraftsWorkspace
       drafts={drafts}
@@ -206,8 +226,9 @@ export async function DraftsScreen({
       reserveCapacity={reserveCapacity}
       earlyCareerPeerCapacity={reserveMetrics?.byScope["peers:early-career"]?.actionableCapacity}
       initialCandidateId={candidateId}
+      selectedReview={selectedReview}
       initialMobileReview={reviewMode || Boolean(candidateId)}
-      feedback={(personalLive && params.apolloStatus ? {tone: ["details-updated", "balance-updated"].includes(params.apolloStatus) ? "success" : "error", message: personalApolloStatus(params.apolloStatus) ?? ""} : null) ?? feedback(params, simulated)}
+      feedback={reviewFeedback ?? (personalLive && params.apolloStatus ? {tone: ["details-updated", "balance-updated"].includes(params.apolloStatus) ? "success" : "error", message: personalApolloStatus(params.apolloStatus) ?? ""} : null) ?? feedback(params, simulated)}
       bucketNavigation={bucketNavigation}
       addRequestId={crypto.randomUUID()}
       initialAddOpen={params.add === "true"}

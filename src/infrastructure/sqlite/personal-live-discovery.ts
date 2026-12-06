@@ -649,6 +649,28 @@ export function createPersonalLocalDraft(repository: SqliteSimulationRepository,
   });
 }
 
+export function preparePersonalDrafts(repository: SqliteSimulationRepository, findRunId: string, personIds: readonly string[], scope: "all" | RecipientBucket) {
+  return repository.transaction(() => {
+    const selected = new Set(personIds);
+    const results = readPersonalFindResult(repository, findRunId)?.selected ?? [];
+    const existing = new Set(readPersonalLocalDrafts(repository).map(draft => draft.record.providerRecordId));
+    const candidateIds: string[] = [];
+    let created = 0;
+    for (const result of results) {
+      if (scope !== "all" && result.bucket !== scope) continue;
+      if (!selected.delete(result.personId)) continue;
+      try {
+        const candidateId = createPersonalLocalDraft(repository, { ...result, findRunId, requireVerified: true });
+        candidateIds.push(candidateId);
+        if (!existing.has(result.personId)) created++;
+      } catch (error) {
+        if (!(error instanceof Error) || error.message !== "personal-apollo-draft-recipient-unverified") throw error;
+      }
+    }
+    return { candidateIds, created, unavailable: new Set(personIds).size - candidateIds.length };
+  });
+}
+
 export function readPersonalLocalDrafts(repository: SqliteSimulationRepository): PersonalDraftSource[] {
   return (repository.native.prepare("SELECT value FROM campaign_settings WHERE key LIKE ? ORDER BY updated_at_utc, key")
     .pluck().all(`${DRAFT}%`) as string[]).map(value => JSON.parse(value) as PersonalDraftSource);

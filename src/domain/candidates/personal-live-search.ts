@@ -129,6 +129,26 @@ export function personalTargetRank(criteria: PersonalLiveSearchCriteria, group: 
   }));
 }
 
+export function personalMatchReason(criteria: PersonalLiveSearchCriteria | undefined, bucket: RecipientBucket,
+  title: string, employer: CandidateSourceRecord["currentOrganization"]) {
+  const titles = criteria?.titles ?? [];
+  const exact = titles.find(role => roleText(role) === roleText(title));
+  const variant = bucket === "peers" && titles.find(role => peerTitle(role) === peerTitle(title));
+  const adjacent = bucket === "peers" && titles.find(role => {
+    const catalog = PERSONAL_TARGET_ROLES.find(value => normalizeSearchText(value) === normalizeSearchText(role));
+    return catalog && personalGoalTitles({ id: "", role: catalog, companyDomain: "" }, "peers")
+      .some(candidateTitle => peerTitle(candidateTitle) === peerTitle(title));
+  });
+  const companies = criteria?.companies ?? (criteria?.company ? [criteria.company] : []);
+  const employerMatches = companies.some(company => matchesPersonalCompany(company, employer));
+  const roleReason = exact ? `Reported title matches ${exact}.` : variant
+    ? `Reported title is a seniority variant of ${variant}.` : adjacent
+      ? `Reported title matches a related role for ${adjacent}.` : bucket === "recruiters"
+        ? "Reported title indicates recruiting. Hiring ownership is unknown." : bucket === "peers"
+          ? "Grouped as an individual contributor based on the reported title." : "Group inferred from the reported title. Responsibility and hiring scope are unknown.";
+  return employerMatches ? `${roleReason} Reported employer matches your company filter.` : roleReason;
+}
+
 export function personalProviderCompanyDomain(company: string) {
   return exactCompanyDomain(company) ?? TARGET_COMPANIES
     .filter(value => normalizeSearchText(value.canonicalName) === normalizeSearchText(company))

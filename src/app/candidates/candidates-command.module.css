@@ -406,3 +406,14 @@
   .aiSearchTrigger { border-color: ButtonText; }
   .aiSearchTrigger:focus-visible { outline-color: Highlight; }
 }
+
+.jobPosting { border: 1px solid var(--line); padding: 12px; }
+.jobPosting summary { cursor: pointer; font-weight: 620; }
+.jobFields { display: grid; gap: 12px; margin-top: 12px; }
+.jobFields label { display: grid; gap: 6px; }
+.jobFields :is(input,textarea) { width: 100%; min-width: 0; }
+.jobFields textarea { resize: vertical; }
+.jobFields p { margin: 0; }
+.jobFields p:empty { display: none; }
+.prepareDraftSelect { display: inline-flex; align-items: center; min-height: 44px; gap: 6px; }
+.prepareDraftSelect input { accent-color: var(--accent); }

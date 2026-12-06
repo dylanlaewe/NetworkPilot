@@ -8,10 +8,10 @@ import { savePersonalGoal } from "./personal-discovery-goals";
 import {
   availablePersonalSearches, createPersonalLocalDraft, personalLiveUsage, personalLocalDraftReviews, personalLookupAvailability, readPersonalApolloDetails, readPersonalLocalDrafts, refreshPersonalApolloBalance, revealPersonalWorkEmail, savePersonalDraftEdit,
   searchPersonalApollo, findPersonalPeople, verifyPersonalSearchRecipients, personalVerifiedRecipient, personalResultIsDismissed, setPersonalResultDismissed,
-  readPersonalSearch, personalDraftableSearchRecipient, previewPersonalDraftCopy,
+  readPersonalSearch, personalDraftableSearchRecipient, previewPersonalDraftCopy, preparePersonalDrafts,
 } from "./personal-live-discovery";
 import type { ApolloHttpTransport } from "@/infrastructure/providers/apollo/types";
-import { parsePersonalLiveCriteria, personalSearchName } from "@/domain/candidates/personal-live-search";
+import { parsePersonalLiveCriteria, personalMatchReason, personalSearchName } from "@/domain/candidates/personal-live-search";
 import { RECIPIENT_BUCKETS } from "@/domain/recipient-buckets";
 import { writeProfile } from "../personal/profile-storage";
 import { emptyProfile } from "@/application/personal-profile/profile";
@@ -424,6 +424,40 @@ describe("isolated Personal Apollo operations", () => {
     expect(personalDraftableSearchRecipient(repository)(cachedPage,cachedPage.matches[0])?.email).toBe("riley@research.example");
     expect(createPersonalLocalDraft(repository,{searchId:cachedPage.id,personId:"personal-mock-product",requireVerified:true})).toBe("zz-import:apollo:personal-mock-product");
     expect(cacheWire.request).not.toHaveBeenCalled();
+  });
+
+  it("describes observed evidence without claiming a recruiter owns a job or a leader's scope", () => {
+    const criteria = parsePersonalLiveCriteria({title:"Product Analyst",groups:["peers","recruiters","managers"],
+      company:"",companies:["Fixture Labs"],industries:[],targetRoles:true});
+    const employer = { name: "Fixture Labs", domain: "fixture-labs.example" };
+    expect(personalMatchReason(criteria, "peers", "Product Analyst", employer))
+      .toBe("Reported title matches Product Analyst. Reported employer matches your company filter.");
+    expect(personalMatchReason(criteria, "peers", "Senior Product Analyst", employer)).toMatch(/seniority variant/);
+    expect(personalMatchReason(criteria, "recruiters", "Product Recruiter", employer)).toMatch(/Hiring ownership is unknown/);
+    expect(personalMatchReason(criteria, "managers", "Product Analytics Manager", employer)).toMatch(/scope are unknown/);
+  });
+
+  it("prepares distinct eligible drafts from the selected run without rewriting saved copy", async () => {
+    vi.stubEnv("NETWORKPILOT_PERSONAL_MOCK","true");
+    const criteria = parsePersonalLiveCriteria({title:"Product Analyst",groups:["peers","recruiters","managers"],
+      company:"",industries:[],targetRoles:true});
+    const runId = "batch-review-fixture";
+    const run = await findPersonalPeople(repository,{requestId:runId,criteria,target:3});
+    const contacts = run.selected!;
+    expect(contacts).toHaveLength(3);
+    const [first, second, third] = contacts;
+    setPersonalResultDismissed(repository, third.searchId, third.personId, true);
+    const ids = [first.personId, first.personId, second.personId, third.personId, "different-search"];
+    expect(preparePersonalDrafts(repository, runId, [second.personId], first.bucket))
+      .toMatchObject({candidateIds:[],created:0,unavailable:1});
+    expect(preparePersonalDrafts(repository, runId, ids, "all"))
+      .toMatchObject({candidateIds:expect.arrayContaining(contacts.slice(0,2).map(contact => `zz-import:apollo:${contact.personId}`)),created:2,unavailable:2});
+    const [draft] = personalLocalDraftReviews(repository);
+    const edit = {subject:"A saved subject",body:draft.review.body};
+    savePersonalDraftEdit(repository,{candidateId:draft.review.candidateId,snapshotId:draft.review.snapshotId,edit});
+    expect(preparePersonalDrafts(repository, runId, ids, "all")).toMatchObject({created:0,unavailable:2});
+    expect(personalLocalDraftReviews(repository)).toHaveLength(2);
+    expect(personalLocalDraftReviews(repository)[0].review).toMatchObject({recipientEmail:draft.review.recipientEmail,personalSavedEdit:edit});
   });
 
   it("leaves room to consider a selected recruiter despite a full cache of peers", async () => {

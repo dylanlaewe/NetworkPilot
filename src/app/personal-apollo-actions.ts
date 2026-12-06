@@ -5,12 +5,13 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { requireOwner } from "@/infrastructure/personal/owner-request";
 import { privateWorkspaceEnabled } from "@/infrastructure/personal/owner-store";
-import { DEFAULT_PERSONAL_TARGET, parsePersonalLiveCriteria } from "@/domain/candidates/personal-live-search";
+import { DEFAULT_PERSONAL_TARGET, MAX_PERSONAL_TARGET, parsePersonalLiveCriteria } from "@/domain/candidates/personal-live-search";
 import { parsePersonalDraftChoice } from "@/application/personal-profile/draft-copy";
 import { RECIPIENT_BUCKETS } from "@/domain/recipient-buckets";
 import {
   createPersonalLocalDraft, findPersonalPeople, openPersonalLive, personalApolloErrorCode, personalLiveApolloConfigured, refreshPersonalApolloBalance,
   previewPersonalDraftCopy, savePersonalDraftEdit, searchPersonalApollo, setPersonalResultDismissed,
+  preparePersonalDrafts,
 } from "@/infrastructure/sqlite/personal-live-discovery";
 
 export async function saveLivePersonalDraftEdit(form: FormData) {
@@ -145,6 +146,33 @@ export async function dismissLivePersonalResult(searchId: string, personId: stri
   try { setPersonalResultDismissed(repository, searchId, personId, dismissed); }
   finally { repository.close(); }
   revalidatePath("/candidates");
+}
+
+export async function prepareSelectedPersonalDrafts(form: FormData) {
+  if (!privateWorkspaceEnabled()) throw new Error("personal-workspace-required");
+  const run = String(form.get("findRun") ?? "");
+  const view = viewBucket(form.get("bucket"));
+  const back = new URLSearchParams({ bucket: view, findMore: "true", findRun: run });
+  const ids = [...new Set(form.getAll("people").map(String))];
+  if (!/^[0-9a-f-]{36}$/i.test(run) || !ids.length || ids.length > MAX_PERSONAL_TARGET || ids.some(id => !id || id.length > 180)) {
+    back.set("prepareStatus", "empty");
+    redirect(`/candidates?${back}`);
+  }
+  const repository = await openLocalApolloAction();
+  let outcome: ReturnType<typeof preparePersonalDrafts> | undefined;
+  try { outcome = preparePersonalDrafts(repository, run, ids, view); }
+  catch { back.set("prepareStatus", "error"); }
+  finally { repository.close(); }
+  if (!outcome?.candidateIds.length) {
+    if (outcome) back.set("prepareStatus", "unavailable");
+    redirect(`/candidates?${back}`);
+  }
+  revalidatePath("/drafts");
+  revalidatePath("/candidates");
+  const query = new URLSearchParams({ reviewRun: run, candidate: outcome.candidateIds[0],
+    prepared: String(outcome.created), unavailable: String(outcome.unavailable) });
+  for (const candidateId of outcome.candidateIds) query.append("reviewCandidate", candidateId);
+  redirect(`/drafts?${query}`);
 }
 
 export async function refreshLivePersonalBalance() {

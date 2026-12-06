@@ -204,6 +204,13 @@ Profile notes, custom goal text, retained résumé files, and contact records
 stay local during this step.
 
 The rehearsal uses fictional people for the separate **Find people** action.
+In an owner workspace, **Start from a job posting** loads public Greenhouse or
+Lever postings, or accepts pasted details. **Use posting filters** fills the
+editable role and company filters. The description stays on screen for
+reference. In the rehearsal, **Use example link** loads a fictional posting.
+After finding people, select verified rows and choose **Prepare selected drafts**
+to review them together. **Skip for now** leaves the draft in the main Drafts
+list. The selection can be reviewed without sending anything.
 For owner-authorized live sourcing, add `--apollo` to the private workspace's
 start command. This reuses the configured Personal Apollo credential and
 reads existing Personal suppression/contact history. New search records stay

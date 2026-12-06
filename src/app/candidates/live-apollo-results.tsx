@@ -2,7 +2,10 @@ import Link from "next/link";
 import { BUCKET_LABELS, RECIPIENT_BUCKETS, type RecipientBucket } from "@/domain/recipient-buckets";
 import { isPersonalNaicsCode } from "@/domain/candidates/personal-industries";
 import type { readPersonalSearch } from "@/infrastructure/sqlite/personal-live-discovery";
-import { createLivePersonalDraft, searchLivePersonalCandidates } from "@/app/personal-apollo-actions";
+import { createLivePersonalDraft, prepareSelectedPersonalDrafts, searchLivePersonalCandidates } from "@/app/personal-apollo-actions";
+import { personalMatchReason } from "@/domain/candidates/personal-live-search";
+import type { CandidateSourceRecord } from "@/domain/candidates/types";
+import { PrepareDraftsButton } from "./prepare-drafts-button";
 import { PersonalResultRow } from "./personal-result-row";
 import { personalApolloStatus } from "@/app/personal-apollo-status";
 import styles from "./candidates-command.module.css";
@@ -10,10 +13,10 @@ import transaction from "@/app/transactional-surface.module.css";
 
 type Search = NonNullable<ReturnType<typeof readPersonalSearch>>;
 
-export function LiveApolloResults({ byGroup, drafted, details, viewBucket, retained, errors, freePage, selected, findRunId, groupsSearched }: {
+export function LiveApolloResults({ byGroup, drafted, details, viewBucket, retained, errors, freePage, selected, findRunId, groupsSearched, batchEnabled, prepareStatus }: {
   byGroup: Partial<Record<RecipientBucket, Search>>;
   drafted: ReadonlySet<string>;
-  details: ReadonlyMap<string, {name: string; email: string; dismissed:boolean; title:string; company:string}>;
+  details: ReadonlyMap<string, {name: string; email: string; dismissed:boolean; title:string; company:string; source: CandidateSourceRecord}>;
   viewBucket: RecipientBucket | "all";
   retained: string[];
   errors: Partial<Record<RecipientBucket, string>>;
@@ -21,14 +24,27 @@ export function LiveApolloResults({ byGroup, drafted, details, viewBucket, retai
   selected?: Array<{search:Search;personId:string;bucket:RecipientBucket}>;
   findRunId?: string;
   groupsSearched?: RecipientBucket[];
+  batchEnabled?: boolean;
+  prepareStatus?: string;
 }) {
   const groups = viewBucket === "all" ? groupsSearched ?? RECIPIENT_BUCKETS.filter(group => byGroup[group] || errors[group]) : [viewBucket];
   if (!groups.length) return null;
   if (findRunId && viewBucket !== "all" && !groupsSearched?.includes(viewBucket))
     return <section className={styles.liveApolloResults} aria-label="Apollo search results"><h2>Search results</h2><p>Use Find people to search this group.</p></section>;
   const seen = new Set<string>();
+  const selectionForm = batchEnabled && findRunId && selected?.some(({ search, personId, bucket }) =>
+    groups.includes(bucket) && details.get(`${search.id}:${personId}`)?.dismissed === false) ? "prepare-personal-drafts" : undefined;
   return <section className={styles.liveApolloResults} aria-label="Apollo search results">
-    <header><h2>Search results</h2></header>
+    <header><h2>Search results</h2>
+      {selectionForm && <form id={selectionForm} action={prepareSelectedPersonalDrafts}>
+        <input type="hidden" name="findRun" value={findRunId} />
+        <input type="hidden" name="bucket" value={viewBucket} />
+        <PrepareDraftsButton />
+      </form>}
+    </header>
+    {prepareStatus && <p role="status">{prepareStatus === "empty" ? "Select at least one person to prepare drafts."
+      : prepareStatus === "unavailable" ? "None of the selected contacts are still eligible for a draft."
+        : "Drafts could not be prepared. Your search results are still available."}</p>}
     {groups.map(bucket => {
       const search = byGroup[bucket], error = errors[bucket];
       const matches = (search?.matches ?? []).filter(match => (match.bucket ?? search?.bucket) === bucket);
@@ -54,8 +70,13 @@ export function LiveApolloResults({ byGroup, drafted, details, viewBucket, retai
         {ready.length ? <ul>{ready.map(({personId,contact,source}) => {
           const id = `zz-import:apollo:${personId}`;
           return <PersonalResultRow key={personId} searchId={source.id} personId={personId} dismissed={contact.dismissed}>
-            <div><strong>{contact.name}</strong><p>{contact.email}</p><p>{contact.title} · {contact.company}</p></div>
+            <div><strong>{contact.name}</strong><p>{contact.email}</p><p>{contact.title} · {contact.company}</p>
+              <small>{personalMatchReason(source.criteria, bucket, contact.title, contact.source.currentOrganization)}</small>
+            </div>
             <div className={styles.personalResultActions}>
+              {selectionForm && <label className={styles.prepareDraftSelect}>
+                <input type="checkbox" name="people" value={personId} form={selectionForm} aria-label={`Select ${contact.name} for review`} /> Select
+              </label>}
               {drafted.has(id) ? <Link href={`/drafts?${new URLSearchParams({bucket, candidate:id})}`} className={`${transaction.secondary} ${styles.liveSecondary}`}>Open draft</Link> :
                 <form action={createLivePersonalDraft}>
                   <input type="hidden" name="personId" value={personId} />

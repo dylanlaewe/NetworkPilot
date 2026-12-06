@@ -359,6 +359,7 @@ export function DraftsWorkspace({
   simulated = false,
   personalLive = false,
   editModel,
+  selectedReview,
 }: {
   drafts: WorkspaceDraft[];
   resumes: WorkspaceResume[];
@@ -377,13 +378,20 @@ export function DraftsWorkspace({
   simulated?: boolean;
   personalLive?: boolean;
   editModel?: DraftEditModel;
+  selectedReview?: readonly string[];
 }) {
   const [bucketSelection, setBucketSelection] = useState<BucketSelection>(bucketNavigation?.selected ?? "all");
   const [earlyCareerOnly, setEarlyCareerOnly] = useState(Boolean(bucketNavigation?.earlyCareerOnly));
+  const [reviewLater, setReviewLater] = useState<string[]>([]);
+  const [reviewEnded, setReviewEnded] = useState(false);
+  const reviewActive = Boolean(selectedReview?.length && !reviewEnded);
+  const reviewDrafts = useMemo(() => selectedReview?.flatMap(id =>
+    drafts.filter(draft => draft.candidateId === id && !reviewLater.includes(id))) ?? [], [drafts, reviewLater, selectedReview]);
   const viewDrafts = useMemo(() => {
+    if (reviewActive) return reviewDrafts;
     if (!bucketNavigation) return drafts;
     return draftsForBucket(drafts, bucketSelection, earlyCareerOnly);
-  }, [bucketNavigation, bucketSelection, drafts, earlyCareerOnly]);
+  }, [bucketNavigation, bucketSelection, drafts, earlyCareerOnly, reviewActive, reviewDrafts]);
   const initial =
     viewDrafts.find((draft) => draft.candidateId === initialCandidateId) ??
     viewDrafts[0] ??
@@ -545,6 +553,7 @@ export function DraftsWorkspace({
     window.history.replaceState(null, "", url);
   }, []);
   const selectBucket = useCallback((next: BucketSelection, nextEarlyCareer: boolean) => {
+    setReviewEnded(true);
     setSaveError(null);
     setBucketSelection(next);
     setEarlyCareerOnly(nextEarlyCareer);
@@ -554,11 +563,27 @@ export function DraftsWorkspace({
     setSelectedId(nextSelected);
     setMobileReview(false);
     const url = new URL(window.location.href);
+    for (const field of ["reviewRun", "reviewCandidate", "prepared", "unavailable"]) url.searchParams.delete(field);
     if (next === "all") url.searchParams.delete("bucket"); else url.searchParams.set("bucket", next);
     if (next === "peers" && nextEarlyCareer) url.searchParams.set("earlyCareerOnly", "true"); else url.searchParams.delete("earlyCareerOnly");
     if (nextSelected) url.searchParams.set("candidate", nextSelected); else url.searchParams.delete("candidate");
     window.history.replaceState(null, "", url);
   }, [drafts, selectedId]);
+  function endSelectedReview() {
+    selectBucket("all", false);
+  }
+  function skipInSelectedReview() {
+    if (!selected) return;
+    const next = reviewDrafts[reviewDrafts.indexOf(selected) + 1] ?? reviewDrafts.find(draft => draft !== selected);
+    setReviewLater(current => [...current, selected.candidateId]);
+    const url = new URL(window.location.href);
+    const remaining = url.searchParams.getAll("reviewCandidate").filter(id => id !== selected.candidateId);
+    url.searchParams.delete("reviewCandidate");
+    for (const id of remaining) url.searchParams.append("reviewCandidate", id);
+    window.history.replaceState(null, "", url);
+    if (next) select(next.candidateId, true);
+    else endSelectedReview();
+  }
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
       try {
@@ -821,7 +846,11 @@ export function DraftsWorkspace({
             </span>
           </div>
         </header>
-        {bucketNavigation ? (
+        {reviewActive && <div className={styles.selectedReview}>
+          <span role="status">Reviewing {reviewDrafts.length} selected {reviewDrafts.length === 1 ? "draft" : "drafts"}</span>
+          <button type="button" onClick={endSelectedReview}>Show all drafts</button>
+        </div>}
+        {bucketNavigation && !reviewActive ? (
           <div className={styles.bucketNavigation}>
             <RecipientBucketNavigation data={bucketNavigation} selected={bucketSelection} earlyCareerOnly={earlyCareerOnly} onSelect={selectBucket} />
           </div>
@@ -1345,6 +1374,13 @@ export function DraftsWorkspace({
                         <small role="status">{saveError ?? (draftSaved ? selected.personalDraft ? "Draft saved" : "Saved in this browser" : selectedEdit ? "Unsaved changes" : "")}</small>
                       </div>
                     ) : null}
+                    {reviewActive && <div className={styles.reviewActions}>
+                      <button type="button" onClick={skipInSelectedReview}>Skip for now</button>
+                      {reviewDrafts.length > 1 && <button type="button" onClick={() => {
+                        const next = reviewDrafts[(reviewDrafts.indexOf(selected) + 1) % reviewDrafts.length];
+                        select(next.candidateId, true);
+                      }}>Next draft</button>}
+                    </div>}
                     {personalLive && selected.personalLookup && selected.state === "ready" ? <Link href={`/candidates?bucket=${selected.personalLookup.bucket}&findMore=true&liveSearch=${encodeURIComponent(selected.personalLookup.searchId)}`}>Find people in Candidates</Link> : null}
                     {personalLive && !primaryReason && (selected.state === "ready" || selected.state === "approved") ? (
                       <details>

@@ -9,6 +9,7 @@ import type {PersonalReferenceChoice} from "@/domain/candidates/reference-catalo
 import { searchLivePersonalCandidates } from "@/app/personal-apollo-actions";
 import type { AISearchProposal, AISearchSetup } from "@/application/personal-profile/search-proposal";
 import { AISearchControl } from "./ai-search-control";
+import { JobPostingInput } from "./job-posting-input";
 import styles from "./candidates-command.module.css";
 import transaction from "@/app/transactional-surface.module.css";
 
@@ -112,18 +113,20 @@ function SearchSubmit({ unavailable }: { unavailable: boolean }) {
   return <button className={`${transaction.primary} ${styles.livePrimary}`} disabled={pending || unavailable}>{pending ? "Finding people…" : "Find people"}</button>;
 }
 
-export function PersonalLiveSearchForm({ initial, bucket, available, requestId, retained, companies, industryLabels, target, aiSetup, rehearsal = false }: {
+export function PersonalLiveSearchForm({ initial, bucket, available, requestId, retained, companies, industryLabels, target, aiSetup, rehearsal = false, postingEnabled = false }: {
   initial?: PersonalLiveSearchCriteria; bucket?: RecipientBucket; available: boolean; requestId: string; retained: string[]; companies: string[];
   industryLabels: Readonly<Record<string,string>>;
   target?: number;
   aiSetup?: AISearchSetup;
   rehearsal?: boolean;
+  postingEnabled?: boolean;
 }) {
   const initialTarget = target ?? DEFAULT_PERSONAL_TARGET;
   const presets = [1,3,5,10];
   const [custom,setCustom] = useState(!presets.includes(initialTarget));
   const [desired,setDesired] = useState(String(initialTarget));
-  const [prepared, setPrepared] = useState<{ proposal: AISearchProposal; revision: number }>();
+  const [prepared, setPrepared] = useState<{ roles: string[]; proposal?: AISearchProposal; revision: number }>();
+  const [postingCompanies, setPostingCompanies] = useState<{ values: string[]; revision: number }>();
   const manualRevision = useRef(0);
   const [groupOverride, setGroupOverride] = useState<readonly RecipientBucket[]>();
   const [proposalMessage, setProposalMessage] = useState("");
@@ -139,7 +142,7 @@ export function PersonalLiveSearchForm({ initial, bucket, available, requestId, 
       return;
     }
     setGroupOverride(proposal.groups);
-    setPrepared((prior) => ({ proposal, revision: (prior?.revision ?? 0) + 1 }));
+    setPrepared((prior) => ({ roles: proposal.roles, proposal, revision: (prior?.revision ?? 0) + 1 }));
     setProposalMessage("");
   }
   if (!available && !aiSetup) return <p role="status">Apollo is unavailable. Check the connection in Settings.</p>;
@@ -157,6 +160,11 @@ export function PersonalLiveSearchForm({ initial, bucket, available, requestId, 
         onRequest={() => { requestRevision.current = manualRevision.current; setProposalMessage(""); setAwaitingProposal(true); }} />}
     </div>
     {proposalMessage && <p role="status" className={styles.aiSearchError}>{proposalMessage}</p>}
+    {postingEnabled && <JobPostingInput rehearsal={rehearsal} onUse={({ title, company }) => {
+      markManualEdit();
+      setPrepared(prior => ({ roles: [title], revision: (prior?.revision ?? 0) + 1 }));
+      setPostingCompanies(prior => ({ values: company ? [company] : [], revision: (prior?.revision ?? 0) + 1 }));
+    }} />}
     {!bucket ? <fieldset className={styles.personalSearchGroups}>
       <legend>Who do you want to meet?</legend>
       {RECIPIENT_BUCKETS.map(group => <label key={group}>
@@ -168,9 +176,10 @@ export function PersonalLiveSearchForm({ initial, bucket, available, requestId, 
     </fieldset> : null}
     <div className={styles.personalSearchFilters}>
       <SearchChips key={prepared?.revision ?? 0} label="Target roles" name="title" choices={PERSONAL_TARGET_ROLES}
-        initial={prepared?.proposal.roles ?? initial?.titles ?? []} onEdit={markManualEdit} />
+        initial={prepared?.roles ?? initial?.titles ?? []} onEdit={markManualEdit} />
       <SearchChips label="Industries (optional)" name="industry" choices={[]} initial={initial?.industries ?? []} initialLabels={industryLabels} maxLength={160} />
-      <SearchChips label="Companies (optional)" name="company" choices={companies} initial={initialCompanies} maxLength={160} />
+      <SearchChips key={`companies:${postingCompanies?.revision ?? 0}`} label="Companies (optional)" name="company" choices={companies}
+        initial={postingCompanies?.values ?? initialCompanies} maxLength={160} />
     </div>
     {!available && <p role="status">Apollo sourcing is unavailable in this workspace. You can still prepare and edit filters.</p>}
     {rehearsal && <p role="status">Fictional people only. Find people here uses no Apollo credits.</p>}
