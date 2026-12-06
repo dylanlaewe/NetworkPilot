@@ -1113,7 +1113,8 @@ export function DraftsWorkspace({
                             ) : selected.resumeSelection?.source ===
                               "unavailable" ? (
                               <small role="status">
-                                Choose an active resume or continue without one.
+                                Choose an active résumé or continue without one.
+                                {personalLive && <> To add an attachment, <Link href="/resumes">open the Resumes library</Link>.</>}
                               </small>
                             ) : null}
                           </>

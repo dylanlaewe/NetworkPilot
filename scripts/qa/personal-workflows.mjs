@@ -368,7 +368,7 @@ async function starterDrafts(page, origin) {
   for (const [group, person, expectation] of [
     ["Recruiter","Alex Example",/10 minutes.*what you look for in candidates/],
     ["Peer","Riley Example",/landed your first role.*day-to-day work/],
-    ["Manager","Nico Example",/first Product Analyst role[\s\S]*contribute early/],
+    ["Manager","Nico Example",/first Product Analyst role[\s\S]*new grad applying for a Product Analyst role.*sharpening first/],
   ]) {
     if (group === "Peer") await page.setViewportSize({width:1280,height:800});
     if (group === "Manager") await page.setViewportSize({width:390,height:844});

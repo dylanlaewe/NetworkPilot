@@ -41,14 +41,16 @@ async function renderTodayPage(){
   if(!gmailReady&&gmailBlockedWork)tasks.push({href:workflow.gmail.connectionState==="reauthorization-required"?"/gmail/reconnect":"/",title:workflow.gmail.connectionState==="reauthorization-required"?"Reconnect Gmail":"Gmail needs attention",detail:gmailReason,count:"!",actionLabel:workflow.gmail.connectionState==="reauthorization-required"?"Reconnect Gmail":"Open Settings"});
   if(drafts.length>reviewable+uncertain&&!gmailBlockedWork)tasks.push({href:"/drafts",title:`Continue ${drafts.length} active ${drafts.length===1?"draft":"drafts"}`,detail:"Continue from the next unfinished message.",count:drafts.length});
   if(relationships>0)tasks.push({href:"/sent",title:`${relationships} ${relationships===1?"relationship needs":"relationships need"} attention`,detail:"Review replies and follow-up decisions in Sent.",count:relationships});
-  if(lowSupply)tasks.push({href:"/candidates",title:"Candidate supply needs attention",detail:`${available} actionable ${available===1?"person is":"people are"} available across the reviewed recipient groups.`,count:available,attention:true});
+  if (personalLive) tasks.push({href:"/candidates", title:"Find people to contact",
+    detail:"Search by role to find people, then choose whom to draft a message for.", count:available, actionLabel:"Find people"});
+  else if(lowSupply)tasks.push({href:"/candidates",title:"Candidate supply needs attention",detail:`${available} actionable ${available===1?"person is":"people are"} available across the reviewed recipient groups.`,count:available,attention:true});
   const hasWork=tasks.length>0;
   const primary=tasks[0];
   const later=tasks.slice(1);
   const lifecycle=["Candidate","Draft","Sent","Reply"] as const;
   const lifecycleIndex=!primary?3:primary.href==="/candidates"?0:primary.href==="/drafts"?1:primary.href==="/sent"?3:1;
   return <NetworkCommandShell current="today" status={health} personalTestbench={personalTestbenchEnabled() || personalLive}>
-    <div className={styles.today}>
+    <div className={styles.today} data-personal={personalLive ? "true" : undefined}>
       <header className={styles.topbar}><strong>Today</strong><span>{date}</span></header>
       <section className={styles.conversation}>
         <header className={styles.welcome}>
@@ -57,7 +59,7 @@ async function renderTodayPage(){
         </header>
         {primary?<article className={styles.primaryTask}>
           <div className={styles.taskCopy}><span className={styles.taskLabel}>Recommended next</span><h2>{primary.title}</h2><p>{primary.detail}</p></div>
-          <div className={styles.taskMeta}><span><b>{primary.count}</b> waiting</span><ol className={styles.journey} aria-label="Relationship lifecycle">{lifecycle.map((label,index)=><li key={label} data-state={index<lifecycleIndex?"complete":index===lifecycleIndex?"active":"upcoming"}><i aria-hidden="true"/><span>{label}</span></li>)}</ol></div>
+          <div className={styles.taskMeta}>{!(personalLive && primary.href === "/candidates") && <span><b>{primary.count}</b> waiting</span>}<ol className={styles.journey} aria-label="Relationship lifecycle">{lifecycle.map((label,index)=><li key={label} data-state={index<lifecycleIndex?"complete":index===lifecycleIndex?"active":"upcoming"}><i aria-hidden="true"/><span>{label}</span></li>)}</ol></div>
           <Link className={styles.continueAction} href={primary.href}><span>{primary.actionLabel??"Continue"}</span><Icon name="chevron" /></Link>
         </article>:<div className={styles.clearState}><Icon name="check"/><span>Nothing needs a decision right now.</span></div>}
         {later.length?<section className={styles.later}><div className={styles.sectionHeading}><h2>Also on your radar</h2><span>{later.length} {later.length===1?"item":"items"}</span></div>{later.map(task=><Link key={`${task.href}-${task.title}`} href={task.href}><b>{task.count}</b><span><strong>{task.title}</strong><small>{task.detail}</small></span><Icon name="chevron" /></Link>)}</section>:null}

@@ -49,7 +49,9 @@
     "artifacts/personal-next-workflow-acceptance/types/**/*.ts",
     "artifacts/personal-next-workflow-acceptance/dev/types/**/*.ts",
     "artifacts/personal-next-onboarding-review/types/**/*.ts",
-    "artifacts/personal-next-onboarding-review/dev/types/**/*.ts"
+    "artifacts/personal-next-onboarding-review/dev/types/**/*.ts",
+    "artifacts/personal-next-personal-walkthrough/types/**/*.ts",
+    "artifacts/personal-next-personal-walkthrough/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules",

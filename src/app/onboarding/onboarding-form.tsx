@@ -150,6 +150,7 @@ export function OnboardingForm({ model, modelName, initial, suggestedFacts }: {
           {model === "unavailable" ? <p>OpenAI isn’t connected in this workspace. You can fill out your profile manually and connect a model later.</p> : <>
             <p>{model === "rehearsal" ? "Use fictional text. Suggestions run locally in this rehearsal." :
               `Generating suggestions sends only the displayed text to OpenAI (${modelName}) and may use API credit. Remove details you want to keep on this Mac.`}</p>
+            <p>Your résumé file is read on this Mac and isn’t saved as an attachment. Add a copy in the Resumes library if you want to attach it to a message.</p>
             <div className={styles.file}>
               <label>Choose a résumé (PDF or TXT)<input ref={upload} name="resume" type="file" accept=".pdf,.txt"
                 onChange={event => setFileName(event.currentTarget.files?.[0]?.name ?? "")} /></label>
@@ -226,13 +227,13 @@ export function OnboardingForm({ model, modelName, initial, suggestedFacts }: {
       </fieldset>
       {notice && <p role="status">{notice}</p>}
       {error && <p className={styles.error} role="alert">{error}</p>}
-      {step !== "start" && <footer className={styles.actions}>
+      {step !== "start" && <div className={styles.actions}>
         {!current.editing && <button type="button" disabled={busy} onClick={() => move(index > 0 ? prompts[index - 1][0] : step === "goal" && current.usedAI ? "source" : "start")}>Back</button>}
         {step === "source" ? <button type="button" disabled={busy}
           onClick={() => move("goal")}>{current.usedAI ? "Continue with current suggestions" : "Fill it out manually"}</button> :
           step === "review" ? <button type="button" className={styles.primary} disabled={busy} onClick={submit}>Save profile</button> :
           <button type="button" className={styles.primary} disabled={busy || invalid} onClick={() => move(current.editing ? "review" : prompts[index + 1][0])}>{current.editing ? "Back to review" : "Continue"}</button>}
-      </footer>}
+      </div>}
     </section>
   </div>;
 }

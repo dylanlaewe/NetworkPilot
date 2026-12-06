@@ -146,7 +146,10 @@ function askFor(choice: PersonalDraftChoice, recipient: PersonalCopyContext, rol
     case "first-role":
       return "Could you share how you landed your first role and which skill from your day-to-day work you’d learn first?";
     case "first-contribution":
-      return role ? `Could you share what helps someone new to a ${role} role contribute early?` :
+      if (earlyCareer) return role
+        ? `Could you share what you’d look for in a new grad applying for ${article(role)} ${role} role and which skill you’d recommend sharpening first?`
+        : "Could you share what you’d look for in a new grad entering this field and which skill you’d recommend sharpening first?";
+      return role ? `Could you share what helps someone new to ${article(role)} ${role} role contribute early?` :
         "Could you share what helps someone new to this work contribute early?";
     case "management-transition":
       return "Could you share one skill you’d focus on before taking a first management role?";

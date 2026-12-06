@@ -135,6 +135,7 @@ async function renderCandidatesPage({
     operationalRepository=openRuntimeRepository(resolveManualOutreachDatabaseSelection().path,{readonly:true});
   let sourcingUsage:ReturnType<typeof loadSourcingUsage>;
   let aiSetup: ReturnType<typeof aiSearchSetup> | undefined;
+  let profileRoles: string[] = [];
   let goals: ReturnType<typeof listPersonalGoals> | undefined;
   let liveSearch: ReturnType<typeof readPersonalSearch>;
   const searchesByGroup: Partial<Record<RecipientBucket, NonNullable<typeof liveSearch>>> = {};
@@ -153,9 +154,11 @@ async function renderCandidatesPage({
   const sources = new Map<string, ReturnType<typeof operationalRepository.listImportedCandidates>[number]["source"]>();
   try {
     sourcingUsage=loadSourcingUsage(operationalRepository,apolloConfig);
-    if (privateWorkspaceEnabled() && selectedBucket === "all") {
+    if (privateWorkspaceEnabled()) {
       await requireOwner();
-      aiSetup = aiSearchSetup(readProfile(operationalRepository.native));
+      const profile = readProfile(operationalRepository.native);
+      profileRoles = (profile?.fields.targetRoles ?? "").split(/[,;\n]/).map(role => role.trim()).filter(Boolean).slice(0, 12);
+      if (selectedBucket === "all") aiSetup = aiSearchSetup(profile);
     }
     if (testbench || live) {
       goals = listPersonalGoals(operationalRepository);
@@ -227,8 +230,11 @@ async function renderCandidatesPage({
   });
   const liveSearchIds = [...new Set(Object.values(searchesByGroup).map(search => search.id))];
   const retainedSearchIds = scopedBucket ? liveSearchIds : [];
-  const searchInitial = findRun?.criteria ?? liveSearch?.criteria ?? (liveSearch?.goal ? {titles:[liveSearch.goal.role],groups:[liveSearch.bucket],company:liveSearch.goal.companyDomain,industries:liveSearch.industries} : live && goal ? {
-    titles:[goal.role],groups:scopedBucket ? [scopedBucket] : [...RECIPIENT_BUCKETS],company:goal.companyDomain,industries,
+  const searchInitial = findRun?.criteria ?? liveSearch?.criteria ?? (liveSearch?.goal ? {titles:[liveSearch.goal.role],groups:[liveSearch.bucket],company:liveSearch.goal.companyDomain,industries:liveSearch.industries} : live && (profileRoles.length || goal) ? {
+    titles:profileRoles.length && !params.goal ? profileRoles : goal ? [goal.role] : [],
+    groups:scopedBucket ? [scopedBucket] : [...RECIPIENT_BUCKETS],
+    company:profileRoles.length && !params.goal ? "" : goal?.companyDomain ?? "",
+    industries,
   } : undefined);
   const companyChoices = TARGET_COMPANIES.filter(company => company.enabled).map(company => company.canonicalName);
   const liveCounts = Object.fromEntries(RECIPIENT_BUCKETS.map(bucket => [bucket, new Set([

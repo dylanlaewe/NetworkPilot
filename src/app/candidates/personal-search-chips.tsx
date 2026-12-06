@@ -63,7 +63,7 @@ export function PersonalSearchChips({label, name, choices, initial, initialLabel
       setLabels(nextLabels);
       onSelection?.(nextSelected, nextLabels);
     }
-    setQuery(""); setActive(-1); setBrowseCount(25);
+    setQuery(""); setActive(-1); setBrowseCount(25); setOpen(false);
   }
   function choose(option: (typeof options)[number]) {
     if ("more" in option) {setBrowseCount(browseCount + 25); return;}

@@ -37,11 +37,12 @@ async function renderResumesPage({
     params = await searchParams,
     selected =
       resumes.find((item) => item.id === params.resume) ?? resumes[0] ?? null,
+    personalLive = personalLiveEnabled(),
     active = resumes.filter((item) => item.active).length;
   return (
     <NetworkCommandShell
       current="resumes"
-      personalTestbench={personalTestbenchEnabled() || personalLiveEnabled()}
+      personalTestbench={personalTestbenchEnabled() || personalLive}
       status={`${active} active resume ${active === 1 ? "version" : "versions"}`}
     >
       <div className={styles.page}>
@@ -50,8 +51,8 @@ async function renderResumesPage({
             <p>Private working assets</p>
             <h1>Resume Library</h1>
             <span>
-              Immutable PDF versions, attached only when you choose them during
-              review.
+              {personalLive ? "Store PDFs here for attachments. Review the selected version in each draft."
+                : "Immutable PDF versions, attached only when you choose them during review."}
             </span>
           </div>
           <details className={styles.upload} open={params.add === "true"}>
@@ -107,8 +108,8 @@ async function renderResumesPage({
           <section className={styles.empty}>
             <strong>No resumes uploaded.</strong>
             <p>
-              Add a private PDF when you are ready. No attachment is selected
-              automatically.
+              {personalLive ? "Add a private PDF if you want to attach a résumé to a draft."
+                : "Add a private PDF when you are ready. No attachment is selected automatically."}
             </p>
           </section>
         ) : (
@@ -187,7 +188,8 @@ async function renderResumesPage({
                     </div>
                   ) : null}
                 </dl>
-                {bucketEnabled&&selected.active?<section className={styles.defaultResume}><h3>Recruiter draft default</h3><p>{recruiterDefaultId===selected.id?"This immutable version is the explicit default for newly generated recruiter drafts.":"No resume is attached automatically unless an active version is explicitly configured here."}</p>{recruiterDefaultId===selected.id?<form action={clearRecruiterDefaultResume}><button type="submit">Clear recruiter default</button></form>:<form action={setRecruiterDefaultResume}><input type="hidden" name="id" value={selected.id}/><button type="submit">Use as recruiter default</button></form>}</section>:null}
+                {bucketEnabled&&selected.active?<section className={styles.defaultResume}><h3>Recruiter draft default</h3><p>{recruiterDefaultId===selected.id?"This immutable version is the explicit default for newly generated recruiter drafts.":personalLive ? "New recruiter drafts can preselect an eligible active résumé. Set an explicit default to control which version they use."
+                  : "No resume is attached automatically unless an active version is explicitly configured here."}</p>{recruiterDefaultId===selected.id?<form action={clearRecruiterDefaultResume}><button type="submit">Clear recruiter default</button></form>:<form action={setRecruiterDefaultResume}><input type="hidden" name="id" value={selected.id}/><button type="submit">Use as recruiter default</button></form>}</section>:null}
                 {selected.active ? (
                   <>
                     <form action={updateResume} className={styles.edit}>

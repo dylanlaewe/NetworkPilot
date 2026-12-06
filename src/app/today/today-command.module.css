@@ -17,3 +17,7 @@
 @media(max-width:760px){.today{min-height:calc(100dvh - 120px)}.topbar{display:none}.conversation{padding:42px 18px 76px}.welcome{grid-template-columns:36px minmax(0,1fr);gap:13px}.assistantMark{width:33px;height:33px}.welcome h1{font-size:24px}.primaryTask{grid-template-columns:1fr;margin:30px 8px 0 0;padding:21px}.primaryTask::before{inset:7px -8px -8px 7px}.continueAction{grid-row:2;width:100%;justify-content:center}.taskMeta{grid-row:3;display:grid;gap:16px}.journey{justify-content:space-between;width:100%}.journey li:not(:last-child)::after{width:clamp(8px,3vw,18px);margin-inline:5px}.journey li span{font-size:9px}.later{margin:42px 0 0}.live{width:calc(100% - 36px);margin:-40px auto 56px}}
 @media(max-width:390px){.conversation{padding-inline:14px}.journey li{gap:4px}.journey li span{display:inline;font-size:8px}.journey li:not(:last-child)::after{width:7px;margin-inline:3px}}
 @media(prefers-reduced-motion:reduce){.primaryTask{animation:none}.continueAction,.later>a{transition:none}}
+
+.today[data-personal="true"] .primaryTask::before {
+  content: none;
+}

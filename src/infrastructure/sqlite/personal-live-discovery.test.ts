@@ -506,6 +506,30 @@ describe("isolated Personal Apollo operations", () => {
     });
   });
 
+  it("keeps prior manager draft text and identity when reopening after a copy update", async () => {
+    vi.stubEnv("NETWORKPILOT_PERSONAL_MOCK", "true");
+    vi.stubEnv("NETWORKPILOT_PRIVATE_WORKSPACE", "true");
+    const profile = { ...emptyProfile, name: "Casey Example", findJob: true, stage: "early-career" as const };
+    writeProfile(repository.native, 0, profile);
+    const criteria = parsePersonalLiveCriteria({ title: "Product Analyst", groups: ["managers"], company: "", industries: [], targetRoles: true });
+    const findRunId = "stored-manager-copy";
+    const result = await findPersonalPeople(repository, { requestId: findRunId, criteria, target: 1 });
+    const contact = result.selected![0];
+    const selection = { ...contact, findRunId, requireVerified: true };
+    const candidateId = createPersonalLocalDraft(repository, selection);
+    const stored = readPersonalLocalDrafts(repository)[0];
+    expect(stored.initialCopy?.body).toContain("which skill you’d recommend sharpening first");
+    const prior = { ...stored, initialCopy: { ...stored.initialCopy!,
+      body: "Hi Nico,\n\nCould you share what helps someone new to a Product Analyst role contribute early?\n\nThanks,\nCasey Example",
+    } };
+    repository.native.prepare("UPDATE campaign_settings SET value = ? WHERE key LIKE ?").run(JSON.stringify(prior), "personal.apollo-draft.%");
+    const previous = personalLocalDraftReviews(repository)[0].review;
+    expect(createPersonalLocalDraft(repository, selection)).toBe(candidateId);
+    expect(personalLocalDraftReviews(repository)[0].review).toMatchObject({
+      snapshotId: previous.snapshotId, recipientEmail: previous.recipientEmail, body: prior.initialCopy.body,
+    });
+  });
+
   it("stops a Find People request on a provider 429 and never retries it on replay", async () => {
     const criteria = parsePersonalLiveCriteria({title:"Product Analyst",groups:["peers","managers"],company:"",industries:[],targetRoles:true});
     const wire = transport(response({people:[person]}),response({people:[{...person,id:"one-click-manager",title:"Product Analytics Manager"}]}),

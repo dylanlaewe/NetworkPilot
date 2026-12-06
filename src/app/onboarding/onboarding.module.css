@@ -46,8 +46,7 @@
 }
 .prompt h1 {
   margin: 10px 0 16px;
-  font-size: clamp(1.55rem, 3vw, 2.15rem);
-  line-height: 1.17;
+  font: 670 clamp(1.55rem, 3vw, 2.15rem)/1.17 var(--font-sans);
   letter-spacing: -.03em;
 }
 .prompt h1:focus { outline: none; }

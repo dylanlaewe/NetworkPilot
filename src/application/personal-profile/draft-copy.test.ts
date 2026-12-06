@@ -75,8 +75,17 @@ describe("Personal first-draft copy", () => {
       choice: { ...defaultPersonalDraftChoice("managers", assessed), targetRole: "Product Analyst" } });
     expect(draft.body).toContain("I’m looking for my first Product Analyst role.");
     expect(draft.body).toContain("I built SQL dashboards for a public library.");
-    expect(draft.body).toContain("what helps someone new to a Product Analyst role contribute early?");
+    expect(draft.body).toContain("what you’d look for in a new grad applying for a Product Analyst role and which skill you’d recommend sharpening first?");
     expect(draft.body).not.toMatch(/first management role|your team is hiring|attached/);
+    const newField = renderPersonalDraftCopy({ recipient, profile: assessed,
+      choice: { ...defaultPersonalDraftChoice("managers", assessed), targetRole: "Occupational Therapist" } });
+    expect(newField.body).toContain("a new grad applying for an Occupational Therapist role");
+    expect(newField.body).not.toMatch(/analyst|your team is hiring/i);
+    expect(primaryAskCount(newField.body)).toBe(1);
+    const changingCareers = { ...assessed, stage: "career-change" as const };
+    expect(renderPersonalDraftCopy({ recipient, profile: changingCareers,
+      choice: { ...defaultPersonalDraftChoice("managers", changingCareers), targetRole: "Product Analyst" } }).body)
+      .toContain("what helps someone new to a Product Analyst role contribute early?");
     const networking = renderPersonalDraftCopy({ recipient, profile: { ...assessed, findJob: false },
       choice: defaultPersonalDraftChoice("managers", { ...assessed, findJob: false }) });
     expect(networking.body).not.toMatch(/first management role|looking for my first/);
