@@ -1,6 +1,6 @@
 "use client";
 
-import {useEffect, useId, useRef, useState, type KeyboardEvent} from "react";
+import {useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent} from "react";
 import {useFormStatus} from "react-dom";
 import { BUCKET_LABELS, RECIPIENT_BUCKETS, type RecipientBucket } from "@/domain/recipient-buckets";
 import { PERSONAL_TARGET_ROLES } from "@/domain/candidates/personal-discovery";
@@ -25,6 +25,13 @@ function SearchChips({label, name, choices, initial, initialLabels, maxLength = 
   const [browseCount, setBrowseCount] = useState(25);
   const [result, setResult] = useState<{query: string; options: PersonalReferenceChoice[]; next: number | null; count: number} | null>(null);
   const normalized = normalizeSearchText(query);
+  function remove(value: string, event: MouseEvent<HTMLButtonElement>) {
+    const input = document.getElementById(`${uid}-input`);
+    if (event.detail === 0) input?.focus();
+    onEdit?.();
+    setSelected(current => current.filter(item => item !== value));
+    setOpen(false);
+  }
   useEffect(() => {
     if (!open) return;
     const controller = new AbortController();
@@ -87,11 +94,9 @@ function SearchChips({label, name, choices, initial, initialLabels, maxLength = 
     <div className={styles.personalSearchChips} aria-live="polite">
       {selected.map(value => <span key={value}>
         <input type="hidden" name={name} value={value} />
-        <button type="button" aria-label={`Remove ${labels[value] ?? value}`} onClick={event => {
-          if (event.detail === 0) document.getElementById(`${uid}-input`)?.focus();
-          onEdit?.();
-          setSelected(selected.filter(item => item !== value));
-        }}>{labels[value] ?? value} <span aria-hidden="true">×</span></button>
+        <button type="button" aria-label={`Remove ${labels[value] ?? value}`} onClick={event => remove(value, event)}>
+          {labels[value] ?? value} <span aria-hidden="true">×</span>
+        </button>
       </span>)}
     </div>
     <div className={styles.personalTypeaheadPopup} hidden={!open || (!expanded && !activeResult)}>
@@ -125,7 +130,7 @@ export function PersonalLiveSearchForm({ initial, bucket, available, requestId, 
   const presets = [1,3,5,10];
   const [custom,setCustom] = useState(!presets.includes(initialTarget));
   const [desired,setDesired] = useState(String(initialTarget));
-  const [prepared, setPrepared] = useState<{ roles: string[]; proposal?: AISearchProposal; revision: number }>();
+  const [prepared, setPrepared] = useState<{ roles: string[]; revision: number }>();
   const [postingCompanies, setPostingCompanies] = useState<{ values: string[]; revision: number }>();
   const manualRevision = useRef(0);
   const [groupOverride, setGroupOverride] = useState<readonly RecipientBucket[]>();
@@ -138,12 +143,12 @@ export function PersonalLiveSearchForm({ initial, bucket, available, requestId, 
   }
   function prepareProposal(proposal: AISearchProposal) {
     if (manualRevision.current !== requestRevision.current) {
-      setProposalMessage("Filters changed while the proposal was running. Your edits were kept. Generate a new proposal to try again.");
+      setProposalMessage("Filters changed after you requested the proposal. Generate a new proposal to use it.");
       return;
     }
     setGroupOverride(proposal.groups);
-    setPrepared((prior) => ({ roles: proposal.roles, proposal, revision: (prior?.revision ?? 0) + 1 }));
-    setProposalMessage("");
+    setPrepared((prior) => ({ roles: proposal.roles, revision: (prior?.revision ?? 0) + 1 }));
+    setProposalMessage("Suggested filters are ready to edit.");
   }
   if (!available && !aiSetup) return <p role="status">Apollo is unavailable. Check the connection in Settings.</p>;
   const initialCompanies = initial?.companies ?? (initial?.company ? [initial.company] : []);
@@ -155,7 +160,7 @@ export function PersonalLiveSearchForm({ initial, bucket, available, requestId, 
     {retained.map(id => <input key={id} type="hidden" name="retainSearch" value={id} />)}
     <div className={styles.personalSearchHeading}>
       <h2>{bucket ? `Find people in ${BUCKET_LABELS[bucket]}` : "Find people"}</h2>
-      {!bucket && aiSetup && <AISearchControl setup={aiSetup} proposal={prepared?.proposal ?? null}
+      {!bucket && aiSetup && <AISearchControl setup={aiSetup}
         onPrepare={prepareProposal} onComplete={() => setAwaitingProposal(false)}
         onRequest={() => { requestRevision.current = manualRevision.current; setProposalMessage(""); setAwaitingProposal(true); }} />}
     </div>
@@ -175,7 +180,7 @@ export function PersonalLiveSearchForm({ initial, bucket, available, requestId, 
       </label>)}
     </fieldset> : null}
     <div className={styles.personalSearchFilters}>
-      <SearchChips key={prepared?.revision ?? 0} label="Target roles" name="title" choices={PERSONAL_TARGET_ROLES}
+      <SearchChips key={`roles:${prepared?.revision ?? 0}`} label="Target roles" name="title" choices={PERSONAL_TARGET_ROLES}
         initial={prepared?.roles ?? initial?.titles ?? []} onEdit={markManualEdit} />
       <SearchChips label="Industries (optional)" name="industry" choices={[]} initial={initial?.industries ?? []} initialLabels={industryLabels} maxLength={160} />
       <SearchChips key={`companies:${postingCompanies?.revision ?? 0}`} label="Companies (optional)" name="company" choices={companies}

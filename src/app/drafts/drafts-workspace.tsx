@@ -1382,7 +1382,7 @@ export function DraftsWorkspace({
                       }}>Next draft</button>}
                     </div>}
                     {personalLive && selected.personalLookup && selected.state === "ready" ? <Link href={`/candidates?bucket=${selected.personalLookup.bucket}&findMore=true&liveSearch=${encodeURIComponent(selected.personalLookup.searchId)}`}>Find people in Candidates</Link> : null}
-                    {personalLive && !primaryReason && (selected.state === "ready" || selected.state === "approved") ? (
+                    {personalLive && !simulated && !primaryReason && (selected.state === "ready" || selected.state === "approved") ? (
                       <details>
                         <summary>Create Gmail draft</summary>
                         <form action={selected.state === "ready" ? approveAndCreateGmailDraft : createGmailDraft}>

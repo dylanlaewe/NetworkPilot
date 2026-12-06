@@ -22,6 +22,7 @@ import { SqliteSimulationRepository } from "./database";
 import { resolveDatastoreTopology } from "./datastore-topology";
 import { openPrivateWorkspace, privateWorkspaceEnabled, runtimeWorkspace } from "../personal/owner-store";
 import { readProfile } from "../personal/profile-storage";
+import { personalRehearsalPeople, rehearsalRateLimitTitle } from "./personal-rehearsal-fixtures";
 import {
   isPersonalDraftChoiceAvailable, defaultPersonalDraftChoice, draftTargetRole, renderPersonalDraftCopy,
   type PersonalDraftChoice, type PersonalDraftCopy, type PersonalDraftEdit,
@@ -168,26 +169,35 @@ function personalApolloTransport(): ApolloHttpTransport {
   return { async request({path, body}) {
     const request = body as {id?: string; person_titles?: string[]; organization_industries?: string[]; organization_naics_codes?: string[]; q_organization_domains_list?: string[]};
     const organization = {name:"Fictional Research Lab", primary_domain:"research.example", industry:"Software", naics_codes:["541511"]};
+    const rows = [
+      ...fixtureSearchRows.map(person => ({ ...person, organization, email_status: "verified", email: `${person.first_name.toLowerCase()}@research.example` })),
+      ...personalRehearsalPeople,
+    ];
     const success = (payload: unknown) => ({status:200, headers:{}, body:JSON.stringify(payload)});
     if (path === CREDIT) return success({
       current_credit_cycle:{start_date:"2026-01-01T00:00:00Z",end_date:"2099-01-01T00:00:00Z"},
       credit_usage_stats:{lead_credit:{limit:1000,consumed:0,left_over:1000}},
     });
     if (path === MATCH) {
-      const row = fixtureSearchRows.find(person => person.id === request.id);
+      const row = rows.find(person => person.id === request.id);
       if (!row) throw new Error("personal-apollo-fixture-person-missing");
-      return success({person:{...row,last_name:"Example",organization,email_status:"verified",email:`${row.first_name.toLowerCase()}@research.example`},credits_consumed:0});
+      return success({ person: { ...row, last_name: "Example" }, credits_consumed: 0 });
     }
+    if (request.person_titles?.includes(rehearsalRateLimitTitle))
+      return { status: 429, headers: { "retry-after": "1" }, body: "{}" };
     const filters = [
       {kind:"apollo" as const, values:request.organization_industries ?? []},
       {kind:"naics" as const, values:request.organization_naics_codes ?? []},
     ];
-    if (filters.some(filter => filter.values.length && !personalIndustryMatches(filter, filter.kind === "naics" ? organization.naics_codes : [organization.industry])) ||
-        (request.q_organization_domains_list?.length && !request.q_organization_domains_list.includes(organization.primary_domain)))
-      return success({people:[],total_entries:0});
-    const people = fixtureSearchRows.filter(row => request.person_titles?.some(title => title.toLowerCase() === row.title.toLowerCase()))
-      .map(row => ({...row, organization}));
-    return success({people,total_entries:people.length});
+    const people = rows.filter(row =>
+      request.person_titles?.some(title => title.toLowerCase() === row.title.toLowerCase()) &&
+      (!request.q_organization_domains_list?.length || request.q_organization_domains_list.includes(row.organization.primary_domain)) &&
+      filters.every(filter => !filter.values.length || personalIndustryMatches(filter,
+        filter.kind === "naics" ? row.organization.naics_codes : [row.organization.industry])))
+      .map(({ email, email_status, ...row }) => ({ ...row, has_email: Boolean(email && email_status === "verified") }));
+    const repeated = people.find(row => row.id === "personal-mock-qa-software");
+    return success({people: repeated ? [...people, repeated] : people, total_entries:people.length});
+
   }};
 }
 

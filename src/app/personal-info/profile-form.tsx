@@ -22,6 +22,7 @@ function Feedback({ message }: { message: Message | null }) {
 export function CareerProfileForm({ profile, model, modelName, retainedText, retainedName }: Props) {
   const [fields, setFields] = useState(profile?.fields ?? emptyProfile);
   const [proposedFacts, setProposedFacts] = useState<ProposedProfileFact[]>([]);
+  const [suggestionSource, setSuggestionSource] = useState<string>();
   const [factTokens, setFactTokens] = useState<Record<string, string>>({});
   const [preferences, setPreferences] = useState<{roles: string[]; findJob: boolean; growNetwork: boolean; voice?: ProfileFields["voice"]}>();
   const [version, setVersion] = useState(profile?.version ?? 0);
@@ -37,6 +38,7 @@ export function CareerProfileForm({ profile, model, modelName, retainedText, ret
   const [selectedFileName, setSelectedFileName] = useState("");
   const reviewTitle = useRef<HTMLHeadingElement>(null);
   const contextField = useRef<HTMLTextAreaElement>(null);
+  const suggestionsAreCurrent = suggestionSource === context;
 
   function update<Key extends keyof ProfileFields>(field: Key, value: ProfileFields[Key]) {
     setFields((current) => ({ ...current, [field]: value }));
@@ -151,6 +153,7 @@ export function CareerProfileForm({ profile, model, modelName, retainedText, ret
                 background: result.suggestions.background || current.background,
               }));
               setProposedFacts(result.suggestions.facts);
+              setSuggestionSource(context);
               setPreferences(result.suggestions.preferences);
               setSourceMessage({ text: "Suggestions are ready. Review and edit them before saving." });
               setProfileMessage({ text: "Review the suggested headline and background before saving." });
@@ -185,7 +188,9 @@ export function CareerProfileForm({ profile, model, modelName, retainedText, ret
         <p>Confirm each source line you’d like NetworkPilot to use in a relevant message. Saving your profile applies these choices.</p>
         {!proposedFacts.length && !(fields.approvedFacts ?? []).length &&
           <p>Generate profile suggestions to review facts from your career context.</p>}
-        {[...new Map([...(fields.approvedFacts ?? []), ...proposedFacts].map(fact => [fact.evidence, fact])).values()].map(fact =>
+        {!suggestionsAreCurrent && suggestionSource !== undefined &&
+          <p>Career text changed. Generate suggestions again to review the current text. Facts you already checked are kept.</p>}
+        {[...new Map([...(fields.approvedFacts ?? []), ...(suggestionsAreCurrent ? proposedFacts : [])].map(fact => [fact.evidence, fact])).values()].map(fact =>
           <div key={fact.evidence} className={styles.fact}>
             <label className={styles.check}>
               <input type="checkbox" checked={fields.approvedFacts?.some(value => value.evidence === fact.evidence) ?? false}
@@ -212,7 +217,7 @@ export function CareerProfileForm({ profile, model, modelName, retainedText, ret
           </select>
         </label>
       </fieldset>
-      {preferences && (preferences.roles.length > 0 || preferences.findJob || preferences.growNetwork || preferences.voice) &&
+      {suggestionsAreCurrent && preferences && (preferences.roles.length > 0 || preferences.findJob || preferences.growNetwork || preferences.voice) &&
         <div className={styles.fact}>
           <strong>Suggested preferences from your source</strong>
           <p>{[...preferences.roles, preferences.findJob ? "Find a job" : "", preferences.growNetwork ? "Grow my network" : "",

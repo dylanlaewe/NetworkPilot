@@ -14,6 +14,8 @@ import {redirect} from "next/navigation";
 import {openRuntimeRepository} from "@/infrastructure/sqlite/runtime";
 import {approveAndCreateGmailDraft as approveAndCreateDraftOperation} from "@/application/command-center-drafts/approve-and-create";
 import {confirmAndSendDraft} from "@/application/command-center-drafts/confirm-and-send";
+import { demoLoginConfigured } from "@/infrastructure/personal/demo-login";
+import { requireOwner } from "@/infrastructure/personal/owner-request";
 
 async function requirePersonalMailConfirmation(form: FormData, confirmation: string) {
   if (!personalLiveEnabled()) return;
@@ -35,10 +37,12 @@ export async function createGmailDraft(formData:FormData){await requirePersonalM
 const operatorSafeSendErrors=new Set(["gmail-send-draft-unavailable","gmail-send-reconciliation-required","suppressed","opted-out","previous-contact","company-cooldown","gmail-feature-disabled","gmail-connection-invalid","gmail-scope-invalid","gmail-oauth-configuration-missing","gmail-credential-unavailable","gmail-credential-scope-invalid","gmail-account-unpinned","gmail-authentication-failed","gmail-authorization-failed","gmail-request-invalid","gmail-draft-not-found","gmail-rate-limited","gmail-provider-transient","gmail-timeout","gmail-response-malformed","gmail-transport-failure","gmail-account-ambiguous"]);
 export async function sendGmailDraft(formData:FormData){await requirePersonalMailConfirmation(formData,"send-approved-draft-now");if(formData.get("confirmation")!=="send-approved-draft-now")throw new Error("gmail-send-explicit-confirmation-required");const nextCandidateId=String(formData.get("nextCandidateId")??"");try{await sendCommandCenterGmailDraft(String(formData.get("snapshotId")??""));}catch(error){const code=error instanceof Error?error.message:"";if(operatorSafeSendErrors.has(code))redirect(`/drafts?sendError=${encodeURIComponent(code)}`);throw error;}refreshProductPages();redirect(`/drafts?sendStatus=sent${nextCandidateId?`&candidate=${encodeURIComponent(nextCandidateId)}`:""}`);}
 export async function sendDraft(formData: FormData) {
-  await requirePersonalMailConfirmation(formData, "send-draft-now");
+  const rehearsal = demoLoginConfigured();
+  if (rehearsal) await requireOwner(true);
+  else await requirePersonalMailConfirmation(formData, "send-draft-now");
   if (formData.get("confirmation") !== "send-draft-now")
     throw new Error("gmail-send-explicit-confirmation-required");
-  const simulated = personalTestbenchEnabled();
+  const simulated = rehearsal || personalTestbenchEnabled();
   const snapshotId = String(formData.get("snapshotId") ?? "");
   const candidateId = String(formData.get("candidateId") ?? "");
   const nextCandidateId = String(formData.get("nextCandidateId") ?? "");

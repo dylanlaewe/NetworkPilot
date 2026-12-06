@@ -10,22 +10,23 @@ import transaction from "@/app/transactional-surface.module.css";
 
 type Props = {
   setup: AISearchSetup;
-  proposal: AISearchProposal | null;
   onRequest: () => void;
   onComplete: () => void;
   onPrepare: (proposal: AISearchProposal) => void;
 };
 
-export function AISearchControl({ setup, proposal, onRequest, onComplete, onPrepare }: Props) {
+export function AISearchControl({ setup, onRequest, onComplete, onPrepare }: Props) {
   const panel = useId();
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+  const [proposal, setProposal] = useState<AISearchProposal | null>(null);
 
   async function generate() {
     if (pending || setup.state !== "ready") return;
     onRequest();
     setError("");
+    setProposal(null);
     setPending(true);
     try {
       const response = await fetch("/api/personal/ai-search", {
@@ -40,7 +41,7 @@ export function AISearchControl({ setup, proposal, onRequest, onComplete, onPrep
         setError(result.error ?? "AI search is unavailable. Your manual search is ready to use.");
         return;
       }
-      onPrepare(result.proposal);
+      setProposal(result.proposal);
     } catch {
       setError("AI search is unavailable. Your manual search is ready to use.");
     } finally {
@@ -73,10 +74,14 @@ export function AISearchControl({ setup, proposal, onRequest, onComplete, onPrep
         {pending && <div><LoadingTiles label="Building a search proposal" /></div>}
         {error && <p className={styles.aiSearchError} role="alert">{error}</p>}
         {proposal && <div className={styles.aiSearchProposal} role="status">
-          <strong>Suggested filters are ready to edit</strong>
+          <strong>Suggested filters</strong>
+          <p>Roles suggested: {proposal.roles.join(", ")}.</p>
           <p>{proposal.rationale}</p>
           <p>Groups suggested: {aiSearchGroupNames(proposal.groups)}.</p>
-          <p>Review your filters below, then choose Find people when you’re ready.</p>
+          <button type="button" className={transaction.secondary} onClick={() => {
+            onPrepare(proposal);
+            setProposal(null);
+          }}>Use these filters</button>
         </div>}
       </> : <>
         <p>{setup.state === "no-model" ? "Set up a model in Personal Info to get search suggestions."

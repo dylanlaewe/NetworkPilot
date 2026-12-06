@@ -256,9 +256,12 @@ Open the printed URL and create a demo login. For a quick run, paste
 `Built SQL dashboards for a public library.` as career context, generate
 suggestions, tick the approved fact, and set your goal to **Find a job** with
 `Product Analyst` as a target role. Save the profile, then follow **Continue to
-Find people**. Generate an AI Search proposal, adjust the filters, and select
+Find people**. Generate an AI Search proposal, choose **Use these filters**,
+adjust the filters, and select
 **Find people**. Open a result with a fictional verified work address, create a
 draft, and try **Edit with AI → Preview AI edit → Apply wording to editor → Save draft**.
+Use **Simulate send** to check the recipient, message, and attachment before
+recording a fictional entry in **Sent**.
 **Settings → Demo account → Outreach examples** opens eight editable fictional
 examples with source notes. Application follow-up, a collaborator referral, and
 a post-conversation thank-you stay in the examples until the underlying history

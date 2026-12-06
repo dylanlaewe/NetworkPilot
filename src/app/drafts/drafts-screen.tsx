@@ -1,5 +1,6 @@
 import { personalModelMode, personalOpenAIModel } from "@/infrastructure/personal/openai-model";
 import { privateWorkspaceEnabled } from "@/infrastructure/personal/owner-store";
+import { demoLoginConfigured } from "@/infrastructure/personal/demo-login";
 import { notFound } from "next/navigation";
 import {
   humanDraftError,
@@ -129,7 +130,7 @@ export async function DraftsScreen({
   params: DraftsSearchParams;
   reviewMode?: boolean;
 }) {
-  const simulated = personalTestbenchEnabled();
+  const simulated = personalTestbenchEnabled() || demoLoginConfigured();
   const personalLive = personalLiveEnabled();
   const workflowPromise = loadCommandCenterDraftReviews();
   const commandCenter = loadDailyCommandCenter();

@@ -45,7 +45,9 @@
     "artifacts/personal-next-consolidated-review/types/**/*.ts",
     "artifacts/personal-next-consolidated-review/dev/types/**/*.ts",
     "artifacts/personal-next-posting-review/types/**/*.ts",
-    "artifacts/personal-next-posting-review/dev/types/**/*.ts"
+    "artifacts/personal-next-posting-review/dev/types/**/*.ts",
+    "artifacts/personal-next-workflow-acceptance/types/**/*.ts",
+    "artifacts/personal-next-workflow-acceptance/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules",

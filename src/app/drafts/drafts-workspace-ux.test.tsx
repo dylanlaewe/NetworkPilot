@@ -229,7 +229,7 @@ describe("Drafts preferred CRM workflow", () => {
     expect(source).toContain("editedBody");
     expect(source).toContain("confirmationAttachment");
     expect(source).toContain("selected?.attachment?.resumeId");
-    expect(source).toContain('personalLive && !primaryReason && (selected.state === "ready" || selected.state === "approved")');
+    expect(source).toContain('personalLive && !simulated && !primaryReason && (selected.state === "ready" || selected.state === "approved")');
     expect(source).toContain('name="confirmation" value="create-gmail-draft-now"');
     expect(source).toContain('action={selected.state === "ready" ? approveAndCreateGmailDraft : createGmailDraft}');
     expect(source).not.toContain("sendGmailDraft");
