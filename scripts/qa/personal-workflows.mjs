@@ -343,9 +343,13 @@ async function assistedAndDrafts(page, origin, pdf) {
   await button(confirmation,"Simulate send").click();
   await text(page,"Simulated send recorded in Sent.").waitFor();
   await page.goto(origin + "/sent");
+  const relationships = page.getByRole("region",{name:"Relationships",exact:true}).getByRole("button");
+  assert.equal(await relationships.count(), 1);
+  await relationships.first().click();
   await page.getByText("Simulated message",{exact:true}).waitFor();
-  await page.getByText("Fictional Profile Resume",{exact:true}).waitFor();
-  await page.getByText("Local simulated send",{exact:true}).waitFor();
+  await page.getByText("Relationship details",{exact:true}).click();
+  await page.getByText("Local simulated send",{exact:true}).waitFor({state:"attached"});
+  assert.equal(await page.getByText("Fictional Profile Resume",{exact:true}).textContent(),"Fictional Profile Resume");
   return { drafted:2, replayAdded:0, preservedRecipient:true, preservedUnsavedEdits:true, savedAndReopened:true,
     mobile360:true, attachmentPersisted:true, cancelledConfirmation:true, simulatedSent:true };
 }
