@@ -1,0 +1,32 @@
+{
+  "version": "networkpilot.personal.review-packet.v1",
+  "mode": "fictional",
+  "purpose": "review-only",
+  "target": {
+    "employer": "Fictional Cedar Works",
+    "employerDomain": "cedar-works.example",
+    "role": "Product Analyst",
+    "source": "fictional-career-tracker",
+    "requisitionId": "PA-0041",
+    "receiptId": "APP-0182"
+  },
+  "contact": {
+    "bucket": "recruiters",
+    "name": "Lane Fixture",
+    "title": "Product Recruiter",
+    "workEmail": "lane@cedar-works.example",
+    "verification": "fixture-verified-employer-domain",
+    "matchReason": "Reported title indicates recruiting. Hiring ownership is unknown. Reported employer matches your company filter.",
+    "evidenceFields": [
+      "apollo.person.title",
+      "apollo.person.organization.name",
+      "apollo.person.email_status"
+    ]
+  },
+  "draft": {
+    "state": "fictional-wording-review-complete",
+    "subject": "A question about Product Analyst roles",
+    "body": "Hi Lane,\n\nI’m early in my career and exploring Product Analyst roles at Fictional Cedar Works.\n\nWould you have 10 minutes sometime to talk about what you look for in candidates?\n\nThanks,\nCasey Fixture",
+    "attachment": "none"
+  }
+}
