@@ -207,7 +207,9 @@ The rehearsal uses fictional people for the separate **Find people** action.
 In an owner workspace, **Start from a job posting** loads public Greenhouse or
 Lever postings, or accepts pasted details. **Use posting filters** fills the
 editable role and company filters. The description stays on screen for
-reference. In the rehearsal, **Use example link** loads a fictional posting.
+reference. In the rehearsal, **Load demo posting** loads a fictional posting
+for Business Operations Analyst at Fictional Cedar College. See the
+[recording runbook](docs/personal-demo-runbook.md) for the exact search and a fresh take.
 After finding people, select verified rows and choose **Prepare selected drafts**
 to review them together. **Skip for now** leaves the draft in the main Drafts
 list. The selection can be reviewed without sending anything.
@@ -225,7 +227,7 @@ until you choose to replace it. The starter copy is generated locally.
 
 An explicitly fictional review can use browser credentials. The operator starts
 the rehearsal with `--rehearsal --demo-login`. Create a demo login in the browser
-with a unique password. First-time setup opens Personal Info. Returning demo
+with a unique password. First-time setup opens the guided profile wizard. Returning demo
 sessions open Drafts, and sign-out is in Settings → Demo account. This option
 requires fictional providers and is unavailable in private workspaces with real
 provider credentials or records.

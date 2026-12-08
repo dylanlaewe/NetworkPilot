@@ -1,19 +1,20 @@
 import Link from "next/link";
 import { BUCKET_LABELS, RECIPIENT_BUCKETS, type RecipientBucket } from "@/domain/recipient-buckets";
 import { isPersonalNaicsCode } from "@/domain/candidates/personal-industries";
-import type { readPersonalSearch } from "@/infrastructure/sqlite/personal-live-discovery";
+import type { readPersonalFindResult, readPersonalSearch } from "@/infrastructure/sqlite/personal-live-discovery";
 import { createLivePersonalDraft, prepareSelectedPersonalDrafts, searchLivePersonalCandidates } from "@/app/personal-apollo-actions";
 import { personalMatchReason } from "@/domain/candidates/personal-live-search";
 import type { CandidateSourceRecord } from "@/domain/candidates/types";
 import { PrepareDraftsButton } from "./prepare-drafts-button";
 import { PersonalResultRow } from "./personal-result-row";
+import { PersonalFindSummary } from "./personal-find-summary";
 import { personalApolloStatus } from "@/app/personal-apollo-status";
 import styles from "./candidates-command.module.css";
 import transaction from "@/app/transactional-surface.module.css";
 
 type Search = NonNullable<ReturnType<typeof readPersonalSearch>>;
 
-export function LiveApolloResults({ byGroup, drafted, details, viewBucket, retained, errors, freePage, selected, findRunId, groupsSearched, batchEnabled, prepareStatus }: {
+export function LiveApolloResults({ byGroup, drafted, details, viewBucket, retained, errors, freePage, selected, findRunId, groupsSearched, batchEnabled, prepareStatus, findRun }: {
   byGroup: Partial<Record<RecipientBucket, Search>>;
   drafted: ReadonlySet<string>;
   details: ReadonlyMap<string, {name: string; email: string; dismissed:boolean; title:string; company:string; source: CandidateSourceRecord}>;
@@ -26,15 +27,18 @@ export function LiveApolloResults({ byGroup, drafted, details, viewBucket, retai
   groupsSearched?: RecipientBucket[];
   batchEnabled?: boolean;
   prepareStatus?: string;
+  findRun?: ReturnType<typeof readPersonalFindResult>;
 }) {
   const groups = viewBucket === "all" ? groupsSearched ?? RECIPIENT_BUCKETS.filter(group => byGroup[group] || errors[group]) : [viewBucket];
   if (!groups.length) return null;
   if (findRunId && viewBucket !== "all" && !groupsSearched?.includes(viewBucket))
     return <section className={styles.liveApolloResults} aria-label="Apollo search results"><h2>Search results</h2><p>Use Find people to search this group.</p></section>;
   const seen = new Set<string>();
-  const selectionForm = batchEnabled && findRunId && selected?.some(({ search, personId, bucket }) =>
-    groups.includes(bucket) && details.get(`${search.id}:${personId}`)?.dismissed === false) ? "prepare-personal-drafts" : undefined;
-  return <section className={styles.liveApolloResults} aria-label="Apollo search results">
+  const showSummary = findRun?.target && (viewBucket === "all" || groupsSearched?.length === 1);
+  const readyToSelect = selected?.filter(({ search, personId, bucket }) =>
+    groups.includes(bucket) && details.get(`${search.id}:${personId}`)?.dismissed === false);
+  const selectionForm = batchEnabled && findRunId && (readyToSelect?.length ?? 0) > 1 ? "prepare-personal-drafts" : undefined;
+  return <section id="personal-search-results" className={styles.liveApolloResults} aria-label="Apollo search results">
     <header><h2>Search results</h2>
       {selectionForm && <form id={selectionForm} action={prepareSelectedPersonalDrafts}>
         <input type="hidden" name="findRun" value={findRunId} />
@@ -42,6 +46,8 @@ export function LiveApolloResults({ byGroup, drafted, details, viewBucket, retai
         <PrepareDraftsButton />
       </form>}
     </header>
+    {showSummary && findRun ? <PersonalFindSummary result={findRun} /> : null}
+    {!showSummary && findRun?.status && <p role="status">{personalApolloStatus(findRun.status)}</p>}
     {prepareStatus && <p role="status">{prepareStatus === "empty" ? "Select at least one person to prepare drafts."
       : prepareStatus === "unavailable" ? "None of the selected contacts are still eligible for a draft."
         : "Drafts could not be prepared. Your search results are still available."}</p>}
@@ -62,11 +68,11 @@ export function LiveApolloResults({ byGroup, drafted, details, viewBucket, retai
       return <section key={bucket} className={styles.personalResultsGroup} aria-label={BUCKET_LABELS[bucket]}>
         <header><h3>{BUCKET_LABELS[bucket]}</h3>{visible > 0 ? <small>{visible} ready for drafts</small> : null}</header>
         {error ? <p role="status">{personalApolloStatus(error)}</p> : null}
-        {!ready.length && findRunId ? <p>No draftable contacts in this group.</p> : !search && !ready.length ? (error ? <p>No draftable contacts.</p> : <p>Use Find people to search this group.</p>) : !ready.length ? <p>
+        {!ready.length && !error && (findRunId ? (!(showSummary && groups.length === 1) && <p>No draftable contacts in this group.</p>) : !search ? <p>Use Find people to search this group.</p> : <p>
           No draftable contacts. {!matches.length ? "No matching people on this page." :
             freePage || (search?.page ?? 0) > 1 ? "No previously verified contacts on this page." : "No matching contacts have both a verified full name and work email."}
           {!matches.length && search?.criteria?.industries.some(value => !isPersonalNaicsCode(value)) ? " If you entered an industry, check Apollo’s exact label or choose a NAICS suggestion." : null}
-        </p> : null}
+        </p>)}
         {ready.length ? <ul>{ready.map(({personId,contact,source}) => {
           const id = `zz-import:apollo:${personId}`;
           return <PersonalResultRow key={personId} searchId={source.id} personId={personId} dismissed={contact.dismissed}>

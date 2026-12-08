@@ -20,6 +20,21 @@
 .brand strong{overflow:hidden;font-size:15px;font-weight:680;letter-spacing:-.025em;text-overflow:ellipsis;white-space:nowrap}
 .brandMark{flex:none;--brand-face:#f5f4f1;--brand-top:#9b9ea5;--brand-side:#55585f}
 .personalBadge{padding:3px 7px;border:1px solid #3a3b41;border-radius:999px;color:#a4a6ad;font-size:10px}
+.personalBadge > span + span, .demoBadge { display: none; }
+[data-personal-mode="live"] .personalBadge > span:first-child, [data-personal-mode="rehearsal"] .personalBadge { display: none; }
+[data-personal-mode="live"] .personalBadge > span + span { display: inline; }
+[data-personal-mode="rehearsal"] .demoBadge {
+  display: inline-block;
+  flex: none;
+  padding: 2px 6px;
+  border: 1px solid currentColor;
+  color: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+[data-personal-mode="rehearsal"] :is(.sidebarHeader, .mobileHeader) > .demoBadge { color: #c9d0ff; }
+.mobileHeader > .demoBadge { margin-inline-start: 10px; }
 .newOutreach{min-height:44px;display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:10px;margin-top:6px;padding:9px 11px;border:1px solid #3a3b41;border-radius:10px;background:#222328;color:#f5f4f1;text-decoration:none;transition:background-color 160ms ease-out,border-color 160ms ease-out,box-shadow 160ms ease-out}
 .newOutreach:hover{border-color:#626776;background:#292a30;box-shadow:0 8px 24px #0003}.newOutreach svg{width:18px;height:18px;color:#91a0ff}.newOutreach span{font-size:13px;font-weight:580}.newOutreach kbd{color:#7f8189;font:500 10px/1 ui-sans-serif,sans-serif}
 .navLabel{margin:22px 10px 7px;color:#9b9da5;font-size:11px;font-weight:590}.libraryLabel{margin-top:24px}
@@ -57,7 +72,7 @@
   gap: 8px;
   padding-inline: 2px;
 }
-[data-appearance="angular"] .sidebar .brand {
+:is([data-appearance="angular"], [data-personal-square="true"]) .sidebar .brand {
   flex-shrink: 0;
   padding-inline: 7px;
   box-shadow: inset 0 0 0 3px var(--accent);

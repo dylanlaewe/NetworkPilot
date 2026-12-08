@@ -16,9 +16,9 @@ describe("Network Command experience reset", () => {
       expect(page).toContain(text);
     for (const text of ["Operational state", "Queue", "Relationships", "Supply", "Gmail", "Apollo"])
       expect(page).toContain(text);
-    expect(page).not.toMatch(/Good morning|Good afternoon|Good evening|KPI/i);
+    expect(page).not.toMatch(/\b(?:Good morning|Good afternoon|Good evening|KPI)\b/i);
     expect(styles).toContain(".primaryTask");
-    expect(page).toContain("uncertain>0||!gmailReady?<details");
+    expect(page).toContain("uncertain>0||(!rehearsal&&!gmailReady)?<details");
     expect(styles).toContain("max-width:760px");
   });
 

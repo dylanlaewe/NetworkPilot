@@ -3,9 +3,9 @@ export function personalApolloStatus(code?: string) {
   const messages: Record<string, string> = {
     verified: "Verified work email added. Open the candidate to review draft eligibility.",
     "details-updated": "Verified contacts are ready below.",
-    "personal-apollo-no-verified-results": "Apollo did not return any new results with both a full name and a verified work email.",
+    "personal-apollo-no-verified-results": "No matching people had both a full name and a verified work email. Try another role or adjust your filters.",
     "personal-apollo-no-new-lookups": "There are no new matches eligible for verification on this page.",
-    "personal-apollo-no-people-matched": "No people matched these filters.",
+    "personal-apollo-no-people-matched": "No people matched these filters. Try another role or adjust your filters.",
     "personal-apollo-lookup-preflight-required": "Work-email lookups are paused while an earlier request awaits reconciliation in Apollo usage.",
     "personal-apollo-lookup-count-invalid": "Enter a whole number of work-email lookups, or 0 to use previously verified contacts.",
     "personal-apollo-target-invalid": "Choose a whole number from 1 to 25 people.",

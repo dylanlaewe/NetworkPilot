@@ -2,10 +2,11 @@
 
 import { useId, useState } from "react";
 import type { JobPosting } from "@/infrastructure/personal/job-posting";
+import { LoadingTiles } from "@/app/ui/loading-tiles";
 import styles from "./candidates-command.module.css";
 import transaction from "@/app/transactional-surface.module.css";
 
-const example = "https://job-boards.greenhouse.io/networkpilot-fixture/jobs/100";
+const example = "https://job-boards.greenhouse.io/networkpilot-fixture/jobs/101";
 
 export function JobPostingInput({ rehearsal, onUse }: {
   rehearsal: boolean;
@@ -21,17 +22,17 @@ export function JobPostingInput({ rehearsal, onUse }: {
     setFields(previous => ({ ...previous, [key]: value }));
     setStatus("");
   }
-  async function load() {
-    if (pending || !url.trim()) return;
+  async function load(link: string) {
+    if (pending || !link.trim()) return;
     setPending(true);
     setError("");
     setStatus("");
     try {
       const response = await fetch("/api/personal/job-posting", {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url }),
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: link }),
       });
-      const result = await response.json() as { posting?: JobPosting; error?: string };
-      if (!response.ok || !result.posting) throw new Error(result.error ?? "");
+      const result = await response.json().catch(() => null) as { posting?: JobPosting; error?: string } | null;
+      if (!response.ok || !result?.posting) throw new Error(result?.error ?? "");
       setFields(result.posting);
       setStatus(result.posting.company ? "Posting loaded. Review the details before using them."
         : "Posting loaded. Enter the employer if you want to limit the search to that company.");
@@ -45,13 +46,17 @@ export function JobPostingInput({ rehearsal, onUse }: {
       <label>Public Greenhouse or Lever job link
         <input className={transaction.field} type="text" inputMode="url" maxLength={2048} disabled={pending} value={url}
           onChange={event => { setUrl(event.target.value); setError(""); setStatus(""); }}
-          onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); void load(); } }} />
+          onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); void load(url); } }} />
       </label>
       <div className={styles.personalSearchActions}>
-        <button type="button" className={transaction.secondary} disabled={pending || !url.trim()} onClick={load}>
-          {pending ? "Loading posting…" : "Load posting"}
+        <button type="button" className={transaction.secondary} disabled={pending || !url.trim()} onClick={() => void load(url)}>
+          Load posting
         </button>
-        {rehearsal && <button type="button" className={transaction.secondary} disabled={pending} onClick={() => setUrl(example)}>Use example link</button>}
+        {rehearsal && <button type="button" className={transaction.secondary} disabled={pending} onClick={() => {
+          setUrl(example);
+          void load(example);
+        }}>Load demo posting</button>}
+        {pending && <LoadingTiles label="Loading posting…" />}
       </div>
       {error && <p role="alert">{error}</p>}
       <p>Paste or edit the details below. The title and company fill the search filters. The description stays here as a reference.</p>

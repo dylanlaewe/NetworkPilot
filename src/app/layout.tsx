@@ -55,8 +55,8 @@ export const dynamic = "force-dynamic";
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const personalLive = process.env.NETWORKPILOT_PERSONAL_LIVE_DISCOVERY === "true";
   const privateWorkspace = process.env.NETWORKPILOT_PRIVATE_WORKSPACE === "true";
-  const mode = personalLive ? process.env.NETWORKPILOT_PERSONAL_MOCK === "true" ? "rehearsal" : "live"
-    : privateWorkspace ? "private" : undefined;
+  const mode = (personalLive || privateWorkspace) && process.env.NETWORKPILOT_PERSONAL_MOCK === "true"
+    ? "rehearsal" : personalLive ? "live" : privateWorkspace ? "private" : undefined;
   const gmailLifecycleEnabled =
     process.env.NETWORKPILOT_GMAIL_ENABLED === "true" &&
     process.env.NETWORKPILOT_GMAIL_LIFECYCLE_SYNC_ENABLED !== "false";

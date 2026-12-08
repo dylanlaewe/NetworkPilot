@@ -8,7 +8,7 @@ import { savePersonalGoal } from "./personal-discovery-goals";
 import {
   availablePersonalSearches, createPersonalLocalDraft, personalLiveUsage, personalLocalDraftReviews, personalLookupAvailability, readPersonalApolloDetails, readPersonalLocalDrafts, refreshPersonalApolloBalance, revealPersonalWorkEmail, savePersonalDraftEdit,
   searchPersonalApollo, findPersonalPeople, verifyPersonalSearchRecipients, personalVerifiedRecipient, personalResultIsDismissed, setPersonalResultDismissed,
-  readPersonalSearch, personalDraftableSearchRecipient, previewPersonalDraftCopy, preparePersonalDrafts,
+  readPersonalFindResult, readPersonalSearch, personalDraftableSearchRecipient, previewPersonalDraftCopy, preparePersonalDrafts,
 } from "./personal-live-discovery";
 import type { ApolloHttpTransport } from "@/infrastructure/providers/apollo/types";
 import { parsePersonalLiveCriteria, personalMatchReason, personalSearchName } from "@/domain/candidates/personal-live-search";
@@ -570,6 +570,22 @@ describe("isolated Personal Apollo operations", () => {
     expect(run.status).toBe("personal-apollo-lookup-allowance-reached");
     expect(run.searches).toHaveLength(1);
     expect(personalLiveUsage(repository).enrichments).toBe(4);
+  });
+
+  it("persists only aggregate exclusions when the demo cannot verify every contact at the selected employer", async () => {
+    vi.stubEnv("NETWORKPILOT_PERSONAL_MOCK", "true");
+    const criteria = parsePersonalLiveCriteria({ title: "Business Operations Analyst", groups: ["peers"],
+      company: "", companies: ["Fictional Cedar College"], industries: [], targetRoles: true });
+    const input = { requestId: "demo-posting-shortfall", criteria, target: 3 };
+    const result = await findPersonalPeople(repository, input);
+    expect(result.excluded).toEqual({ noVerifiedContact: 1, scopeChanged: 1 });
+    expect(result.selected?.map(candidate => candidate.personId)).toEqual(["personal-mock-qa-cedar-ready"]);
+    const visible = personalDraftableSearchRecipient(repository);
+    const search = readPersonalSearch(repository, result.searches[0]);
+    expect(search?.matches).toHaveLength(3);
+    expect(search?.matches.flatMap(match => visible(search, match)?.email ?? [])).toEqual(["lena@cedar-college.example"]);
+    expect(readPersonalFindResult(repository, input.requestId)).toEqual(result);
+    expect(personalLiveUsage(repository)).toMatchObject({ requests: 0, confirmed: 0 });
   });
 
   it("keeps previously verified recipients when Apollo stops and never explores a fourth page", async () => {

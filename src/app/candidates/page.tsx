@@ -33,7 +33,6 @@ import {PersonalLiveSearchForm} from "./personal-live-search-form";
 import {personalApolloStatus} from "@/app/personal-apollo-status";
 import {LiveApolloResults} from "./live-apollo-results";
 import {personalIndustryLabel} from "@/domain/candidates/personal-industries";
-import {PersonalFindShortfall} from "./personal-find-shortfall";
 import type { CandidateSourceRecord } from "@/domain/candidates/types";
 
 export const dynamic = "force-dynamic";
@@ -271,7 +270,7 @@ async function renderCandidatesPage({
     />
   );
   const freePage = params.apolloStatus === "personal-apollo-free-page";
-  const result = (live && !freePage ? personalApolloStatus(params.apolloStatus ?? findRun?.status) : null) ??
+  const result = (live && !freePage ? personalApolloStatus(params.apolloStatus) : null) ??
     (
     params.disposition === "skipped"
       ? "Skipped. This person stays out of today’s candidate queue."
@@ -320,8 +319,6 @@ async function renderCandidatesPage({
       status={testbench || process.env.NETWORKPILOT_PERSONAL_MOCK === "true" ? "Simulation" : live ? "Live Apollo · local workspace" : health}
       personalTestbench={testbench || live}
     >
-      {selectedBucket !== "legacy" && findRun?.target && findRun.selected && params.findRun && findRun.selected.length < findRun.target
-        ? <PersonalFindShortfall key={params.findRun} requestId={params.findRun} count={findRun.selected.length} /> : null}
       <CandidatesWorkspace
         key={candidateWorkspaceRouteKey(selectedBucket, earlyCareerOnly, params.findMore === "true")}
         candidates={live && selectedBucket !== "legacy" ? [] : workspaceCandidates}
@@ -350,7 +347,7 @@ async function renderCandidatesPage({
         liveResults={(findRun?.target || liveSearch || Object.keys(groupErrors).length) && selectedBucket !== "legacy" && live ? (
           <LiveApolloResults byGroup={searchesByGroup} drafted={drafted} details={personDetails} viewBucket={selectedBucket}
             retained={liveSearchIds} errors={groupErrors} freePage={freePage} selected={selectedContacts}
-            findRunId={findRun?.target ? findRunId : undefined} groupsSearched={findRun?.criteria?.groups}
+            findRunId={findRun?.target ? findRunId : undefined} groupsSearched={findRun?.criteria?.groups} findRun={findRun}
             batchEnabled={privateWorkspaceEnabled()} prepareStatus={params.prepareStatus} />
         ) : null}
       />

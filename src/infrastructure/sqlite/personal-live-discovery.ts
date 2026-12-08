@@ -22,7 +22,7 @@ import { SqliteSimulationRepository } from "./database";
 import { resolveDatastoreTopology } from "./datastore-topology";
 import { openPrivateWorkspace, privateWorkspaceEnabled, runtimeWorkspace } from "../personal/owner-store";
 import { readProfile } from "../personal/profile-storage";
-import { personalRehearsalPeople, rehearsalRateLimitTitle } from "./personal-rehearsal-fixtures";
+import { personalRehearsalPeople, rehearsalFormerEmployer, rehearsalRateLimitTitle } from "./personal-rehearsal-fixtures";
 import {
   isPersonalDraftChoiceAvailable, defaultPersonalDraftChoice, draftTargetRole, renderPersonalDraftCopy,
   type PersonalDraftChoice, type PersonalDraftCopy, type PersonalDraftEdit,
@@ -181,7 +181,8 @@ function personalApolloTransport(): ApolloHttpTransport {
     if (path === MATCH) {
       const row = rows.find(person => person.id === request.id);
       if (!row) throw new Error("personal-apollo-fixture-person-missing");
-      return success({ person: { ...row, last_name: "Example" }, credits_consumed: 0 });
+      const organization = row.id === rehearsalFormerEmployer.id ? rehearsalFormerEmployer.current : row.organization;
+      return success({ person: { ...row, organization, last_name: "Example" }, credits_consumed: 0 });
     }
     if (request.person_titles?.includes(rehearsalRateLimitTitle))
       return { status: 429, headers: { "retry-after": "1" }, body: "{}" };
@@ -317,6 +318,7 @@ function personalSearchLookupTargets(repository: SqliteSimulationRepository, sea
   return targets;
 }
 
+type FindRecipientExclusion = "noVerifiedContact" | "scopeChanged";
 type PersonalFindResult = {
   searches: string[];
   errors: Partial<Record<RecipientBucket,string>>;
@@ -324,6 +326,7 @@ type PersonalFindResult = {
   target?: number;
   selected?: PersonalFindContact[];
   criteria?: PersonalLiveSearchCriteria;
+  excluded?: Partial<Record<FindRecipientExclusion, number>>;
 };
 type PersonalFindContact = {searchId:string;personId:string;bucket:RecipientBucket;rank:number};
 const findKey = (requestId:string) => `personal.apollo-find.${requestId}`;
@@ -486,6 +489,10 @@ export async function findPersonalPeople(repository: SqliteSimulationRepository,
         attempted++;
         attemptsByGroup.set(pointer.bucket,(attemptsByGroup.get(pointer.bucket) ?? 0)+1);
         balance = outcome.balance;
+        if (outcome.exclusion) {
+          const excluded = result.excluded ??= {};
+          excluded[outcome.exclusion] = (excluded[outcome.exclusion] ?? 0) + 1;
+        }
         const contact = projection(search,match);
         if (contact && !contact.dismissed) add(pointer,contact.email);
       }
@@ -1025,7 +1032,9 @@ export async function revealPersonalWorkEmail(repository: SqliteSimulationReposi
 }
 
 async function enrichPersonalSearchResult(repository: SqliteSimulationRepository, input: {searchId: string; personId: string},
-  transport: ApolloHttpTransport, priorBalance?: IncludedBalance, allowNoMatch = false): Promise<{attempted: boolean; balance?: IncludedBalance}> {
+  transport: ApolloHttpTransport, priorBalance?: IncludedBalance, allowNoMatch = false): Promise<{
+    attempted: boolean; balance?: IncludedBalance; exclusion?: FindRecipientExclusion;
+  }> {
   const search = readPersonalSearch(repository, input.searchId);
   const person = search?.matches.find(match => match.record.providerRecordId === input.personId);
   if (!search || !person) throw new Error("personal-apollo-person-not-in-search");
@@ -1092,7 +1101,7 @@ async function enrichPersonalSearchResult(repository: SqliteSimulationRepository
     }
     if (allowNoMatch && !record) {
       save(repository,{...row,status:"completed",recipientOutcome:"work-email-no-match"});
-      return {attempted:true,balance:after};
+      return {attempted:true,balance:after,exclusion:"noVerifiedContact"};
     }
     if (!record || !sameEmployer(person.record.currentOrganization, record.currentOrganization) ||
         record.providerMetadata?.matchConfidence === "low" ||
@@ -1100,7 +1109,7 @@ async function enrichPersonalSearchResult(repository: SqliteSimulationRepository
           !search.goal || "rejected" in assessPersonalGoal(search.goal, search.bucket, record, search.industries))) {
       if (allowNoMatch && record) {
         save(repository,{...row,status:"completed",recipientOutcome:"personal-apollo-employment-changed"});
-        return {attempted:true,balance:after};
+        return {attempted:true,balance:after,exclusion:"scopeChanged"};
       }
       throw new Error("personal-apollo-employment-changed");
     }
@@ -1116,8 +1125,8 @@ async function enrichPersonalSearchResult(repository: SqliteSimulationRepository
       }
       throw new Error("personal-apollo-contact-blocked");
     }
+    const lastName = personalSearchName(record) === record.person.firstName ? "" : record.person.lastName;
     repository.transaction(() => {
-      const lastName = personalSearchName(record) === record.person.firstName ? "" : record.person.lastName;
       repository.setSetting(personDetailsKey(input.personId), JSON.stringify({ ...record,
         person: { ...record.person, lastName }, email: canEmail ? record.email : { address: "", verificationStatus: "unknown" },
       }), new Date());
@@ -1128,7 +1137,7 @@ async function enrichPersonalSearchResult(repository: SqliteSimulationRepository
       const recipientOutcome = emailFailure ?? (lastName ? "verified-work-email" : "verified-email-without-full-name");
       save(repository, { ...row, status: "completed", recipientOutcome });
     });
-    return {attempted:true,balance:after};
+    return {attempted:true,balance:after,...((!canEmail || !lastName) ? {exclusion:"noVerifiedContact"} : {})};
   } catch (error) {
     throw new Error(fail(repository, row, error));
   } finally {

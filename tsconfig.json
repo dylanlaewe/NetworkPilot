@@ -53,7 +53,9 @@
     "artifacts/personal-next-personal-walkthrough/types/**/*.ts",
     "artifacts/personal-next-personal-walkthrough/dev/types/**/*.ts",
     "artifacts/personal-next-structured-review/types/**/*.ts",
-    "artifacts/personal-next-structured-review/dev/types/**/*.ts"
+    "artifacts/personal-next-structured-review/dev/types/**/*.ts",
+    "artifacts/personal-next-demo-ready/types/**/*.ts",
+    "artifacts/personal-next-demo-ready/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules",

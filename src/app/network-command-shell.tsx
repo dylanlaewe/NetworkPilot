@@ -23,14 +23,17 @@ export function NetworkIcon({ name }: { name: NetworkDestination }) {
   return <Icon className={styles.icon} name={name} />;
 }
 
+function PersonalDemoBadge() {
+  return <span className={styles.demoBadge}>Demo</span>;
+}
+
 export function NetworkNavigation({ current, status }: { current: NetworkDestination; status: string }) {
-  const mode = process.env.NETWORKPILOT_PERSONAL_LIVE_DISCOVERY === "true" ?
-    process.env.NETWORKPILOT_PERSONAL_MOCK === "true" ? "Rehearsal" : "Live Personal" : "Personal";
   return <>
     <aside className={styles.sidebar} aria-label="NetworkPilot navigation">
       <div className={styles.sidebarHeader}>
         <Link className={styles.brand} href="/today"><BrandMark className={styles.brandMark} /><strong>NetworkPilot</strong></Link>
-        <span className={styles.personalBadge} title={mode === "Personal" ? undefined : `Build ${process.env.NEXT_PUBLIC_NETWORKPILOT_BUILD_REVISION ?? "local"}`}>{mode}</span>
+        <span className={styles.personalBadge}><span>Personal</span><span>Live Personal</span></span>
+        <PersonalDemoBadge />
       </div>
       <Link className={styles.newOutreach} href="/candidates"><Icon name="candidates" /><span>New outreach</span><kbd>⌘ N</kbd></Link>
       <p className={styles.navLabel}>Workspace</p>
@@ -45,6 +48,7 @@ export function NetworkNavigation({ current, status }: { current: NetworkDestina
     </aside>
     <header className={styles.mobileHeader}>
       <Link className={styles.brand} href="/today"><BrandMark className={styles.brandMark} size={26} /><strong>NetworkPilot</strong></Link>
+      <PersonalDemoBadge />
       <Link href="/" className={styles.mobileSettings} aria-label="Settings"><Icon name="system" /></Link>
     </header>
     <nav className={styles.mobileNav} aria-label="Primary navigation">

@@ -283,7 +283,7 @@
 .personalSearchFilters small, .personalSearchFilters span { color: var(--muted, #5f5f62); font-weight: 400; }
 .personalSearchFilters input { min-width: 0; width: 100%; }
 .personalResultActions { display: flex; flex-wrap: wrap; justify-content: end; align-items: start; gap: 10px; }
-.liveApolloResults { --transaction-ink: #191a1d; --transaction-focus: #3d5af1; }
+.liveApolloResults { --transaction-ink: #191a1d; --transaction-focus: #3d5af1; scroll-margin-top: 72px; }
 .liveApolloResults :is(.livePrimary,.liveSecondary,.personalResultTrash,.personalPagination button,.personalPagination a) { text-decoration: none; }
 .liveApolloResults .livePrimary, .personalSearch .livePrimary { background: #191a1d; border: 1px solid #191a1d; color: #fff; }
 .liveApolloResults .liveSecondary { background: #fcfcfa; border: 1px solid #777982; color: #191a1d; }
@@ -299,9 +299,9 @@
 .personalSearchActions { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px 20px; }
 .personalSearchActions label { display:flex; align-items:center; flex-wrap:wrap; gap:10px; font-weight:600; }
 .personalSearchActions p { margin:6px 0 0; color:var(--muted); }
-.personalFindToast { position:fixed; z-index:70; top:max(14px,env(safe-area-inset-top)); left:50%; transform:translateX(-50%); width:max-content; max-width:calc(100vw - 32px); padding:12px 18px; border:1px solid #771f27; background:#941f2b; color:#fff; font-weight:650; box-shadow:0 8px 22px #38121633; pointer-events:none; transition:opacity 2s ease-out; }
-.personalFindToast[data-fading] { opacity:0; }
-@media (prefers-reduced-motion:reduce) { .personalFindToast { transition:none; } .personalFindToast[data-fading] { opacity:1; } }
+.personalSubmit { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.personalFindSummary { display: grid; gap: 6px; margin: 8px 0 14px; padding: 12px 14px; border: 1px solid var(--line); border-inline-start: 3px solid var(--accent); background: var(--paper); color: var(--ink); }
+.personalFindSummary p { margin: 0; }
 .personalSearchActions :is(select,input[type="number"]) { min-width:72px; min-height:44px; padding:5px 9px; background:#fcfcfa; color:#191a1d; border:1px solid #777982; }
 .personalSearchActions input[type="number"] { width:7ch; }
 .personalSearchActions label + label { margin-top:8px; }

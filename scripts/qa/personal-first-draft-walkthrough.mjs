@@ -11,7 +11,12 @@ const { firefox } = await import(process.env.NETWORKPILOT_QA_PLAYWRIGHT
 const build = process.env.NETWORKPILOT_PRIVATE_BUILD ?? "personal-walkthrough";
 const firstPort = Number(process.env.NETWORKPILOT_QA_FIRST_PORT ?? 3440);
 const screens = [[1440, 900], [390, 844], [1280, 800], [360, 800]];
-const matrix = [
+const recording = process.env.NETWORKPILOT_QA_RECORDING === "1";
+const demoRole = "Business Operations Analyst", demoCompany = "Fictional Cedar College";
+const matrix = recording ? [
+  { role: demoRole, group: "peer", intake: "manual", route: "demo posting", edit: true },
+  { role: demoRole, group: "peer", intake: "PDF", route: "role", edit: true },
+] : [
   { role: "Clinical Trials Assistant", match: "Clinical Research Recruiter", sector: "healthcare", group: "recruiter", intake: "PDF", route: "role", attachment: true },
   { role: "Business Intelligence Analyst", match: "Business Intelligence Manager", sector: "technology", group: "manager", intake: "manual", route: "role", edit: true, inspect: "manager" },
   { role: "Occupational Therapist", sector: "healthcare", group: "peer", intake: "manual", route: "posting", edit: true, inspect: "peer" },
@@ -108,14 +113,15 @@ async function inspectPage(page) {
 }
 
 async function walkthrough(browser, job, index, runId) {
-  const [width, height] = screens[index % screens.length];
-  const reduced = index % 4 === 3;
+  const [width, height] = screens[recording && index === 1 ? 3 : index % screens.length];
+  const reduced = (recording && index === 1) || index % 4 === 3;
   const workspace = "walk-" + runId + "-" + (index + 1);
   const port = String(firstPort + index);
   const origin = "http://np-" + workspace + ".localhost:" + port;
   const logfile = resolve(outputDirectory, String(index+1) + "-server.log");
   const out = { index: index+1, ...job, width, height, reduced, signup: "pending", onboarding: "pending", search: "pending", draft: "pending" };
   let server, context, page;
+  let resumeSearch;
   let phase = "signup";
   try {
     await assertExit(startProcess(["initialize", workspace, port], logfile));
@@ -134,6 +140,13 @@ async function walkthrough(browser, job, index, runId) {
     page.on("console", message => {
       if (message.type() === "error" && /same key|hydrat/i.test(message.text())) errors.push(message.text());
     });
+    const assertShell = async () => {
+      assert.equal(await page.locator("body").getAttribute("data-personal-mode"), "rehearsal");
+      assert.equal(await visible(page.getByText("Demo", { exact: true })).count(), 1);
+      assert.deepEqual(await visible(page.getByRole("navigation", { name: "Primary navigation" })).getByRole("link").allTextContents(),
+        ["Today", "Candidates", "Drafts", "Sent"]);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+    };
     const actions = [];
     const tap = async (locator, label) => { await locator.click(); actions.push(label); };
     const next = async name => { await tap(button(page, "Continue"), "Continue"); await heading(page, name).waitFor(); };
@@ -222,6 +235,11 @@ async function walkthrough(browser, job, index, runId) {
     await page.waitForURL(origin + "/today");
     const findLink = link(page,"Find people");
     await findLink.waitFor();
+    if (recording) {
+      await assertShell();
+      assert.equal(await page.getByText("System attention required", { exact: true }).count(), 0);
+      await page.screenshot({ path: resolve(outputDirectory, `0${index + 1}-today.png`) });
+    }
     if(job.inspect === "manager") {
       await page.screenshot({ path: resolve(outputDirectory,"02-today-mobile.png") });
     }
@@ -231,6 +249,22 @@ async function walkthrough(browser, job, index, runId) {
     await tap(findLink, "Find people from Today");
     await heading(page, "Candidates").waitFor();
     await button(page, "Remove " + job.role).waitFor();
+    if (recording) {
+      await assertShell();
+      if (job.route === "demo posting") {
+        await tap(visible(page.getByText("Start from a job posting", { exact: true })), "Open posting form");
+        await tap(button(page, "Load demo posting"), "Load demo posting");
+        await page.getByText("Posting loaded. Review the details before using them.", { exact: true }).waitFor();
+        assert.equal(await field(page, "Posting title").inputValue(), demoRole);
+        assert.equal(await field(page, "Posting company (optional)").inputValue(), demoCompany);
+        await tap(button(page, "Use posting filters"), "Apply reviewed posting filters");
+      } else {
+        const employer = combobox(page, "Companies (optional)");
+        await employer.fill(demoCompany);
+        await employer.press("Enter");
+      }
+      await button(page, "Remove " + demoCompany).waitFor();
+    }
     if (job.route === "posting") {
       await tap(visible(page.getByText("Start from a job posting", { exact: true })), "Open posting form");
       if (job.inspect === "peer") {
@@ -252,9 +286,31 @@ async function walkthrough(browser, job, index, runId) {
         actions.push("Narrow recipient group");
       }
     }
-    await page.getByLabel(/^People to find/).selectOption("1");
-    actions.push("Choose one result");
+    await page.getByLabel(/^People to find/).selectOption(recording ? "3" : "1");
+    actions.push(recording ? "Choose three results" : "Choose one result");
+    if (recording) {
+      const release = new Promise(resolve => { resumeSearch = resolve; });
+      await page.route(url => url.pathname === "/candidates", async route => {
+        if (route.request().method() === "POST") await release;
+        await route.fallback();
+      });
+      const submit = button(page, "Find people");
+      await page.getByLabel(/^People to find/).focus();
+      await page.keyboard.press("Tab");
+      assert.equal(await submit.evaluate(node => node.matches(":focus-visible")), true, "Tab from quantity focuses Find people");
+    }
     await tap(button(page, "Find people"), "Run Find people");
+    if (recording) {
+      try {
+        const loading = page.getByRole("status").filter({ hasText: "Finding people…" });
+        await loading.waitFor();
+        assert.equal(await button(page, "Find people").isDisabled(), true);
+        if (reduced) {
+          const animations = await loading.locator("i").evaluateAll(nodes => nodes.map(node => getComputedStyle(node).animationName));
+          assert.deepEqual([...new Set(animations)], ["none"]);
+        }
+      } finally { resumeSearch(); }
+    }
     const results = page.getByRole("region", { name:"Apollo search results", exact: true });
     const row = results.getByRole("listitem");
     await row.first().waitFor();
@@ -264,6 +320,18 @@ async function walkthrough(browser, job, index, runId) {
     assert(summary.includes(match), "Expected title missing from result: " + summary);
     assert.match(summary, /@[a-z0-9-]+\.example/);
     assert.match(summary, /Reported|Grouped|Group inferred/);
+    if (recording) {
+      await results.getByText("Found 1 of 3 ready for drafts", { exact: true }).waitFor();
+      await results.getByText("1 without a verified full name or work email", { exact: true }).waitFor();
+      await results.getByText("1 whose employer or role didn’t match on verification", { exact: true }).waitFor();
+      assert.match(summary, /lena@cedar-college\.example/);
+      assert.equal(await button(results, "Prepare selected drafts").count(), 0);
+      assert.doesNotMatch(await page.locator("main").innerText(), /alden@|mira@|Live Apollo/i);
+      await results.scrollIntoViewIfNeeded();
+      await page.screenshot({ path: resolve(outputDirectory, `0${index + 3}-partial-result.png`) });
+      await page.reload();
+      await results.getByText("Found 1 of 3 ready for drafts", { exact: true }).waitFor();
+    }
     out.resultTitle = match;
     out.search = "PASS";
 
@@ -301,6 +369,17 @@ async function walkthrough(browser, job, index, runId) {
     }
 
     const revisedSubject = ("A note about " + job.role).slice(0,64);
+    if (recording) {
+      await visible(page.getByText(/More wording options/)).click();
+      await button(page, "Preview wording").click();
+      await page.getByRole("region", { name:"Draft preview" }).waitFor();
+      assert.equal(await body.inputValue(), generated.body);
+      await visible(page.getByText(/More wording options/)).click();
+      const bounds = await body.boundingBox();
+      assert(bounds && bounds.x >= 0 && bounds.x + bounds.width <= width);
+      await page.getByText(/Verified work email/).scrollIntoViewIfNeeded();
+      await page.screenshot({ path: resolve(outputDirectory, `0${index + 5}-draft.png`) });
+    }
     await subject.fill(revisedSubject);
     const revisedBody = job.edit ? generated.body.replace("Thanks,", "Thank you,") : generated.body;
     if (job.edit) await body.fill(revisedBody);
@@ -348,6 +427,24 @@ async function walkthrough(browser, job, index, runId) {
       assert.equal(await attachment.inputValue(),value);
       out.attachmentSeparation = "PASS";
     }
+    if (recording) {
+      if (width <= 760) await visible(page.getByRole("button", { name: /^Drafts/ })).click();
+      await link(page, "Sent").click();
+      await page.getByText("No outreach sent yet.", { exact: true }).waitFor();
+      await assertShell();
+      await link(page, "Settings").click();
+      await heading(page, "Settings").waitFor();
+      await page.getByText("Simulation only", { exact: true }).waitFor();
+      await assertShell();
+      await link(page, "Open Personal Info").click();
+      await heading(page, "Personal Info").waitFor();
+      await assertShell();
+      await link(page, "Settings").click();
+      await visible(page.getByRole("link", { name: /^Résumé library/ })).click();
+      await page.getByText("No resumes uploaded.", { exact: true }).waitFor();
+      await assertShell();
+      out.demoAcceptance = { partial: true, exclusions: 2, ready: 1, preview: true, sentEmpty: true, noExternalRequests: true };
+    }
     assert.deepEqual(errors,[]);
     assert.deepEqual(outside,[]);
     out.draft = "PASS";
@@ -360,6 +457,7 @@ async function walkthrough(browser, job, index, runId) {
       await page.screenshot({ path: resolve(outputDirectory, "failure-" + (index+1) + ".png") }).catch(() => {});
     }
   } finally {
+    resumeSearch?.();
     await context?.close();
     if (server?.pid && server.exitCode === null) {
       try { process.kill(-server.pid, "SIGTERM"); } catch (error) { if (error.code !== "ESRCH") throw error; }

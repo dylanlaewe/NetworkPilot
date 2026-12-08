@@ -10,12 +10,16 @@ import { searchLivePersonalCandidates } from "@/app/personal-apollo-actions";
 import type { AISearchProposal, AISearchSetup } from "@/application/personal-profile/search-proposal";
 import { AISearchControl } from "./ai-search-control";
 import { JobPostingInput } from "./job-posting-input";
+import { LoadingTiles } from "@/app/ui/loading-tiles";
 import styles from "./candidates-command.module.css";
 import transaction from "@/app/transactional-surface.module.css";
 
 function SearchSubmit({ unavailable }: { unavailable: boolean }) {
   const {pending} = useFormStatus();
-  return <button className={`${transaction.primary} ${styles.livePrimary}`} disabled={pending || unavailable}>{pending ? "Finding people…" : "Find people"}</button>;
+  return <div className={styles.personalSubmit}>
+    {pending && <LoadingTiles label="Finding people…" />}
+    <button className={`${transaction.primary} ${styles.livePrimary}`} disabled={pending || unavailable}>Find people</button>
+  </div>;
 }
 
 export function PersonalLiveSearchForm({ initial, bucket, available, requestId, retained, companies, industryLabels, target, aiSetup, rehearsal = false, postingEnabled = false }: {
@@ -87,7 +91,6 @@ export function PersonalLiveSearchForm({ initial, bucket, available, requestId, 
         initial={postingCompanies?.values ?? initialCompanies} maxLength={160} />
     </div>
     {!available && <p role="status">Apollo sourcing is unavailable in this workspace. You can still prepare and edit filters.</p>}
-    {rehearsal && <p role="status">Fictional people only. Find people here uses no Apollo credits.</p>}
     <div className={styles.personalSearchActions}>
       <div>
         <label>People to find <select name={custom ? undefined : "target"} value={custom ? "custom" : desired}
@@ -104,7 +107,8 @@ export function PersonalLiveSearchForm({ initial, bucket, available, requestId, 
         {available && !rehearsal ? <p id="personal-apollo-credit-help">Across all selected groups. Reuses verified contacts first, then checks up to {PERSONAL_SEARCH_PAGES_PER_GROUP} result pages per group.
           {/^\d+$/.test(desired) && Number(desired)>=1 && Number(desired)<=MAX_PERSONAL_TARGET
             ? ` Up to ${personalLookupAllowance(Number(desired))} new lookups and included Apollo credits total. A lookup can use a credit even if no usable email is returned.`
-            : ` Choose 1–${MAX_PERSONAL_TARGET} people to see the maximum credit use.`}</p> : <p id="personal-apollo-credit-help">Across all selected groups.</p>}
+            : ` Choose 1–${MAX_PERSONAL_TARGET} people to see the maximum credit use.`}</p> : <p id="personal-apollo-credit-help">
+              {rehearsal ? "Fictional contacts across the selected groups. No Apollo credits used." : "Across all selected groups."}</p>}
       </div>
       <SearchSubmit unavailable={!available || awaitingProposal} />
     </div>

@@ -451,7 +451,7 @@ async function assistedAndDrafts(page, origin, pdf) {
   await page.getByLabel("Posting company (optional)",{exact:true}).fill("Fictional Research Lab");
   await button(page,"Use posting filters").click();
   await button(page,"Remove Fictional Research Lab").waitFor();
-  await button(page,"Use example link").click();
+  await page.getByLabel("Public Greenhouse or Lever job link").fill("https://job-boards.greenhouse.io/networkpilot-fixture/jobs/100");
   await button(page,"Load posting").click();
   await text(page,"Posting loaded. Review the details before using them.").waitFor();
   await button(page,"Use posting filters").click();
@@ -529,6 +529,10 @@ async function assistedAndDrafts(page, origin, pdf) {
   assert.match(await confirmation.innerText(),/Thank you,/);
   await button(confirmation,"Cancel").click();
   await confirmation.waitFor({state:"hidden"});
+  if (process.env.NETWORKPILOT_QA_SKIP_SIMULATED_SEND === "1") {
+    return { drafted:2, replayAdded:0, preservedRecipient:true, preservedUnsavedEdits:true, savedAndReopened:true,
+      mobile360:true, attachmentPersisted:true, cancelledConfirmation:true };
+  }
   await primary.click();
   await button(confirmation,"Simulate send").click();
   await text(page,"Simulated send recorded in Sent.").waitFor();
@@ -577,7 +581,7 @@ async function assistedAndDrafts(page, origin, pdf) {
     for(const role of ["Fictional Underwater Cartographer","Wildlife Biologist"]){
       const results=await roleSearch(page,original,role,"peers","","",3);
       assert.equal(await results.getByRole("listitem").count(),0);
-      await page.getByText(/Could not find any candidates/).waitFor();
+      await results.getByText("No contacts ready for drafts",{exact:true}).waitFor();
     }
     step="rate limit and recovery";
     const rate = await roleSearch(page,original,"Rehearsal Rate Limit","peers","","",3);

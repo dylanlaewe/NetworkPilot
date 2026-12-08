@@ -66,15 +66,20 @@ const contacts = [
   ["scoped-director", "Chris", "Director of Finance", "public", "wrong-domain"],
   ["unverified", "Tate", "Wildlife Biologist", "public", "unverified"],
   ["software-intern", "Dallas", "Software Engineer Intern", "software", "unverified"],
+  ["cedar-ready", "Lena", "Business Operations Analyst", "education"],
+  ["cedar-unverified", "Alden", "Business Operations Analyst", "education", "unverified"],
+  ["cedar-former", "Mira", "Business Operations Analyst", "education"],
 ] as const;
 
 export const personalRehearsalPeople = contacts.map(([id, firstName, title, sector, status]) => {
   const organization = sectors[sector];
   return {
     id: `personal-mock-qa-${id}`, first_name: firstName, last_name_obfuscated: "E***", title, organization,
-    email: `${firstName.toLowerCase()}@${status === "wrong-domain" ? "elsewhere.example" : organization.primary_domain}`,
+    email: `${firstName.toLowerCase()}@${status === "wrong-domain" ? "elsewhere.example"
+      : id === "cedar-former" ? sectors.finance.primary_domain : organization.primary_domain}`,
     email_status: status === "unverified" ? "unverified" : "verified",
   };
 });
 
 export const rehearsalRateLimitTitle = "Rehearsal Rate Limit";
+export const rehearsalFormerEmployer = { id: "personal-mock-qa-cedar-former", current: sectors.finance };

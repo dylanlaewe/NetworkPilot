@@ -117,7 +117,7 @@ export async function searchLivePersonalCandidates(form: FormData) {
     query.set("apolloStatus", personalApolloErrorCode(error));
   } finally { repository.close(); }
   revalidatePath("/");
-  redirect(`/candidates?${query}`);
+  redirect(`/candidates?${query}${query.has("findRun") ? "#personal-search-results" : ""}`);
 }
 
 export async function createLivePersonalDraft(form: FormData) {

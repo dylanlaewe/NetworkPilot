@@ -21,6 +21,8 @@ export async function POST(request: Request) {
       const endpoint = jobPostingEndpoint(input.url.trim());
       if (endpoint?.kind === "greenhouse" && endpoint.url.pathname === "/v1/boards/networkpilot-fixture/jobs/100")
         return reply({ posting: { title: "Product Analyst", company: "Fictional Research Lab", description: "Build reports and analyze product usage." } });
+      if (endpoint?.kind === "greenhouse" && endpoint.url.pathname === "/v1/boards/networkpilot-fixture/jobs/101")
+        return reply({ posting: { title: "Business Operations Analyst", company: "Fictional Cedar College", description: "Use service data to improve how the college runs its campus operations." } });
       if (endpoint) return reply({ error: "This rehearsal loads the example posting only. Paste other job details below." }, 422);
     }
     const result = await loadJobPosting(input.url);
